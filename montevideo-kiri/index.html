@@ -1082,16 +1082,28 @@ window.ProximityRTC = class ProximityRTC {
     if(typeof m.sid!=='string'||m.sid.length>60)return;
     if(m.k==='bye'){if(c?.sid===m.sid)this._close(p,false);return}
     if(m.k==='ice'){
-      if(c?.sid!==m.sid||typeof m.ice?.candidate!=='string'||m.ice.candidate.length>2048)return;
+      if(typeof m.ice?.candidate!=='string'||m.ice.candidate.length>2048)return;
+      if(c?.sid!==m.sid){
+        // Un candidato puede llegar antes que la oferta en la sala.
+        if(this.id>p.id){
+          if(p.early?.sid!==m.sid)p.early={sid:m.sid,ice:[]};
+          if(p.early.ice.length<32)p.early.ice.push(m.ice)
+        }
+        return
+      }
       if(!c.pc.remoteDescription){if(c.ice.length<32)c.ice.push(m.ice)}
       else await c.pc.addIceCandidate(m.ice).catch(()=>{});
       return;
     }
     if(typeof m.sdp!=='string'||m.sdp.length>14700)return;
     if(m.k==='offer'&&this.id>p.id){
-      if(c?.sid===m.sid){this._describe(p,c);return}
+      if(c?.sid===m.sid){
+        this._describe(p,c);return
+      }
       if(c)this._close(p,false);
       c=this._open(p,m.sid);
+      if(p.early?.sid===m.sid)c.ice=p.early.ice;
+      p.early=null;
       await c.pc.setRemoteDescription({type:'offer',sdp:m.sdp});
       if(c!==p.c)return;
       await this._tracks(c);
@@ -2147,7 +2159,7 @@ $('veil').onclick=e=>{if(e.target===$('veil'))closePanel()};
 async function checkAV(){
  panel('test','Prueba de conexión','<p>Dos jugadores de prueba en este navegador intercambian una señal de audio y video generada aquí. No usamos tu cámara ni tu micrófono.</p><p id="rtcNear">Probando a 15 m…</p><p id="rtcFar"></p><p id="rtcBack"></p><p id="rtcNote"></p><div class="actions"><button class="main" id="avDone">Volver</button></div>');
  $('avDone').onclick=help;
- let live=true,clock,audio,osc,stream,pair=[],channels=[];
+ let live=true,clock,audio,osc,stream,pair=[],channels=[],reason='Este navegador no admite la prueba de audio y video.';
  function stop(){
   if(!live)return;live=false;clearInterval(clock);
   for(const r of pair){removeEventListener('pagehide',r.onhide);r.stop()}for(const ch of channels)ch.close();
@@ -2156,15 +2168,15 @@ async function checkAV(){
  cleanModal=stop;
  try{
   if(!window.RTCPeerConnection)throw Error();
-  audio=new AudioContext();let dest=audio.createMediaStreamDestination();osc=audio.createOscillator();osc.connect(dest);osc.start();
+  audio=new AudioContext();audio.resume().catch(()=>{});let dest=audio.createMediaStreamDestination();osc=audio.createOscillator();osc.connect(dest);osc.start();
   const c=ctx2(160,120);let i=0;
   stream=c.canvas.captureStream(10);
-  const id=crypto.getRandomValues(new Uint32Array(3)).join('');
   const send=(j,m)=>{if(live)channels[j].postMessage(m)};
+  const pipe=new MessageChannel();channels.push(pipe.port1,pipe.port2);
   for(let j=0;j<2;j++){
    const who=new ProximityRTC('test'+j,m=>send(j,m));
    who.root=document.createElement('div');who.iceServers=[];pair.push(who);
-   const ch=new BroadcastChannel('kiri-test-'+id);channels.push(ch);
+   const ch=channels[j];
    ch.onmessage=e=>{if(live)who.packet('test'+(1-j),e.data)}
   }
   const [a,b]=pair;
@@ -2175,12 +2187,21 @@ async function checkAV(){
    c.fillStyle='hsl('+i++%360+',80%,50%)';c.fillRect(0,0,160,120);
    for(const r of pair){let o=r===a?b:a;r.sync([{id:o.id,name:'Prueba',distance:d,mic:o.mic,cam:o.cam}])}
   };
-  clock=setInterval(pulse,120);pulse();
+  reason='No se pudieron conectar los dos participantes.';
+  clock=setInterval(pulse,100);pulse();
   async function verify(){
    for(let k=0;k<56&&live;k++){
     await new Promise(r=>setTimeout(r,200));if(!live)return;
     const p=b.peers.get(a.id),pc=p?.c?.pc;
-    if(pc?.connectionState!=='connected')continue;
+    if(!pc){reason='No se recibió la oferta de conexión.';continue}
+    if(!pc.remoteDescription||!pc.localDescription){reason='No se pudo negociar la sesión WebRTC.';continue}
+    if(pc.connectionState!=='connected'&&!['connected','completed'].includes(pc.iceConnectionState)){
+     const local=[pc,a.peers.get(b.id)?.c?.pc];
+     reason=local.some(p=>p?.iceGatheringState==='complete'&&!p.localDescription?.sdp.includes('a=candidate:'))?
+       'El navegador no encontró una ruta local para WebRTC. Probá desde otro navegador o dispositivo.':
+       'Los participantes intercambiaron la oferta y la respuesta, pero no lograron conectarse por WebRTC.';
+     continue
+    }
     let sound=false,video=false;
     (await pc.getStats()).forEach(s=>{
      if(s.type==='inbound-rtp'&&s.bytesReceived>0){
@@ -2188,20 +2209,21 @@ async function checkAV(){
       if(s.kind==='video'&&s.framesDecoded>0)video=true
      }
     });
-    if(sound&&video&&p.tile?.video.srcObject)return true
+    if(sound&&video&&p.tile?.video.srcObject)return true;
+    reason='WebRTC se conectó, pero falta '+(!sound&&!video?'recibir audio y video':!sound?'recibir audio':'decodificar el video')+'.'
    }
    if(live)throw Error()
   }
   if(!await verify())return;
   $('rtcNear').textContent='✓ A 15 m se recibieron audio y video.';
-  d=100;pulse();if(a.peers.size||b.peers.size)throw Error();
+  d=100;pulse();if(a.peers.size||b.peers.size){reason='No se cerró la sesión al llegar a los 100 metros.';throw Error()}
   $('rtcFar').textContent='✓ A 100 m se cortó la comunicación.';
   $('rtcBack').textContent='Probando el reencuentro…';d=8;pulse();
   if(!await verify())return;
   $('rtcBack').textContent='✓ Al volver a 8 m se recuperaron el audio y el video.';
   $('rtcNote').textContent='Prueba local completa. La conexión entre dispositivos también depende de cada red.'
  }catch(e){
-  if(live){for(let k of ['rtcNear','rtcBack'])if($(k).textContent.includes('…'))$(k).textContent='';$('rtcNote').textContent='No se pudo completar la prueba local. Podés seguir jugando sin cámara ni micrófono.'}
+  if(live){for(let k of ['rtcNear','rtcBack'])if($(k).textContent.includes('…'))$(k).textContent='';$('rtcNote').textContent=reason+' Podés seguir jugando sin cámara ni micrófono.'}
  }finally{stop()}
 }
 
@@ -3612,7 +3634,12 @@ for(let key of ['mic','cam'])$(key).onclick=()=>{
 };
 document.addEventListener('pointerdown',()=>rtc?.unlock(),{passive:true});
 
-if(globalThis.location?.hash==='#1708')start(4);
+function directStart(){
+ if(location.hash!=='#1708')return;
+ if(playing){closePanel();goDoor(spawnDoor,true)}else start(4)
+}
+window.addEventListener('hashchange',directStart);
+directStart();
 function broadcast(){if(!playing)return;
  net.send({type:'player',x:round(me.x*100)/100,z:round(me.z*100)/100,a:round(wrap(me.a)*100)/100,s:round(speed*10)/10,car:car?car.i:-1,room:info?String(info.lot):'',floor:level,wx:info?.x??me.x,wz:info?.z??me.z,cam:rtc.cam,mic:rtc.mic,wave:wave>0,p:profile})
 }
