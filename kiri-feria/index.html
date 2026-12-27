@@ -38,6 +38,12 @@ h2{font:clamp(22px,4vh,34px) Titan;margin:0 0 .55em}p{margin:.58em 0;line-height
 @media(max-width:490px){#score{font-size:13px;gap:2px;max-width:calc(100vw - 119px);left:5px}#score span{gap:3px;padding:4px 5px}#score span:last-child:nth-child(5){position:absolute;top:99px;left:110px}#toast{top:26%}}
 @media(max-width:345px){#score{font-size:11px}#score span{padding:4px 3px}#map{width:90px}}
 @media(max-aspect-ratio:98/100) and (min-aspect-ratio:3/5){#logo{top:7%;width:52vh}.bottom{bottom:4%}}
+#versus{display:flex;gap:.13em;padding:.19em;top:56%;transform:translate(-50%,-50%);font-size:clamp(16px,min(3vh,2.3vw),31px)}
+#versus button{background:transparent;color:white;font:inherit;padding:.36em .94em;border-radius:3em}
+#versus button.active{background:#ffe039;color:#122552;box-shadow:inset 0 -3px #ffac18}
+@media(max-aspect-ratio:98/100){#versus{top:72.6%;font-size:clamp(14px,2.05vh,19px);border-width:2px}.bottom{bottom:3.8%;gap:1.8vh}}
+@media(max-aspect-ratio:98/100) and (max-height:630px){#versus{top:69%}.primary{font-size:4.6vh}.bottom{bottom:3%}}
+@media(min-aspect-ratio:99/100) and (max-aspect-ratio:14/10){#versus{top:50%}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M2 8h4l5-5v18l-5-5H2z"/><path d="M15 8q4 4 0 8M18 4q8 8 0 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -63,7 +69,7 @@ h2{font:clamp(22px,4vh,34px) Titan;margin:0 0 .55em}p{margin:.58em 0;line-height
 <g transform="translate(320,164) rotate(10)"><path d="M-140 0H140" stroke="#102853" stroke-width="12" stroke-linecap="round"/><path d="M-138 0H138" stroke="#ffcf35" stroke-width="6" stroke-linecap="round"/><rect x="-51" y="-33" width="102" height="69" rx="29" fill="#ff4540" stroke="#112856" stroke-width="9"/><text y="16" fill="white" font-size="46">VS</text></g>
 <g fill="#fff274" stroke="#102853" stroke-width="7"><use href="#star" transform="translate(22 70) rotate(-12)"/><use href="#star" transform="translate(615 97) rotate(9) scale(1.28)"/></g>
 <use href="#star" fill="white" transform="translate(599 52) scale(.55)"/></g></svg>
-<div id="versus"><b>★★★</b> &nbsp;3 vs 3&nbsp; <b>★★★</b></div><div class="bottom"><button id="play" class="primary"><svg><use href="#triangle"/></svg>JUGAR</button>
+<div id="versus"><button id="threeTeam" aria-label="Tres contra tres">3 vs 3</button><button id="duel" aria-label="Uno contra uno">1 vs 1</button></div><div class="bottom"><button id="play" class="primary"><svg><use href="#triangle"/></svg>JUGAR</button>
 <div class="row"><button class="chip" id="team"><svg id="badger"><use href="#shield"/></svg><span id="role">Policía</span> ▾</button><button class="chip" id="room"><i id="online"></i><span id="code">Sala Feria</span> ▾</button></div></div></div>
 <div id="hud" hidden><canvas id="dots"></canvas><div id="score"></div><div id="controls"><button class="circle" id="back" aria-label="Menú">Ⅱ</button><button class="circle" id="zoom" aria-label="Acercar o alejar">＋</button></div><div id="counter"></div><canvas id="map" width="340" height="366"></canvas>
 <div id="clock"></div><div id="tip"></div><div id="toast" hidden></div><div id="pad"><div id="knob"></div></div><button class="primary" id="ride" hidden>Subir</button></div>
@@ -956,8 +962,9 @@ function route(p,t){
  }
  return result
 }
+let duel=false;
 function fresh(n=1){
- return {bikes:[[-19,5],[19,5],[-12,-5],[12,-5],[-14,14],[14,14]].map(([x,z])=>({x,z,owner:-1,wait:0})),n,t:-3,win:0,extra:0,score:[0,0,0],cool:goods.map(()=>0),p:[[0,-27],[-8,13],[8,13],[-9,-7],[0,-14],[9,-7]].map(([x,z],i)=>({x,z,r:i>0&&i<3?PI:0,v:0,bike:-1,c:-1,toy:-1,out:false})),events:[],seq:0}
+ return {bikes:[[-19,5],[19,5],[-12,-5],[12,-5],[-14,14],[14,14]].map(([x,z])=>({x,z,owner:-1,wait:0})),n,t:-3,win:0,extra:0,score:[0,0,0],cool:goods.map(()=>0),p:[[0,-27],[-8,13],[8,13],[-9,-7],[0,-14],[9,-7]].map(([x,z],i)=>({x,z,r:i>0&&i<3?PI:0,v:0,bike:-1,c:-1,toy:-1,out:duel&&i!==0&&i!==3})),events:[],seq:0}
 }
 let g=fresh(),ai=[],seats=Array(6).fill(null),directions={},me=-1;
 function event(k,i,j){
@@ -965,7 +972,7 @@ function event(k,i,j){
 }
 const nearest=(a,f)=>a.reduce((x,y)=>!x||f(y)<f(x)?y:x,null)
 function plan(){
- let police=g.p.slice(0,3),thieves=g.p.slice(3).filter(p=>!p.out),targeted=new Set,used=new Set;
+ let police=g.p.slice(0,3).filter(p=>!p.out),thieves=g.p.slice(3).filter(p=>!p.out),targeted=new Set,used=new Set;
  let assigned=g.score.slice();
  for(let p of thieves)if(p.c>=0)assigned[p.c]++;
  for(let i=0;i<6;i++){
@@ -1029,7 +1036,7 @@ function step(dt){
  }
  for(let i=3;i<6;i++){
    let p=g.p[i];if(p.out)continue;
-   let cop=g.p.findIndex((o,j)=>j<3&&dist(p,o)<1.22&&clear(p,o));
+   let cop=g.p.findIndex((o,j)=>j<3&&!o.out&&dist(p,o)<1.22&&clear(p,o));
    if(cop>=0){
      if(p.bike>=0)toggleBike(i);p.out=true;p.toy=-1;p.c=-1;p.v=0;event(0,i,cop);continue
    }
@@ -1351,8 +1358,8 @@ function resize(){
 addEventListener('resize',resize);resize()
 function menuPose(t){
  playWorld.visible=false;menuWorld.visible=true;flags.visible=false
- let a=cam.aspect,portrait=a<.98,D=6,vertical=portrait?max(5.8,3.96/a):5.05,spread=portrait?.236:.339,ratio=portrait?min(.353,a*.71):min(.568,a*.314),
- scale=vertical*ratio/1.79,feet=(portrait?.704:.817),z=3.78
+ let a=cam.aspect,portrait=a<.98,D=6,vertical=portrait?max(5.8,3.96/a):5.05,spread=portrait?.236:.339,ratio=portrait?min(innerHeight<630?.308:.347,a*.71):min(.568,a*.314),
+ scale=vertical*ratio/1.79,feet=(portrait?(innerHeight<630?.647:.683):.817),z=3.78
  cam.fov=atan2(vertical/2,D)*360/PI;cam.position.set(0,vertical*(feet-.5),z+D);cam.rotation.set(0,0,0);cam.updateProjectionMatrix()
  avatars.slice(0,6).forEach((v,i)=>{
    v.pivot.visible=i===0||i===3;if(!v.pivot.visible)return;
@@ -1407,7 +1414,7 @@ let linked='local',room=cleanCode(new URLSearchParams(location.search).get('sala
 const net=kiriNet(uid,receive,s=>{linked=s;document.body.classList.toggle('connected',s==='online');nextHello=0});
 function changeRoom(code){
  room=cleanCode(code);$('code').textContent='Sala '+(room==='FERIA'?'Feria':room);
- net.join(room)
+ net.join((duel?'D1':'T3')+room)
 }
 function hello(){
  if(!playing||solo)return;
@@ -1442,7 +1449,7 @@ function validState(m){
  arr(a.cool,goods.length)&&a.cool.every(num)&&Array.isArray(a.events)&&a.events.length<=6&&a.events.every(v=>arr(v,4)&&v.every(Number.isInteger)&&int(v[2],0,5))
 }
 function allocate(){
- let roster=[...peers.values()].sort((a,b)=>a.since-b.since||a.id.localeCompare(b.id)),active=roster.slice(0,6);
+ let roster=[...peers.values()].sort((a,b)=>a.since-b.since||a.id.localeCompare(b.id)),active=roster.slice(0,duel?2:6);
  let leader=active[0]?.id
  if(!leader)return
  if(leader!==host){
@@ -1453,7 +1460,7 @@ function allocate(){
  for(let q of active){
    let old=seats.indexOf(q.id),a=list.slice(0,3).filter(Boolean).length,b=list.slice(3).filter(Boolean).length;
    let team=a===b?(old>=0?+(old>=3):q.pref):+(a>b)
-   let choices=team?[3,4,5]:[1,0,2]
+   let choices=duel?[team?3:0]:team?[3,4,5]:[1,0,2]
    let idx=choices.includes(old)&&!list[old]?old:choices.find(i=>!list[i]&&!g.p[i].out)??choices.find(i=>!list[i])
    list[idx]=q.id
  }
@@ -1515,19 +1522,19 @@ function dialog(title,html,buttons){
 }
 function closeCard(){paused=false;$('overlay').hidden=true}
 function help(){
- dialog('Cómo jugar','<p style="color:#1265ca">Policías · Tocá a los tres ladrones para atraparlos. Intentá cortarles el paso.</p><p style="color:#c83222">Ladrones · Pasá junto a un puesto o vecino. Llevá el botín al círculo A, B o C. El equipo necesita dos de cada tipo.</p><p>Podés llevar un objeto y un juguete de playa extra. Las bicis se comparten.</p><p>Movete con la palanca o WASD y flechas. Usá E para subir o bajar de la bici. Tocá el mapa para ampliarlo.</p>',[['¡Entendido!',null,true]])
+ dialog('Cómo jugar','<p style="color:#1265ca">Policías · Tocá a los tres ladrones para atraparlos. En 1 vs 1 alcanza con una captura. Intentá cortarles el paso.</p><p style="color:#c83222">Ladrones · Pasá junto a un puesto o vecino. Llevá el botín al círculo A, B o C. El equipo necesita dos de cada tipo.</p><p>Podés llevar un objeto y un juguete de playa extra. Las bicis se comparten.</p><p>Movete con la palanca o WASD y flechas. Usá E para subir o bajar de la bici. Tocá el mapa para ampliarlo.</p>',[['¡Entendido!',null,true]])
 }
 $('help').onclick=help
 $('sound').onclick=()=>{unlock();sound=!sound;$('sound').innerHTML=sound?'<svg><use href="#speaker"/></svg>':'×';beep(560)}
 $('team').onclick=()=>dialog('Elegí tu equipo','<p>Tu equipo preferido se respeta cuando hay lugar. Los amigos que se sumen alternan entre ambos equipos.</p>',[['Policía',()=>choose(0)],['Ladrón',()=>choose(1)]])
 function choose(k){pref=k;$('role').textContent=k?'Ladrón':'Policía';$('badger').style.fill=colors[k]}
 function rooms(){
- dialog('Jugar con amigos','<p>Entren con el mismo código y pulsen Jugar. Los bots dejan su lugar al llegar cada persona.</p><input id="newcode" maxlength="10" autocomplete="off" autocapitalize="characters" value="'+room+'"><p id="state">'+(linked==='online'?'En línea · Hasta 6 personas':linked==='connecting'?'Conectando…':'Sin conexión · Disponible con bots')+'</p>',[['Sala nueva',()=>{changeRoom(Math.random().toString(36).slice(2,7));rooms()}],['Copiar enlace',copyLink],['Aceptar',()=>changeRoom($('newcode').value),true]])
+ dialog('Jugar con amigos','<p>Entren con el mismo código y pulsen Jugar. Los bots dejan su lugar al llegar cada persona.</p><input id="newcode" maxlength="10" autocomplete="off" autocapitalize="characters" value="'+room+'"><p id="state">'+(linked==='online'?'En línea · Hasta '+(duel?2:6)+' personas':linked==='connecting'?'Conectando…':'Sin conexión · Disponible con bots')+'</p>',[['Sala nueva',()=>{changeRoom(Math.random().toString(36).slice(2,7));rooms()}],['Copiar enlace',copyLink],['Aceptar',()=>changeRoom($('newcode').value),true]])
  $('newcode').onfocus=e=>e.target.select()
 }
 async function copyLink(){
  changeRoom($('newcode').value)
- let url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://nicocamarao.github.io/luma-digi-arcade/kiri-feria/')+'?sala='+room;
+ let url=(location.protocol.startsWith('http')?location.origin+location.pathname:'https://nicocamarao.github.io/luma-digi-arcade/kiri-feria/')+'?sala='+room+(duel?'&modo=1v1':'');
  try{await navigator.clipboard.writeText(url);dialog('Enlace copiado','<p>Compartilo para jugar en la sala '+room+'.</p>',[['Listo',null,true]])}
  catch{dialog('Enlace de la sala','<input id="link" readonly>',[['Listo',null,true]]);$('link').value=url;$('link').select()}
 }
@@ -1535,7 +1542,7 @@ $('room').onclick=rooms;$('play').onclick=start;
 function menu(){
  if(!$('overlay').hidden){closeCard();return}
  paused=true;release();keys={};let only=seats.filter(Boolean).length===1
- dialog(only?'Pausa':'Sala '+room,'<p>'+ (only?'Sala '+room+' · Vos y 5 bots':'La partida sigue mientras estás en el menú.')+'</p><p>Azul · Policías &nbsp; Rojo · Ladrones</p>',[[sound?'Silenciar':'Sonido',()=>$('sound').click()],['Salir',stop],['Seguir',null,true]])
+ dialog(only?'Pausa':'Sala '+room,'<p>'+ (only?'Sala '+room+' · Vos y '+(duel?'1 bot':'5 bots')+'':'La partida sigue mientras estás en el menú.')+'</p><p>Azul · Policías &nbsp; Rojo · Ladrones</p>',[[sound?'Silenciar':'Sonido',()=>$('sound').click()],['Salir',stop],['Seguir',null,true]])
 }
 $('back').onclick=menu
 $('zoom').onclick=()=>{zoom=zoom===1?.72:zoom===.72?1.42:1;$('zoom').textContent=zoom===.72?'−':'＋'}
@@ -1630,13 +1637,13 @@ function drawHud(t){
    }
  }
  drawMap()
- let human=seats.filter(Boolean).length,clock=!ready?'…':g.t<0?String(Math.ceil(-g.t)):g.t<.68?'¡YA!':'',caught=g.p.filter(p=>p.out).length;
+ let human=seats.filter(Boolean).length,clock=!ready?'…':g.t<0?String(Math.ceil(-g.t)):g.t<.68?'¡YA!':'',caught=g.p.slice(3).filter(p=>p.out).length-(duel?2:0);
  if(!g.win&&oldClock!==clock){if(clock)beep(g.t>=0?920:405);oldClock=clock}
  $('clock').textContent=g.win?'':clock;
- let str=[caught,...g.score,g.extra].join()
- if(lastHud!==str){$('score').innerHTML='<span><svg class="icon"><use href="#shield"/></svg>'+caught+'/3</span>'+g.score.map((v,i)=>'<span>'+ico(i)+' '+v+'/2</span>').join('')+(g.extra?'<span>+'+g.extra+'</span>':'');lastHud=str}
- $('counter').textContent=(linked==='online'?'En línea':linked==='connecting'?'Conectando':'Local')+' · '+human+'/6'
- let tip=me<0?'Sala llena · Mirando la partida':!mine?'¡Te atraparon! Mirá a tu equipo':me<3?'Policía · Tocá a los ladrones':player.c>=0?'Llevá '+types[player.c].toLowerCase()+' a una base':player.toy>=0?'Juguete extra · Llevá también el botín':'Ladrón · Pasá junto a un puesto o vecino'
+ let str=[duel,caught,...g.score,g.extra].join()
+ if(lastHud!==str){$('score').innerHTML='<span><svg class="icon"><use href="#shield"/></svg>'+caught+'/'+(duel?1:3)+'</span>'+g.score.map((v,i)=>'<span>'+ico(i)+' '+v+'/2</span>').join('')+(g.extra?'<span>+'+g.extra+'</span>':'');lastHud=str}
+ $('counter').textContent=(linked==='online'?'En línea':linked==='connecting'?'Conectando':'Local')+' · '+human+'/'+(duel?2:6)
+ let tip=me<0?'Sala llena · Mirando la partida':!mine?'¡Te atraparon! Mirá a tu equipo':me<3?(duel?'Policía · Tocá al ladrón':'Policía · Tocá a los ladrones'):player.c>=0?'Llevá '+types[player.c].toLowerCase()+' a una base':player.toy>=0?'Juguete extra · Llevá también el botín':'Ladrón · Pasá junto a un puesto o vecino'
  $('tip').textContent=tip;$('tip').hidden=!!g.win
  $('ride').hidden=!mine||g.t<0||!!g.win||player.bike<0&&!g.bikes.some(b=>b.owner<0&&b.wait<=g.t&&dist(player,b)<2&&clear(player,b))
  $('ride').textContent=(player?.bike>=0?'Bajar':'Subir')+' de bici'.replace('de ',player?.bike>=0?'de la ':'a la ')
@@ -1647,7 +1654,7 @@ function drawHud(t){
  }
  if(t>toastUntil||g.win)$('toast').hidden=true
  if(g.win&&$('overlay').hidden){
-   dialog(g.win===1?'¡Ganó la policía!':'¡Ganaron los ladrones!', '<p>'+ (g.win===1?'Atraparon a los tres ladrones.':'¡Entregaron todo el botín!')+'</p><p>'+icons.slice(0,3).map((s,j)=>ico(j)+' '+g.score[j]+'/2').join(' · ')+'</p><p>Extras de playa · '+g.extra+'</p><p id="again"></p>',[['Salir',stop],...(host===uid?[['Otra ronda',restart,true]]:[])])
+   dialog(g.win===1?'¡Ganó la policía!':duel?'¡Ganó el ladrón!':'¡Ganaron los ladrones!', '<p>'+ (g.win===1?(duel?'¡Ladrón atrapado!':'Atraparon a los tres ladrones.'):'¡Botín completo!')+'</p><p>'+icons.slice(0,3).map((s,j)=>ico(j)+' '+g.score[j]+'/2').join(' · ')+'</p><p>Extras de playa · '+g.extra+'</p><p id="again"></p>',[['Salir',stop],...(host===uid?[['Otra ronda',restart,true]]:[])])
    beep(680,.45,1280)
  }
  if($('again')&&!$('overlay').hidden){
@@ -1662,6 +1669,13 @@ function loop(){
  let t=now(),dt=clamp(t-lastTick,0,.22);lastTick=t;
  tick(dt);frame(t,dt);requestAnimationFrame(loop)
 }
-changeRoom(room);loop()
+function setMode(one){
+ duel=one;for(let [id,on] of [['duel',one],['threeTeam',!one]]){
+ $(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))
+ }
+ changeRoom(room)
+}
+$('duel').onclick=()=>setMode(true);$('threeTeam').onclick=()=>setMode(false);
+setMode(new URLSearchParams(location.search).get('modo')==='1v1');loop()
 
 </script></body></html>
