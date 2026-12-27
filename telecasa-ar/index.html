@@ -1467,7 +1467,11 @@ function getPicture(type){
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return pics[type]=tex;
 }
 function screen(m,type,cut){
- let mesh=new T.Mesh(new T.PlaneGeometry(m.sw,m.sh),new T.MeshBasicMaterial(cut?{blending:T.NoBlending,opacity:0,colorWrite:true,transparent:true,depthWrite:true}:{map:getPicture(type)}));
+ let mesh=new T.Mesh(new T.PlaneGeometry(m.sw,m.sh),new T.MeshBasicMaterial(cut?{
+  // El lienzo WebGL usa alfa premultiplicado. El hueco para el iframe debe escribir RGBA (0,0,0,0).
+  color:0x000000,opacity:0,transparent:true,premultipliedAlpha:true,toneMapped:false,
+  blending:T.NoBlending,colorWrite:true,depthWrite:true
+ }:{map:getPicture(type)}));
  mesh.position.set(m.sx,m.sy,m.sz);mesh.renderOrder=5;m.group.add(mesh);return mesh
 }
 function makeShade(){
