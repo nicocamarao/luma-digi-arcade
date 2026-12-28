@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-UY" data-version="caminata-28-12"><head>
+<html lang="es-UY" data-version="kiri-recorridos-28-12-2"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Montevideo con Kiri · Luma</title>
 <meta name="theme-color" content="#113e50"><meta name="description" content="Un paseo en 3D por Reducto, Cordón, Aguada y La Figurita con Kiri. Buscá direcciones, manejá y encontrate con otros jugadores.">
@@ -2334,8 +2334,8 @@ async function checkAV(){
  }finally{stop()}
 }
 
-function help(){panel('help','Cómo jugar','<h3>Explorá a pie</h3><p>Movete con WASD, las flechas o la palanca. Mantené Shift o el botón de correr para ir más rápido. Arrastrá para mirar y usá la rueda para acercarte. Saludá con F o desde el menú.</p><h3>Saltá y explorá</h3><p>Saltá con Espacio o el botón amarillo. Tocá Trampolín para marcar el más cercano. Pisalo mirando hacia donde quieras ir y dirigí el vuelo al principio con la palanca o las flechas. Buscá la manzana escondida en cada casa y acercate para recogerla.</p><h3>Recorré el barrio</h3><p>Hay bicis y monopatines en la vereda del 1708 y en las esquinas. Al chocar, los autos se abollan y empujan a los demás. Si el daño llega al 100 %, salís disparado y el auto se repara tras 23 segundos.</p><h3>Entrá y manejá</h3><p>Acercate a una puerta o un auto. Tocá la acción que aparece o pulsá E. Buscá las escaleras al fondo. En auto, avanzá con W, frená con S o la barra espaciadora y doblá con A y D.</p><h3>Encontrá un lugar</h3><p>Tocá el minimapa o pulsá M. Buscá por calle y número, hotel o comercio. Elegí Ir ahora para aparecer en la vereda o Ir caminando para que Kiri te lleve por las calles. Tocá ×10 para acelerar y volvé a tocarlo para ir a velocidad normal. Parar, las flechas o la palanca te devuelven el control. Tocá el destino para ver el recorrido.</p><h3>Danza Arte</h3><p>Buscá Danza Arte o Sitio Grande 1418 bis en el mapa. Entrá y caminá por el pasillo. Las puertas se abren al acercarte. En cada salón podés elegir un baile. Volvé por la entrada o elegí Salir a la calle desde el menú.</p><h3>Plazas y ómnibus</h3><p>En el mapa tocá Juegos para elegir una plaza. Acercate a las hamacas, al tobogán o al subibaja y tocá la acción para subir. Para ver los ómnibus, elegí una parada en el filtro Ómnibus. También podés buscar el número de línea. Los vehículos anaranjados del minimapa son los ómnibus cercanos.</p><h3>Compartí el paseo</h3><p>Tocá Foto cerca de una pared para colgar una imagen. Tocá el cuadro para conocer su autor y fecha. La cámara y el micrófono son opcionales y funcionan a menos de 100 m dentro del juego.</p><div class="actions"><button class="soft" id="testAV">Probar conexión</button><button class="main" id="understood">Entendido</button></div>');$('understood').onclick=closePanel;$('testAV').onclick=checkAV}
-function credits(){panel('credits','Mapa y créditos','<p>Montevideo con Kiri · Luma. Recreación 3D para explorar Reducto, La Figurita, Aguada y Cordón. El mapa se incluye en el HTML.</p><h3>Fachadas del barrio</h3><p>Carteles ubicados por dirección. Los frentes y las medidas del Anexo son recreaciones. Danza Arte conserva el interior del juego de la academia. Los demás interiores se generan por separado. Emblemas de FerriCar y Skorpios tomados de sus fichas comerciales.</p><details><summary>Fuentes de los frentes</summary><p><a target="_blank" rel="noopener" href="https://mapa.cnd.org.uy/es/node/10535">Anexo del Palacio Legislativo · CND</a></p>'+referenciasDeFrente.map(([id,n,t,b,num,r,f,a,v,url])=>'<p><a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(n)+'</a></p>').join('')+'</details><h3>En la calle</h3><p>Los <a target="_blank" rel="noopener" href="https://montevideo.gub.uy/sites/default/files/biblioteca/semaforoscentralizados.pdf">cruces semaforizados</a> se basan en el listado de la Intendencia. Se representan tramos de ida y vuelta de las líneas 76, 156, 175, 180, 329, 396, 505 y 526 según las paradas del mapa y los recorridos de <a target="_blank" rel="noopener" href="https://garita.uy/lineas/montevideo/329">Garita</a>. El 329 pasa por Pando hacia Punta Carretas y por José L. Terra hacia Aviación Civil. El <a target="_blank" rel="noopener" href="https://garita.uy/lineas/montevideo/526">526</a> usa Arenal Grande hacia Playa Malvín y Porongos hacia Complejo América. El tránsito, los sentidos sin datos, los tiempos de paso y las fases son simulados. Los juegos de plaza y los carteles son recreaciones.</p><h3>Datos de Montevideo</h3><p><a target="_blank" rel="noopener" href="https://geoserver.montevideo.gub.uy/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities">Intendencia de Montevideo</a>. Parcelas, manzanas, aceras, vías, accesos, espacios libres y paradas. Árboles aproximados a partir del <a target="_blank" rel="noopener" href="https://catalogodatos.gub.uy/dataset/intendencia-montevideo-censo-de-arbolado-20081">censo de arbolado 2008</a>.</p><p><a target="_blank" rel="noopener" href="https://catalogodatos.gub.uy/es/dataset/direccion-nacional-de-catastro-padrones-urbanos-y-rurales">Dirección Nacional de Catastro</a>. Plantas según el mayor nivel de uso declarado más planta baja, época y destino. Datos abiertos de Uruguay, procesados en diciembre de 2026. Límites de barrios del <a href="https://geoweb.montevideo.gub.uy/geonetwork/srv/api/records/1277c8cd-3e7a-4afd-8289-aeae893ce0db" target="_blank" rel="noopener">INE</a>.</p><p>Comercios, lugares, edificios y niveles complementarios © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>, ODbL 1.0, extracto Geofabrik. Ubicaciones de accesos aproximadas. Un destino catastral no confirma que el negocio esté abierto.</p><p>Las alturas en metros, fachadas, vegetación e interiores son interpretaciones. Cuando falta un nivel se usa una planta. El mapa no sirve para navegación real.</p><p>Three.js · Supabase Realtime · WebRTC · Lilita One, Caveat y Nunito. Licencias en el código del archivo.</p><div class="actions"><button class="soft" id="export">Exportar lugares · JSON</button></div>');$('export').onclick=exportPOI}
+function help(){panel('help','Cómo jugar','<h3>Explorá a pie</h3><p>Movete con WASD, las flechas o la palanca. Mantené Shift o el botón de correr para ir más rápido. Arrastrá para mirar y usá la rueda para acercarte. Saludá con F o desde el menú.</p><h3>Saltá y explorá</h3><p>Saltá con Espacio o el botón amarillo. Tocá Trampolín para marcar el más cercano. Pisalo mirando hacia donde quieras ir y dirigí el vuelo al principio con la palanca o las flechas. Buscá la manzana escondida en cada casa y acercate para recogerla.</p><h3>Recorré el barrio</h3><p>Hay bicis y monopatines en la vereda del 1708 y en las esquinas. Al chocar, los autos se abollan y empujan a los demás. Si el daño llega al 100 %, salís disparado y el auto se repara tras 23 segundos.</p><h3>Entrá y manejá</h3><p>Acercate a una puerta o un auto. Tocá la acción que aparece o pulsá E. Buscá las escaleras al fondo. En auto, avanzá con W, frená con S o la barra espaciadora y doblá con A y D.</p><h3>Encontrá un lugar</h3><p>Tocá el minimapa o pulsá M. Buscá un lugar, calle y número o una esquina como Enrique Martínez y Pando. Elegí Ir ahora para aparecer en la vereda o Ir caminando para que Kiri te lleve por las calles. Tocá ×10 para acelerar y volvé a tocarlo para ir a velocidad normal. Parar, las flechas o la palanca te devuelven el control. Tocá el destino para ver el recorrido.</p><h3>Danza Arte</h3><p>Buscá Danza Arte o Sitio Grande 1418 bis en el mapa. Entrá y caminá por el pasillo. Las puertas se abren al acercarte. En cada salón podés elegir un baile. Volvé por la entrada o elegí Salir a la calle desde el menú.</p><h3>Plazas y ómnibus</h3><p>En el mapa tocá Juegos para elegir una plaza. Acercate a las hamacas, al tobogán o al subibaja y tocá la acción para subir. Para ver los ómnibus, elegí una parada en el filtro Ómnibus. También podés buscar el número de línea y elegir el destino. Tocá Ver recorrido para seguir las flechas violetas del tramo simulado. Los vehículos anaranjados del minimapa son los ómnibus cercanos.</p><h3>Compartí el paseo</h3><p>Tocá Foto cerca de una pared para colgar una imagen. Tocá el cuadro para conocer su autor y fecha. La cámara y el micrófono son opcionales y funcionan a menos de 100 m dentro del juego.</p><div class="actions"><button class="soft" id="testAV">Probar conexión</button><button class="main" id="understood">Entendido</button></div>');$('understood').onclick=closePanel;$('testAV').onclick=checkAV}
+function credits(){panel('credits','Mapa y créditos','<p>Montevideo con Kiri · Luma. Recreación 3D para explorar Reducto, La Figurita, Aguada y Cordón. El mapa se incluye en el HTML.</p><h3>Fachadas del barrio</h3><p>Carteles ubicados por dirección. Los frentes y las medidas del Anexo son recreaciones. Danza Arte conserva el interior del juego de la academia. Los demás interiores se generan por separado. Emblemas de FerriCar y Skorpios tomados de sus fichas comerciales.</p><details><summary>Fuentes de los frentes</summary><p><a target="_blank" rel="noopener" href="https://mapa.cnd.org.uy/es/node/10535">Anexo del Palacio Legislativo · CND</a></p>'+referenciasDeFrente.map(([id,n,t,b,num,r,f,a,v,url])=>'<p><a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(n)+'</a></p>').join('')+'</details><h3>En la calle</h3><p>Los <a target="_blank" rel="noopener" href="https://montevideo.gub.uy/sites/default/files/biblioteca/semaforoscentralizados.pdf">cruces semaforizados</a> se basan en el listado de la Intendencia. Se representan tramos de ida y vuelta de las líneas 76, 156, 175, 180, 329, 396, 505 y 526 según las paradas del mapa y los recorridos de <a target="_blank" rel="noopener" href="https://garita.uy/lineas/montevideo/329">Garita</a>. El 329 pasa por Pando hacia Punta Carretas y por José L. Terra hacia Aviación Civil. El <a target="_blank" rel="noopener" href="https://garita.uy/lineas/montevideo/526">526</a> usa Arenal Grande hacia Playa Malvín y Porongos hacia Complejo América. El 76 y el 526 recorren las dos calzadas de Bulevar Artigas. En Justicia, el 526 usa distintas calles para llegar y volver. Los recorridos terminan en los límites de los tramos recreados. Las frecuencias, los semáforos y los sentidos sin datos son simulados. Los juegos de plaza y los carteles son recreaciones.</p><h3>Datos de Montevideo</h3><p><a target="_blank" rel="noopener" href="https://geoserver.montevideo.gub.uy/geoserver/ows?service=WFS&version=1.0.0&request=GetCapabilities">Intendencia de Montevideo</a>. Parcelas, manzanas, aceras, vías, accesos, espacios libres y paradas. Árboles aproximados a partir del <a target="_blank" rel="noopener" href="https://catalogodatos.gub.uy/dataset/intendencia-montevideo-censo-de-arbolado-20081">censo de arbolado 2008</a>.</p><p><a target="_blank" rel="noopener" href="https://catalogodatos.gub.uy/es/dataset/direccion-nacional-de-catastro-padrones-urbanos-y-rurales">Dirección Nacional de Catastro</a>. Plantas según el mayor nivel de uso declarado más planta baja, época y destino. Datos abiertos de Uruguay, procesados en diciembre de 2026. Límites de barrios del <a href="https://geoweb.montevideo.gub.uy/geonetwork/srv/api/records/1277c8cd-3e7a-4afd-8289-aeae893ce0db" target="_blank" rel="noopener">INE</a>.</p><p>Comercios, lugares, edificios y niveles complementarios © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>, ODbL 1.0, extracto Geofabrik. Ubicaciones de accesos aproximadas. Un destino catastral no confirma que el negocio esté abierto.</p><p>Las alturas en metros, fachadas, vegetación e interiores son interpretaciones. Cuando falta un nivel se usa una planta. El mapa no sirve para navegación real.</p><p>Three.js · Supabase Realtime · WebRTC · Lilita One, Caveat y Nunito. Licencias en el código del archivo.</p><div class="actions"><button class="soft" id="export">Exportar lugares · JSON</button></div>');$('export').onclick=exportPOI}
 $('help').onclick=help;$('credits').onclick=credits;
 function dispose(obj){if(!obj)return;obj.removeFromParent();const used=new Set();obj.traverse(c=>{if(c.geometry)used.add(c.geometry);for(let m of (Array.isArray(c.material)?c.material:[c.material]))if(m){if(m.map)used.add(m.map);used.add(m)}});used.forEach(x=>x.dispose())}
 // Rasterizador de respaldo para equipos sin WebGL. Usa la misma escena, cámara,
@@ -3639,6 +3639,28 @@ const calle=(()=>{
   329:[['329','Punta Carretas','UCOT']],
   213:[['180','Plaza Gerardo Cuesta','CUTCSA']]
  };
+ // Cruce de cada parada en el tramo, por índice de db.b y de db.s.
+ const crucesParada={
+  179:128,173:107,74:6,75:66,76:74,77:34,78:50,79:11,
+  91:229,18:50,19:34,20:74,21:66,29:6,30:20,180:128,
+  184:163,163:139,128:43,73:6,17:66,72:34,113:32,114:11,
+  294:11,89:32,14:34,15:66,16:6,123:43,124:139,125:163,
+  262:208,260:127,207:8,238:99,364:260,356:260,239:99,241:8,243:127,244:202,
+  84:19,67:67,68:30,106:60,107:103,108:66,109:66,110:74,111:99,112:94,116:102,
+  9:25,10:53,11:15,27:46,28:69,69:30,70:56,71:69,26:46,6:15,7:53,8:25,
+  82:11,95:74,96:66,97:7,142:14,162:107,145:145,146:148,147:136,
+  166:131,390:294,391:99,392:101,332:150,333:87,334:88,148:140,149:136,
+  150:148,151:145,152:107,131:14,63:63,115:66,98:74
+ };
+ const nombresParada={
+  6:'Dr. Domingo Aramburú',7:'Concepción Arenal',11:'Bv. Gral. Artigas',15:'Av. Burgués',
+  20:'Clemente César',30:'Av. Gral. Flores',32:'Dr. Gustavo Gallinal',48:'Ramón Márquez',
+  53:'Av. Millán',69:'Av. Gral. San Martín',74:'Vilardebó',75:'Zapicán',94:'Guaviyú',
+  99:'Dr. Martín C. Martínez',103:'Dr. Joaquín Requena',107:'Dr. Juan J. de Amézaga',
+  128:'Martín García',139:'Isidoro de María',208:'Tacuarembó',229:'Cnel. Enrique Brito',
+  260:'Dr. Mario Cassinoni',294:'Pedro Errazquín'
+ };
+ const nombreVia=i=>nombresParada[i]||pretty(db.s[i]);
  const pasos=[],paradas=[],flota=[],andenes=[],peatones=[],coches=[],buses=new Map(),faros=[];
  let visibles=[],ahora=0,siguiente=0,ultimo=0,clave=0;
  const fase=(i,k)=>{const p=mod(ahora+i*3.71+12*k,24);return p<9?2:p<11?1:0};
@@ -3756,12 +3778,14 @@ const calle=(()=>{
    const ok=n.split(' · ').filter(z=>lines.includes(z));if(!ok.length)continue;
    const q=sitio(x,z);
    // En el cantero de Garibaldi la parada 108 está registrada casi en el eje.
-   if(q.p.via!==st||q.d>14||q.side<(id===108?0:1)||stops.some(v=>abs(v.l-q.l)<24))continue;
+   if(!allowed(x,z)||q.p.via!==st||q.d>14||q.side<(id===108?0:1)||stops.some(v=>abs(v.l-q.l)<24))continue;
    stops.push({l:q.l,ok,id:'parada'+id});
    let entrada=paradas.find(a=>a.id==='parada'+id);
    if(!entrada&&allowed(x,z)){
     const nombre='Parada · '+pretty(db.s[st]);
     entrada={x,z,nx:q.p.dx,nz:q.p.dz,id:'parada'+id,lot:'parada'+id,street:pretty(db.s[st]),number:'',name:nombre,type:'other',places:[],floors:1,exterior:true,bus:true,servicios:[],giro:atan2(q.p.dx,q.p.dz)};
+    const cruce=crucesParada[id];
+    if(cruce!=null)entrada.street=nombreVia(st)+(db.s[cruce].startsWith('I')?' e ':' y ')+nombreVia(cruce);
     const ux=q.p.dx,uz=q.p.dz;
     function vereda(l,prefer){
      for(let b of [prefer,prefer+.65,prefer-.51,prefer+1.38,prefer-.89,prefer+2.08,prefer+2.9,prefer+3.8,prefer-1.5,prefer-2.6,prefer-3.5,prefer+4.9]){
@@ -3802,14 +3826,26 @@ const calle=(()=>{
  // Los coches estáticos conservan su ID de sala y su alineación con el cordón.
  // Se elige el carril paralelo más cercano, incluso en las calles de una mano.
  function estacionar(rutas){
-  const celdas=new Map;
+  const celdas=new Map,porCalle=new Map,ejes=new Map;
+  function guardar(indice,k,p){
+   if(!indice.has(k))indice.set(k,[]);
+   indice.get(k).push(p)
+  }
+  // Hay calles que se prolongan más allá del trayecto de los vehículos.
+  // Indexar también sus ejes para conservar la mano al pasar una esquina.
+  for(const [via,v] of db.r)for(let k=2;k<v.length;k+=2){
+   const x=v[k-2],z=v[k-1],u=v[k],w=v[k+1],m=hypot(u-x,w-z);
+   if(m<1)continue;
+   const p={x,z,via,m,dx:(u-x)/m,dz:(w-z)/m};
+   for(let i=floor((min(x,u)-16)/STEP);i<=floor((max(x,u)+16)/STEP);i++)
+    for(let j=floor((min(z,w)-16)/STEP);j<=floor((max(z,w)+16)/STEP);j++)guardar(ejes,i*1e4+j,p)
+  }
   for(const r of rutas)for(const p of r.ruta){
+   if(p.m>7)guardar(porCalle,p.via,p);
    const x=p.x+p.dx*p.m,z=p.z+p.dz*p.m;
    for(let i=floor((min(p.x,x)-13)/STEP);i<=floor((max(p.x,x)+13)/STEP);i++)
     for(let j=floor((min(p.z,z)-13)/STEP);j<=floor((max(p.z,z)+13)/STEP);j++){
-     const k=1e4*i+j;
-     if(!celdas.has(k))celdas.set(k,[]);
-     celdas.get(k).push(p)
+     guardar(celdas,1e4*i+j,p)
     }
   }
   for(const c of vehicles){
@@ -3819,12 +3855,33 @@ const calle=(()=>{
     const x=c.x-p.x,z=c.z-p.z,h=x*p.dx+z*p.dz,w=abs(z*p.dx-x*p.dz),fin=max(0,-h,h-p.m);
     if(w>12||fin>12)continue;
     const paralelo=u*p.dx+v*p.dz,coseno=abs(paralelo),seno=abs(u*p.dz-v*p.dx);
-    const d=w*w+fin*fin+260*(1-coseno);
+    // Favorecer el lateral que da al cordón, sin tomar por error
+    // el carril contrario cuando cambia la pendiente junto a una esquina.
+    const d=w*w+fin*fin+80*(1-coseno)+(fin>.1?5:0);
     if(coseno>.92&&d<mejor){mejor=d;girar=paralelo<0}
     // Barrido de la carrocería en este segmento, incluidas las curvas.
     if(w<(p.bus?1.32:1.01)+.965*coseno+2.19*seno&&fin<(p.bus?5.05:2.2)+.965*seno+2.19*coseno)invade=true
    }
-   // El ángulo base de cada auto recorre el cordón en sentido contrario.
+   if(mejor===150){
+    let eje,valor=256;
+    for(const p of ejes.get(hash(c.x,c.z))||[]){
+     const x=c.x-p.x,z=c.z-p.z,h=x*p.dx+z*p.dz,paralelo=u*p.dx+v*p.dz;
+     if(abs(paralelo)<.92)continue;
+     const d=(z*p.dx-x*p.dz)**2+max(0,-h,h-p.m)**2+80*(1-abs(paralelo));
+     if(d<valor){valor=d;eje=p}
+    }
+    if(eje){
+     // En calles sin tránsito conocido, dejar el cordón a la derecha.
+     girar=(c.z-eje.z)*u-(c.x-eje.x)*v<0;
+     let cerca=145**2;
+     for(const p of porCalle.get(eje.via)||[]){
+      const x=c.x-p.x,z=c.z-p.z,h=x*p.dx+z*p.dz,paralelo=u*p.dx+v*p.dz;
+      if(abs(paralelo)<.86)continue;
+      const d=(z*p.dx-x*p.dz)**2+max(0,-h,h-p.m)**2;
+      if(d<cerca){cerca=d;girar=paralelo<0}
+     }
+    }
+   }
    if(girar)c.a=wrap(c.a+pi);
    if(invade)detach(c)
   }
@@ -3861,6 +3918,13 @@ const calle=(()=>{
   }
   for(let [s,av,v]of vias){
    if(s===329)continue;
+   // La avenida se divide en dos calzadas al llegar a Tres Cruces.
+   if(s===213){
+    const este=[1782.5,2376.5,1791.4,2376.4,1857.4,2346.9,1882.6,2335.5,1983.5,2288.5,1999.1,2290];
+    const oeste=[1995.6,2263.1,1982.6,2278.2,1868.2,2332,1841.6,2343.9,1788.1,2369,1782.5,2376.5];
+    agregar(s,av,false,[tramo(s,v,2.5),tramo(s,este)]);
+    agregar(s,av,true,[tramo(s,oeste),tramo(s,v,2.5,true)]);continue
+   }
    if(s===34)v=[...v,1630.8,579];
    // Dos flechamientos distintos a partir del mismo cruce.
    if(s===71){ // Marcelino Sosa, a ambos lados de Garibaldi
@@ -3890,12 +3954,35 @@ const calle=(()=>{
   agregar(329,0,true,[eje(34,garibaldi.slice(8),true),tramo(72,[756.4,-34.5,757.4,-49.9,756.1,-89.1,752.8,-194.5,752.1,-219.8]),
     eje(30,[752.1,-219.8,808.8,-302.1,1074.2,-692,1121.5,-755.9])],true);
 
-  agregar(76,1,false,[eje(48,marquez,true),eje(34,garibaldi)],true);
-  agregar(76,1,true,[eje(34,garibaldi,true),eje(48,marquez)],true);
-  agregar(526,1,false,[eje(48,marquez,true),eje(34,garibaldi.slice(0,14)),
-    tramo(8,[1035.9,100.5,731.4,744,676.3,862.2,637.8,943.5])],true);
-  agregar(526,1,true,[tramo(60,[639.7,726.3,779.1,433,912.6,152,957.8,56.5]),
-    eje(34,[...garibaldi.slice(0,12),957.8,56.5],true),eje(48,marquez)],true);
+  // Los dos ejes de Bulevar Artigas son calzadas separadas. Se conserva
+  // la posición del cantero también en el giro desde y hacia Márquez.
+  const bulevarEste=[-656.3,-606.4,-527.9,-616,-316.2,-632.4,-175.4,-643.5,-72.8,-651.2,69.1,-662.4,171.9,-670];
+  const bulevarOeste=[169.7,-679.3,67.8,-671.2,-124.1,-656.8,-176.3,-652.7,-321.1,-641.5];
+  const marquezSur=eje(48,[...marquez.slice(0,-2),171.9,-670],true),marquezNorte=eje(48,marquez);
+  agregar(76,1,false,[tramo(11,[-790,-596.2,...bulevarEste]),marquezSur,eje(34,garibaldi)],true);
+  agregar(76,1,true,[eje(34,garibaldi,true),marquezNorte,
+    tramo(11,[...bulevarOeste,-542.3,-624.2,-657.3,-615.2,-786.6,-605.6])],true);
+
+  // 526. Salida por Arenal Grande y Justicia, vuelta por Inca y Porongos.
+  const justicia=[645.8,990.6,650.9,1038.2,660.2,1127.9,670.8,1225.5,682.6,1338,692,1421,692.1,1441.6,701.9,1635.4,712.1,1737.6];
+  agregar(526,1,false,[
+    eje(53,[-453.7,-926.3,-443.4,-876.5,-439.2,-864.6,-431.8,-850.7]),
+    tramo(216,ruta(216).slice(0,-4)),tramo(75,[-669,-773.4,-657.3,-615.2,-656.3,-606.4]),
+    tramo(11,bulevarEste),marquezSur,eje(34,garibaldi.slice(0,14)),
+    tramo(8,[1035.9,100.5,731.4,744,676.3,862.2,637.8,943.5]),
+    eje(132,[637.8,943.5,642.4,982.9,...justicia,722.6,1839.9]),
+    tramo(157,[722.6,1839.9,624.3,1853.8]),tramo(153,[624.3,1853.8,667.8,1919.3]),
+    tramo(140,[667.8,1919.3,726.9,1880.7,823.5,1826.7,928.6,1768,1020.1,1716.6,1029.2,1713.5,1038.3,1710.9,1062.3,1708.5,1647,1659.5])
+  ],true);
+  agregar(526,1,true,[
+    tramo(291,[1647,1781.5,1607.9,1784.7,1490.5,1794.4]),tramo(101,[1490.5,1794.4,1499.6,1896.3]),
+    tramo(150,[1499.6,1896.3,1152.8,1925.8,945,1943.1,735.8,1961.1]),
+    eje(132,[...justicia,726.9,1880.7,735.8,1961.1],true),
+    tramo(156,[645.8,990.6,650,980.8,656.3,977.2,747.2,966.7]),
+    tramo(131,[747.2,966.7,737.8,874.5,727.8,774,722.2,764]),tramo(6,[722.2,764,681.1,745.4,639.7,726.3]),
+    tramo(60,[639.7,726.3,779.1,433,912.6,152,957.8,56.5]),
+    eje(34,[...garibaldi.slice(0,12),957.8,56.5],true),marquezNorte,tramo(11,bulevarOeste),eje(53,ruta(53))
+  ],true);
   estacionar(rutas);
   // Caminos paralelos a los cordones con tramos transitables en la vereda.
   for(let pol of db.w){
@@ -3973,11 +4060,20 @@ const calle=(()=>{
   let delta=ahora-ultimo;ultimo=ahora;
   let opciones=[];
   for(let o of flota){
-   if(!o.g){o.l=mod(o.l+o.maxv*delta,o.r.long);ubicar(o);o.v=o.maxv;o.anterior=-99}
-   const d=(me.x-o.x)**2+(me.z-o.z)**2;
-   if(d<(radio+(o.g?7:0))**2&&o.l>2&&o.l<o.r.long-2&&allowed(o.x,o.z)){
-    o.dist=d*(o.linea?.49:1);opciones.push(o)
+   if(!o.g){
+    // Una unidad solicitada que espera espacio no puede saltar la parada
+    // avanzando en segundo plano entre dos actualizaciones del barrio.
+    if(!(o.prioridad>ahora))o.l=mod(o.l+o.maxv*delta,o.r.long);
+    ubicar(o);o.v=o.maxv;o.anterior=-99
    }
+   const d=(me.x-o.x)**2+(me.z-o.z)**2;
+   if(d>=(radio+(o.g?7:0))**2||o.l<=2||o.l>=o.r.long-2)continue;
+   // Dejar entrar el ómnibus desde la cuadra anterior en las paradas
+   // sobre el límite del mapa. No cambia el área transitable de Kiri.
+   if(!allowed(o.x,o.z)&&!(o.linea&&allowed(o.x+45*o.dx,o.z+45*o.dz)))continue;
+   o.dist=d*(o.linea ? .49 : 1)*(o.g ? .82 : 1);
+   if(o.prioridad>ahora)o.dist*=.04;
+   opciones.push(o)
   }
   let lista=[];
   for(let o of opciones.sort((a,b)=>a.dist-b.dist||a.id-b.id)){
@@ -4061,11 +4157,12 @@ const calle=(()=>{
   }
   o.v=clamp(lim,max(0,o.v-6.8*dt),o.v+2.25*dt);
   o.l+=o.v*dt;
-  if(o.l>=r.long){o.l=0;o.g.visible=false;siguiente=0;return}
+  if(o.l>=r.long){o.l=0;o.prioridad=0;o.g.visible=false;siguiente=0;return}
   const propuesta={r,l:o.l,linea:o.linea,half:o.half};
   ubicar(propuesta);
   // Limitar también el último paso si un peatón entra de improviso al carril.
-  if((ocupado(propuesta)&&!ocupado(o))||visibles.some(q=>q!==o&&seTocan(propuesta,q)&&!seTocan(o,q))){
+  if(frenoPeaton(o,propuesta.x,propuesta.z,propuesta.a)||
+      (ocupado(propuesta)&&!ocupado(o))||visibles.some(q=>q!==o&&seTocan(propuesta,q)&&!seTocan(o,q))){
    o.l-=o.v*dt;o.v=0
   }else Object.assign(o,propuesta);
   o.g.position.set(o.x,0,o.z);o.g.rotation.y+=wrap(o.a-o.g.rotation.y)*min(1,dt*8);
@@ -4107,15 +4204,16 @@ const calle=(()=>{
  function llegada(p){
   // El viaje rápido muestra una primera unidad antes de retomar la frecuencia normal.
   let opciones=llegadas(p).filter(({o})=>!p.preferida||p.preferida===o.linea[0]);
-  if(!opciones.length||opciones.some(a=>a.d>=0&&a.d<=42))return;
+  const cercana=opciones.find(a=>a.d>=1&&a.d<=42&&(a.o.g||a.d>14));
+  if(cercana){cercana.o.prioridad=ahora+28;return}
   const a=opciones.find(q=>!q.o.g&&abs(q.d)>88);
   if(!a)return;
   const {o,q}=a,l=o.l;
-  for(let d of [26,37,47,59]){
+  for(let d of [26,37,19,44,52]){
    if(q.l<d+4)continue;
    o.l=q.l-d;ubicar(o);
-   if(!flota.some(u=>u!==o&&abs(u.x-o.x)<10&&dist(o,u)<u.half+o.half+2)){
-    o.v=6.8;o.pausa=o.freno=0;o.anterior=-99;siguiente=0;return
+   if(!ocupado(o)&&!flota.some(u=>u!==o&&seTocan(o,u))){
+    o.v=6.8;o.pausa=o.freno=0;o.anterior=-99;o.prioridad=ahora+28;siguiente=0;return
    }
   }
   o.l=l;ubicar(o)
@@ -4394,7 +4492,7 @@ const caminata=(()=>{
  }
  function destino(p){
   if(p.bus&&p.pie&&pasoLibre(p.pie.x,p.pie.z,.45,false))return {...p.pie};
-  if(p.parque&&pasoLibre(p.x,p.z,.46,false))return {x:p.x,z:p.z};
+  if((p.parque||p.cruce)&&pasoLibre(p.x,p.z,.46,false))return {x:p.x,z:p.z};
   const frente=p.play?2.45:p.exterior&&!p.bus?4:1.85;
   for(const u of [frente,1.45,2.65,1,3.25,4,5,7,10,14]){
    for(const v of [0,.85,-.85,1.65,-1.65,2.7,-2.7]){
@@ -4402,6 +4500,7 @@ const caminata=(()=>{
     if(pasoLibre(x,z,.52,false))return {x,z}
    }
   }
+  return juntoAlAcceso(p,false)
  }
  function marcarDistancias(v){
   let metros=0;
@@ -4448,7 +4547,7 @@ const caminata=(()=>{
   if(!fin){notify('No hay una vereda libre junto a ese destino.');return false}
   if(flight){notify('Esperá a aterrizar para empezar a caminar.');return false}
   if(car){getOut();if(car)return false}
-  if(inside)exitInside();
+  if(inside){exitInside();if(inside)return false}
   detener();plazas.salir();dismount();resetInput();
   selected=p;
   viaje={p,fin,nombre,puntos:[],rapido:false,espera:0,desvio:0,reintentos:0,recorrido:0};
@@ -4458,15 +4557,30 @@ const caminata=(()=>{
   calcular(viaje);return true
  }
  function rodear(v){
-  let n=0;
-  while(n<v.puntos.length-1&&dist(me,v.puntos[n])<7)n++;
-  const p=v.puntos[n],d=dist(me,p);
-  const fin=d>11?{x:lerp(me.x,p.x,10/d),z:lerp(me.z,p.z,10/d)}:{x:p.x,z:p.z};
-  if(!pasoLibre(fin.x,fin.z,.38,true))return false;
-  const it=ruta(me,fin,true);
-  let r=it.next();while(!r.done)r=it.next();
-  if(!r.value?.length)return false;
-  v.puntos.splice(0,n+(d>11?0:1),...r.value);marcarDistancias(v);return true
+  // Buscar un punto libre siguiendo las esquinas de la ruta. Un ómnibus
+  // detenido puede ocupar más de 10 m con los márgenes del peatón.
+  let a=me,acumulado=0,buscar=6,intentos=0;
+  for(let i=0;i<v.puntos.length&&buscar<=20;i++){
+   const b=v.puntos[i],l=dist(a,b),hasta=acumulado+l;
+   const ultimo=i===v.puntos.length-1;
+   while(buscar<=20&&(buscar<=hasta||ultimo)){
+    const t=l?clamp((buscar-acumulado)/l,0,1):1;
+    const fin={x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t)};
+    if(pasoLibre(fin.x,fin.z,.4,true)){
+     const it=ruta(me,fin,true);
+     let r=it.next();while(!r.done)r=it.next();
+     if(r.value?.length){
+      v.puntos.splice(0,i+(t===1?1:0),...r.value);marcarDistancias(v);return true
+     }
+     if(++intentos>=2||t===1&&ultimo)return false;
+     buscar+=4;continue
+    }
+    if(t===1&&ultimo)return false;
+    buscar+=1
+   }
+   a=b;acumulado=hasta
+  }
+  return false
  }
  function avanzar(dt){
   const v=viaje;
@@ -4494,7 +4608,8 @@ const caminata=(()=>{
    if(!mouse)look+=wrap(ang-look)*min(1,dt*(v.rapido?6.5:4.5));
   }
   if(!v.puntos.length||dist(me,v.fin)<.42||v.espera>.35&&dist(me,v.fin)<1.2){
-   const a=atan2(v.p.x-me.x,v.p.z-me.z);if(!v.p.parque){me.a=look=a}
+   const a=atan2(v.p.x-me.x,v.p.z-me.z);if(!v.p.parque&&!v.p.cruce){me.a=look=a}
+   if(v.p.bus)calle.llegada(v.p);
    selected=null;detener('Llegaste a '+v.nombre);refresh();drawRadar();return
   }
   v.recorrido+=avance;
@@ -4502,14 +4617,17 @@ const caminata=(()=>{
   v.espera=avance<dt*.45?v.espera+dt:0;
   if(v.espera>.38&&v.desvio<=0){v.desvio=.45;rodear(v)}
   if(v.espera>2){
-   if(++v.reintentos>2)detener('Paso bloqueado. El destino quedó marcado en el mapa.');
+   // Si hay una fila de tránsito, darle tiempo de completar un ciclo de semáforo.
+   const conTransito=calle.visibles.some(o=>dist(me,o)<o.half+4);
+   if(++v.reintentos>(conTransito?12:2))detener('Paso bloqueado. El destino quedó marcado en el mapa.');
+   else if(conTransito&&v.reintentos%3)v.espera=0;
    else calcular(v)
   }
  }
  turbo.onclick=()=>{if(viaje){viaje.rapido=!viaje.rapido;turbo.setAttribute('aria-pressed',String(viaje.rapido))}};
  $('pararRuta').onclick=()=>detener('Piloto desactivado');
  $('detalleRuta').onclick=()=>window.openMap();
- return {iniciar,detener,avanzar,mostrar,get actual(){return viaje}}
+ return {destino,iniciar,detener,avanzar,mostrar,get actual(){return viaje}}
 })();
 
 
@@ -4520,7 +4638,7 @@ const caminata=(()=>{
   const lengthText=n=>n>=1000?(n/1000).toFixed(n>=10000?1:2).replace('.',',')+' km':Math.round(n)+' m';
   const clean=v=>fold(String(v||'')).replace(/[^A-Z0-9]+/g,' ').trim()
     .replace(/\bAVENIDA\b/g,'AV').replace(/\bGENERAL\b/g,'GRAL').replace(/\bDOCTOR\b/g,'DR').replace(/\b(BULEVAR|BOULEVARD)\b/g,'BV');
-  const addr=(p,n='')=>[p.play?p.street:pretty(String(p.street||'')),n||p.frente?.numero||String(p.number||'').replace(/\|/g,' · ')].filter(Boolean).join(' ');
+  const addr=(p,n='')=>[p.play||p.bus||p.cruce?p.street:pretty(String(p.street||'')),n||p.frente?.numero||String(p.number||'').replace(/\|/g,' · ')].filter(Boolean).join(' ');
   const short=p=>(markedRow?.p===p&&(markedRow.name||addr(p,markedRow.match)))||p.name||addr(p)||kinds[p.type]||'Destino';
   function cache(){
     if(rendered===db)return;
@@ -4540,20 +4658,61 @@ const caminata=(()=>{
     geom={anexo:path(edificioAnexo.poly),border:db.bounds?.length?path(db.bounds):null,zones:(db.zones||[]).map(p=>path(p)),blocks:db.w.map(p=>path(p)),parks:db.g.map(([p,n])=>({...path(p),name:n})),roads};
     rendered=db;
   }
+  // Los extremos de dos tramos comparten coordenadas (con redondeo de decímetros).
+  // Elegir el punto en la vereda, sin enviar al jugador al centro del cruce.
+  const crucesBuscados=new Map();
+  function esquinas(val){
+    const partes=val.split(/ (?:Y|ESQ|ESQUINA|CON) /);
+    if(partes.length!==2||partes.some(n=>n.length<2))return [];
+    if(crucesBuscados.has(val))return crucesBuscados.get(val);
+    const calles=partes.map(n=>new Set(db.s.map((s,i)=>(' '+clean(s)+' ').includes(' '+n+' ')?i:-1).filter(i=>i>=0)));
+    if(calles.some(c=>!c.size))return [];
+    const puntos=calles.map(c=>db.r.filter(([s])=>c.has(s)).flatMap(([s,v])=>[
+      {s,x:v[0],z:v[1]},{s,x:v.at(-2),z:v.at(-1)}
+    ]));
+    const lista=[];
+    for(const a of puntos[0])for(const b of puntos[1]){
+      if(a.s===b.s||dist(a,b)>.5||!allowed(a.x,a.z)||lista.some(q=>dist(q.p,a)<32))continue;
+      let pie;
+      for(let d=5;!pie&&d<=24;d++)for(let j=0;j<32;j++){
+        const nx=sin(j*pi/16),nz=cos(j*pi/16),x=a.x+d*nx,z=a.z+d*nz;
+        if(groundExterior(x,z)&&groundExterior(x-.45*nx,z-.45*nz)&&pasoLibre(x,z,.54,false)){
+          pie={x,z,nx,nz};break
+        }
+      }
+      if(!pie)continue;
+      const name=pretty(db.s[a.s])+' y '+pretty(db.s[b.s]);
+      const p={...pie,name,street:names[zoneOf(pie.x,pie.z)],number:'',id:'cruce'+a.s+'-'+b.s,cruce:true,exterior:true};
+      lista.push({p,name,type:'other'})
+    }
+    if(crucesBuscados.size>=32)crucesBuscados.clear();
+    crucesBuscados.set(val,lista);return lista
+  }
+  function groundExterior(x,z){
+    return near(x,z,115).some(t=>t.walk.some(p=>inPoly(x,z,p))||t.parks.some(p=>inPoly(x,z,p)))
+  }
+  function lineaDe(p,linea){
+    return calle.flota.find(o=>o.linea?.[0]===linea?.[0]&&o.linea?.[1]===linea?.[1]&&o.r.stops.some(t=>t.id===p.id&&t.ok.includes(linea[0])))?.r
+  }
+  let lineaMapa=null;
   function index(){
     if(indexed===portals&&indexCount===portals.length)return;
     all=[];named=[];indexed=portals;indexCount=portals.length;
     for(const p of portals){
+      if(!allowed(p.x,p.z)||!caminata.destino(p))continue;
       const raw=String(p.number||''),numbers=raw.split('|'),house=clean(raw),street=clean(p.street);
       const seen=new Set();
-      function add(name,type,original=''){
+      function add(name,type,original='',linea=null){
         if(seen.has(name))return;seen.add(name);
         const title=clean(name),kind=clean(kinds[type]),fields=title+' '+street+' '+house+' '+clean(original)+' '+kind+(type==='hotel'?' HOTEL HOTELES HOSTAL HOSPEDAJE':'')+(p.id==='lm2'?' MAM MERCADO AGRICOLA':p.id==='lm1'?' UDELAR UNIVERSIDAD DE LA REPUBLICA':'');
-        const row={p,name,type,street,numbers,house,title,fields};
+        const row={p,name,type,street,numbers,house,title,fields,linea};
         all.push(row);if(name||type==='hotel')named.push(row)
       }
       if(p.play){add(p.name,p.type,'JUEGOS PLAZA HAMACA TOBOGAN SUBIBAJA PARQUE');continue}
-      if(p.bus){add(p.name,'stop','PARADA BUS STM OMNIBUS LINEA '+p.servicios.flat().join(' '));continue}
+      if(p.bus){
+        for(const l of p.servicios)add(l[0]+' → '+l[1],'stop','PARADA BUS STM OMNIBUS LINEA '+l[2],l);
+        continue
+      }
       if(p.frente){
         const f=p.frente;
         const clase=({danza:'culture',coffee:'cafe',bar:'restaurant',pharma:'pharmacy',health:'other',sport:'other',pay:'bank',atm:'bank',market:'market'})[f.rubro]||'shop';
@@ -4635,7 +4794,7 @@ const caminata=(()=>{
         label(s.name,x,y,s.angle,s.av?'#76511e':'#4b6268',s.av?'#ffedb5':'#ffffff');
         done.add(s.i);cells.push([x,y,radius])
       }
-      if(scale<.56){
+      if(scale<.56&&!(focus?.bus&&scale<.082)){
         c.font='17px Lilita, sans-serif';
         for(let j=0;j<4;j++){const [x,z]=db.c[j];label(names[j],X(x),Z(z)-17,0,'#103e51','#fff9e6',4)}
       }
@@ -4646,9 +4805,7 @@ const caminata=(()=>{
     }
     // Al seleccionar una parada, mostrar el tramo que realmente recorre la unidad.
     if(!small&&focus?.bus){
-      const filtro=clean($('kQuery')?.value).split(' ');
-      const l=focus.servicios.find(a=>filtro.includes(a[0]))||focus.servicios[0];
-      const r=calle.flota.find(o=>o.linea?.[0]===l?.[0]&&o.linea?.[1]===l?.[1]&&o.r.stops.some(p=>p.id===focus.id&&p.ok.includes(l[0])))?.r;
+      const l=lineaMapa||focus.servicios[0],r=lineaDe(focus,l);
       if(r?.ruta.length){
         c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();
         for(const p of r.ruta)c.lineTo(X(p.x),Z(p.z));
@@ -4704,6 +4861,7 @@ const caminata=(()=>{
       const viaje=caminata.actual;
       if(viaje?.p===focus)for(const q of viaje.puntos)c.lineTo(X(q.x),Z(q.z));
       c.lineTo(u,v);
+      if(!small&&focus.bus&&viaje?.p!==focus)c.globalAlpha=.34;
       c.strokeStyle='#fff9e6';c.lineWidth=small?4.5:5;c.stroke();
       if(viaje?.p!==focus)c.setLineDash([5,5]);
       c.lineWidth=small?2.2:2.75;c.strokeStyle=viaje?.p===focus?'#008881':'#d75026';c.stroke();c.restore();
@@ -4723,7 +4881,7 @@ const caminata=(()=>{
     c.fillStyle='#07508e';c.fill();c.strokeStyle='#fff';c.lineWidth=2.1;c.lineJoin='round';c.stroke();c.restore();
     if(!small){
       c.font='bold 11px Nunito, sans-serif';label('N',w-16,17,0);
-      const m=[1,2,5,10,20,50,100,200,500].filter(n=>n*scale<=74).pop()||1;
+      const m=[1,2,5,10,20,50,100,200,500,1000,2000].filter(n=>n*scale<=74).pop()||1;
       c.beginPath();c.moveTo(13,h-14);c.lineTo(13,h-10);c.lineTo(13+m*scale,h-10);c.lineTo(13+m*scale,h-14);
       c.strokeStyle='#14465c';c.lineWidth=2;c.stroke();label(m+' m',13+m*scale*.5,h-20,0)
     }
@@ -4749,7 +4907,7 @@ const caminata=(()=>{
   };
   window.openMap=function(){
     if(!db)return;
-    index();
+    index();clearTimeout(toastTimer);$('toast').hidden=true;
     panel('map','Mapa y direcciones',`
       <style>
       #panel.map{padding:19px 21px 17px}#panel.map .head{margin-bottom:10px}
@@ -4761,6 +4919,9 @@ const caminata=(()=>{
       .kFilters button,.kFocus{flex-shrink:0;border-radius:25px;padding:7px 13px;background:#e2ede7;font-size:13px}
       .kFilters button[aria-pressed=true]{color:#fff;background:#046d72}
       .kGeo{position:relative;min-width:0}
+      #kLine{position:absolute;bottom:12px;right:8px;font-size:12px;background:#563598;color:#fff;border-radius:18px;padding:7px 12px;box-shadow:0 2px 6px #29153b38}
+      #results .lineaBus{display:inline-block;background:#6444a8;border-radius:7px;color:#fff;font-weight:900;padding:2px 7px;margin-right:6px;font-size:13px}
+      #panel.map .kText{min-height:36px}
       #bigmap{height:min(46vh,385px);aspect-ratio:auto;cursor:grab;box-shadow:0 0 0 1px #0d506320}
       #bigmap:active{cursor:grabbing}.kZoom{position:absolute;left:9px;top:9px;display:flex;flex-direction:column;gap:5px}
       #panel.map .kZoom button{background:#fffdf6;box-shadow:0 2px 5px #14384433;height:34px;width:34px;font-size:21px}
@@ -4805,9 +4966,10 @@ const caminata=(()=>{
       .kFind{margin-bottom:6px}.kFilters button{padding:6px 10px;font-size:12px}
       }
       </style>
-      <div class="kFind">${ic('search')}<input id="kQuery" type="search" placeholder="Lugar, calle y número o línea" aria-label="Buscar calle, número o comercio" autocomplete="off" spellcheck="false"></div>
+      <div class="kFind">${ic('search')}<input id="kQuery" type="search" placeholder="Lugar, dirección, esquina o línea" aria-label="Buscar un lugar, una dirección, esquina o línea de ómnibus" autocomplete="off" spellcheck="false"></div>
       <div id="mapGrid">
         <div class="kGeo"><canvas id="bigmap" aria-label="Mapa. Tocá un punto para elegir una puerta."></canvas>
+          <button id="kLine" hidden>Ver recorrido</button>
           <div class="kZoom"><button class="round" data-zoom="1.6" aria-label="Acercar">+</button><button class="round" data-zoom="0.625" aria-label="Alejar">−</button><button class="round" data-zoom="0" aria-label="Mi ubicación">${ic('pin')}</button></div></div>
         <div style="min-width:0"><div class="kFilters"><button data-filter="">Todos</button><button data-filter="biz">Comercios</button><button data-filter="play">Juegos</button><button data-filter="bus">Ómnibus</button><button data-filter="tour">Paseos</button><button data-filter="hotel">Hoteles</button></div>
           <div id="results" aria-label="Resultados"></div></div>
@@ -4831,12 +4993,25 @@ const caminata=(()=>{
       }else{cx=p.x;cz=p.z;scale=Math.max(.78,scale)}
       request()
     }
+    $('kLine').onclick=()=>{
+      const r=pick?.linea&&lineaDe(pick.p,pick.linea);if(!r)return;
+      if($('kLine').textContent==='Ver parada'){
+        $('kLine').textContent='Ver recorrido';center(pick.p);return
+      }
+      $('kLine').textContent='Ver parada';
+      const box=bounds(r.ruta.flatMap(p=>[p.x,p.z,p.x+p.m*p.dx,p.z+p.m*p.dz]));
+      cx=(box.x+box.X)/2;cz=(box.z+box.Z)/2;
+      scale=max(.012,min(.9,(cv.clientWidth-106)/(box.X-box.x+1),(cv.clientHeight-64)/(box.Z-box.z+1)));
+      request()
+    };
     function details(item,focus=true){
       pick=item;
       const p=item?.p;
+      lineaMapa=item?.linea||(p?.bus?p.servicios[0]:null);
+      $('kLine').hidden=!item?.linea;$('kLine').textContent='Ver recorrido';
       $('kWalk').disabled=$('kMark').disabled=$('kGo').disabled=!p;
       $('kTitle').textContent=p?(item.name||addr(p,item.match)||'Puerta'):'Elegí un destino';
-      $('kDesc').textContent=p?[item.name?addr(p,item.match):'',lengthText(dist(start,p)),p.play?'Zona de juegos':p.bus?'En violeta · '+(p.servicios.find(l=>clean(search.value).split(' ').includes(l[0]))||p.servicios[0]).slice(0,2).join(' → '):p.parque?'Espacio verde':p.exterior?'Solo exterior':p.id===academiaId?'Academia · 3 salones':p.floors>1?p.floors+' plantas':'Planta baja'].filter(Boolean).join(' · '):'Buscá o tocá una puerta en el mapa.';
+      $('kDesc').textContent=p?[item.name?addr(p,item.match):'',lengthText(dist(start,p)),p.play?'Zona de juegos':p.bus?lineaMapa[2]+' · Parada':p.cruce?'Esquina':p.parque?'Espacio verde':p.exterior?'Solo exterior':p.id===academiaId?'Academia · 3 salones':p.floors>1?p.floors+' plantas':'Planta baja'].filter(Boolean).join(' · '):'Buscá o tocá una puerta en el mapa.';
       for(const a of out.querySelectorAll('[data-index]'))a.classList.toggle('sel',results[+a.dataset.index]===pick);
       if(p&&focus)center(p,true);request()
     }
@@ -4844,29 +5019,32 @@ const caminata=(()=>{
       const old=out.scrollTop;
       out.innerHTML=results.slice(0,limit).map((q,i)=>{
         let p=q.p,a=addr(p,q.match);
-        return '<button data-index="'+i+'" class="'+(q===pick?'sel':'')+'">'+safe(q.name||a||'Puerta')+'<small>'+safe([q.name?a:kinds[q.type],lengthText(dist(p,start))].filter(Boolean).join(' · '))+'</small></button>'
+        const titulo=q.linea?'<span class="lineaBus">'+safe(q.linea[0])+'</span>→ '+safe(q.linea[1]):safe(q.name||a||'Puerta');
+        return '<button data-index="'+i+'" class="'+(q===pick?'sel':'')+'">'+titulo+'<small>'+safe([q.name?a:kinds[q.type],lengthText(dist(p,start))].filter(Boolean).join(' · '))+'</small></button>'
       }).join('')+(results.length>limit?'<button data-more>Ver más resultados</button>':'');
       if(!results.length)out.innerHTML='<p>No encontramos coincidencias. Probá con otra calle o cambiá el filtro.</p>';
       out.scrollTop=old
     }
     function find(){
-      const val=clean(search.value).replace(/\b(\d+)BIS\b/g,'$1 BIS').replace(/\b(?:N|NO|NRO|NUMERO) (?=\d)/g,'').replace(/(\d(?: BIS)?) MONTEVIDEO(?: URUGUAY)?$/,'$1');
+      clearTimeout(deb);
+      const val=clean(search.value.replace(/&/g,' y ')).replace(/^CALLE /,'').replace(/\b(\d+)BIS\b/g,'$1 BIS').replace(/\b(?:N|NO|NRO|NUMERO) (?=\d)/g,'').replace(/(\d(?: BIS)?) MONTEVIDEO(?: URUGUAY)?$/,'$1');
       const tokens=val.split(' ').filter(Boolean),num=[...tokens].reverse().find(q=>/^\d{3,}$/.test(q));
       const category=filter,src=(tokens.length||filter==='biz')?all:named;
-      const matches=[],seen=new Map();
+      const matches=filter?[]:esquinas(val).map(q=>({...q,score:dist(q.p,start)-100000})),seen=new Map();
       for(let item of src){
         const p=item.p;
         if(category==='play'&&!p.play||category==='bus'&&!p.bus||category==='biz'&&p.bus)continue;
         if(category==='hotel'&&item.type!=='hotel')continue;
         if(category==='biz'&&p.id!==academiaId&&!['cafe','restaurant','market','pharmacy','shop','bank','other'].includes(item.type))continue;
         if(category==='tour'&&!(item.type==='culture'||item.type==='park'||/MERCADO AGRICOLA|FACULTAD DE DERECHO|PALACIO LEGISLATIVO/.test(item.title)))continue;
+        if(item.linea&&tokens.some(a=>/^\d+$/.test(a)&&a!==item.linea[0]&&!item.street.split(' ').includes(a)))continue;
         if(!tokens.every(a=>item.fields.includes(a)))continue;
         const match=num?item.numbers.find(n=>String(n).split(' ')[0]===num):'';
         if(num&&!match&&!item.title.includes(num)&&!item.street.includes(num))continue;
         const d=dist(p,start);
         let priority=0;
         if(val){
-          if(p.bus&&p.servicios.some(l=>tokens.includes(l[0])))priority=9;
+          if(item.linea&&tokens.includes(item.linea[0]))priority=9;
           else if(item.title===val||(val==='MAM'&&p.id==='lm2')||(val==='UDELAR'&&p.id==='lm1'))priority=8;
           else if(p.id==='lmAnexo'&&val==='ANEXO')priority=8;
           else if(match)priority=7;
@@ -4882,7 +5060,7 @@ const caminata=(()=>{
       }
       results=matches.concat([...seen.values()]).sort((a,b)=>a.score-b.score);
       limit=42;out.scrollTop=0;renderList();
-      const preferred=!val&&!filter&&selected?results.find(r=>r.p===selected&&r.name===markedRow?.name)||results.find(r=>r.p===selected)||{p:selected,name:selected.name}:null;
+      const preferred=!val&&!filter&&selected?results.find(r=>r.p===selected&&r.name===markedRow?.name)||results.find(r=>r.p===selected)||(markedRow?.p===selected?markedRow:{p:selected,name:selected.name}):null;
       details(preferred||results[0],!!(preferred||val||filter));
     }
     function switchFilter(k){
@@ -4894,19 +5072,23 @@ const caminata=(()=>{
       if('more' in b.dataset){limit+=55;renderList();return}
       const item=results[+b.dataset.index];if(item===pick)center(item.p);else details(item)
     };
-    search.oninput=()=>{clearTimeout(deb);deb=setTimeout(find,70)};
+    // No dejar activo el destino anterior entre la última tecla y el resultado.
+    search.oninput=()=>{
+      clearTimeout(deb);results=[];details(null,false);out.replaceChildren();
+      deb=setTimeout(find,55)
+    };
     search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(deb);find();search.blur()}};
     $('kWalk').onclick=()=>{
       if(!pick)return;
-      const p=pick.p;
+      const p=pick.p;if(p.bus)p.preferida=pick.linea?.[0];
       const nombre=pick.name||addr(p,pick.match)||short(p);
       if(caminata.iniciar(p,nombre)){markedRow=pick;closePanel();window.drawRadar()}
     };
     $('kMark').onclick=()=>{if(!pick)return;caminata.detener();markedRow=pick;selected=pick.p;closePanel();window.drawRadar();notify('Destino marcado · '+(pick.name||short(selected)),2600)};
-    $('kGo').onclick=()=>{if(!pick)return;const d=pick.p;if(d.bus)d.preferida=d.servicios.find(l=>search.value.split(/\s+/).includes(l[0]))?.[0];markedRow=null;selected=null;closePanel();goDoor(d);window.drawRadar()};
+    $('kGo').onclick=()=>{if(!pick)return;const d=pick.p;if(d.bus)d.preferida=pick.linea?.[0];markedRow=null;selected=null;closePanel();goDoor(d);window.drawRadar()};
     $('kRemove').onclick=()=>{caminata.detener();markedRow=null;selected=null;closePanel();window.drawRadar()};
     function zoom(f,x=cv.clientWidth/2,z=cv.clientHeight/2){
-      const old=scale;scale=Math.max(.045,Math.min(5,old*f));cx+=(x-cv.clientWidth/2)*(1/old-1/scale);cz+=(z-cv.clientHeight/2)*(1/old-1/scale);request()
+      const old=scale;scale=Math.max(.012,Math.min(5,old*f));cx+=(x-cv.clientWidth/2)*(1/old-1/scale);cz+=(z-cv.clientHeight/2)*(1/old-1/scale);request()
     }
     document.querySelector('.kZoom').onclick=e=>{
       const b=e.target.closest('[data-zoom]');if(!b)return;
@@ -5433,14 +5615,39 @@ async function start(n){
  $('loading').hidden=true
 }
 function back(){resetTrip();park();closePanel();playing=false;cancelAnimationFrame(frameId);resetInput();rtc?.stop();gal?.stop();net?.leave();disposeInside();for(let p of players.values())dispose(p.obj);players.clear();park();$('home').hidden=false;$('world').hidden=$('hud').hidden=true;$('toast').hidden=true;selected=null;mediaAsked=false}
-function place(d,off=2.4){for(let dist of [off,1.68,3.6,4.8,6,8,10,14])for(let side of [0,1,-1,2,-2]){let x=d.x+d.nx*dist+d.nz*side,z=d.z+d.nz*dist-d.nx*side;if(pasoLibre(x,z,.45))return{x,z}}return{x:d.x+d.nx*off,z:d.z+d.nz*off}}
+// En los límites del barrio o con el frente ocupado, ubicar una alternativa
+// del lado de la calle. Nunca devolver una posición dentro de un edificio.
+function juntoAlAcceso(d,dinamico){
+ for(let m=1;m<=12;m+=.75)for(let j=0;j<=16;j++){
+  const a=Math.ceil(j/2)*(j%2?1:-1)*pi/16;
+  const x=d.x+(d.nx*cos(a)+d.nz*sin(a))*m,z=d.z+(d.nz*cos(a)-d.nx*sin(a))*m;
+  if(pasoLibre(x,z,.42,dinamico))return {x,z}
+ }
+}
+function place(d,off=2.4){
+ if(d.bus&&d.pie&&pasoLibre(d.pie.x,d.pie.z,.42))return {...d.pie};
+ if((d.parque||d.cruce)&&pasoLibre(d.x,d.z,.42))return {x:d.x,z:d.z};
+ for(let n of [off,1.68,3.6,4.8,6,8,10,14])for(let side of [0,1,-1,2,-2]){
+  let x=d.x+d.nx*n+d.nz*side,z=d.z+d.nz*n-d.nx*side;
+  if(pasoLibre(x,z,.45))return {x,z}
+ }
+ return juntoAlAcceso(d,true)
+}
 function goDoor(d,initial=false){
- if(!d)return;resetTrip();disposeInside();park();let spawn=place(d,d.play||d.parque?2.45:d.exterior?6.05:!initial&&d.frente?2.64:initial?d.id==="lm2"?3.15:2.85:2.35);if(d.parque&&pasoLibre(d.x,d.z,.42))spawn={x:d.x,z:d.z};
- else if(d.exterior&&!d.play&&!d.parque&&pasoLibre(spawn.x+1.6*d.nz,spawn.z-1.6*d.nx)){spawn.x+=1.6*d.nz;spawn.z-=1.6*d.nx}Object.assign(me,spawn);
+ if(!d)return;
+ clearTimeout(toastTimer);$('toast').hidden=true;
+ const off=d.bus?2.86:d.play||d.parque?2.45:d.exterior?6.05:!initial&&d.frente?2.64:initial?d.id==="lm2"?3.15:2.85:2.35;
+ let spawn=place(d,off);
+ if(!spawn){notify('No hay lugar libre junto a ese destino.');return}
+ resetTrip();disposeInside();
+ if(car){park();spawn=place(d,off)}
+ if(!spawn){separarPeaton();notify('Ese acceso está ocupado.');return}
+ if(d.exterior&&!d.bus&&!d.play&&!d.parque&&!d.cruce&&pasoLibre(spawn.x+1.6*d.nz,spawn.z-1.6*d.nx)){spawn.x+=1.6*d.nz;spawn.z-=1.6*d.nx}
+ Object.assign(me,spawn);
  let a=atan2(d.nx,d.nz);look=a+(d.id==="lm2"?pi+.47:d===spawnDoor||!initial?pi+.18:pi/2+.095);if(!initial&&(d.frente||d.exterior))look=a+pi+(d.exterior?.255:0);
  me.a=look;tilt=d.exterior?-.078:d.frente&&!initial?.072:d.id==="lm2"?.058:.175;zoom=d.exterior?9.9:d.frente&&!initial?8.1:5.95;if(d.play){tilt=.2;zoom=6.1}
  if(d.bus){
-  let p=d.pie||place(d,2.86);Object.assign(me,p);calle.llegada(d);
+  calle.llegada(d);
   me.a=look=d.giro+pi-.44;tilt=.129;zoom=4.58
  }
  selected=null;updateTiles(true);nextTile=0;shadowTime=0;resetInput();lastZone=zoneOf(me.x,me.z);kitView();refresh();camStep();if(initial&&d!==spawnDoor)notify(names[lastZone]+' · Arrastrá para mirar alrededor',2400)
@@ -7057,7 +7264,7 @@ function enter(d,n=0){
  indoor=new T.Scene();indoor.background=new T.Color(0xd4b898);indoor.add(inside.group,hero,shade);indoor.userData.cameraWalls=inside.group.userData.cameraWalls;
  fruit();greeted=false;Object.assign(me,change?{x:0,z:-4.8}:inside.spawn);look=me.a=change?0:pi;tilt=.205;nextUpdate=0;camStep();refresh();notify((d.name||d.street+' '+d.number.split('|')[0])+' · '+(n?'Piso '+n:'Planta baja'),1800)
 }
-function exitInside(){resetTrip();let d=info;if(inside.academy){goDoor(d);seqTime=0;return}disposeInside();Object.assign(me,place(d));look=me.a=atan2(d.nx,d.nz)+pi/2;resetInput();refresh();camStep()}
+function exitInside(){resetTrip();let d=info;if(inside.academy){goDoor(d);seqTime=0;return}const salida=place(d);if(!salida){notify('La salida está ocupada. Esperá un momento.');return}disposeInside();Object.assign(me,salida);look=me.a=atan2(d.nx,d.nz)+pi/2;resetInput();refresh();camStep()}
 function taken(i){for(let p of players.values())if(p.car===i)return true;return false}
 function park(){
  if(!car)return;let c=car;carState(c,true);c.vx=c.vz=c.spin=0;car=null;vel=0;steer=0;$('fast').style.fontSize='';let t=tile(c.x,c.z);if(!t.cars.includes(c))t.cars.push(c);
@@ -7200,11 +7407,27 @@ function contactoCalle(x,z,r,dinamicos=true,ignorar=null){
 function pasoLibre(x,z,r=.37,dinamicos=true){
  return allowed(x,z)&&!hit(x,z,r)&&!contactoCalle(x,z,r,dinamicos)
 }
+// Un cambio de posición de un auto en red puede exigir una separación
+// mayor que un paso. Comprobar también el trayecto hasta la salida libre.
+function salidaValida(x,z){
+ const dx=x-me.x,dz=z-me.z;
+ function cruza(p){
+  return (p.x-me.x)*dx+(p.z-me.z)*dz>0&&intersectDist(p.x,p.z,me.x,me.z,dx,dz)<.77**2
+ }
+ if(juan&&cruza(juan.position))return false;
+ for(const o of calle.peatones)if(o.camino&&cruza(o.g.position))return false;
+ for(let i=1,n=Math.ceil(hypot(dx,dz)/.15);i<n;i++){
+  const u=me.x+i*dx/n,v=me.z+i*dz/n;
+  if(!allowed(u,v)||hit(u,v,.1))return false
+ }
+ return true
+}
 function ajustarPaso(x,z){
  for(let j=0;j<5;j++){
   const c=contactoCalle(x,z,.37);
   if(!c){
    if(!allowed(x,z)||hit(x,z,.37))return false;
+   if((x-me.x)**2+(z-me.z)**2>.161**2&&!salidaValida(x,z))return false;
    me.x=x;me.z=z;return true
   }
   x+=c.x*(c.h+.0001);z+=c.z*(c.h+.0001)
@@ -7218,18 +7441,34 @@ function separarPeaton(){
  // por la posición libre más próxima sin saltar a través de un edificio.
  for(let i=1;i<=20;i++)for(let j=0;j<24;j++){
   const dx=.17*sin(j*pi/12),dz=.17*cos(j*pi/12),x=me.x+i*dx,z=me.z+i*dz;
-  if(!pasoLibre(x,z))continue;
-  let k=1;
-  while(k<i&&!hit(me.x+k*dx,me.z+k*dz,.1))k++;
-  if(k===i){me.x=x;me.z=z;return}
+  if(pasoLibre(x,z)&&salidaValida(x,z)){me.x=x;me.z=z;return}
  }
+}
+// Entre un auto y una fachada oblicua, tanto X como Z pueden estar
+// bloqueados aunque quede espacio para deslizarse paralelo a la pared.
+function deslizarFachada(dx,dz){
+ const x=me.x+dx,z=me.z+dz;
+ let mejor=.37**2,a,b;
+ for(const f of solids.get(hash(x,z))||[]){
+  if(x<f.x-.37||x>f.X+.37||z<f.z-.37||z>f.Z+.37)continue;
+  const p=f.poly;
+  for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+   const u=p[j]-p[i],v=p[j+1]-p[i+1],r=x-p[i],s=z-p[i+1];
+   const t=clamp((r*u+s*v)/(u*u+v*v||1),0,1);
+   const nx=r-u*t,nz=s-v*t,d=nx*nx+nz*nz;
+   if(d<mejor&&d>1e-10&&dx*nx+dz*nz<0){mejor=d;a=nx;b=nz}
+  }
+ }
+ if(a===undefined)return false;
+ const ajuste=.3701/sqrt(mejor)-1;
+ return ajustarPaso(x+a*ajuste,z+b*ajuste)
 }
 function desplazarPeaton(dx,dz){
  separarPeaton();
  const pasos=max(1,Math.ceil(hypot(dx,dz)/.16));
  dx/=pasos;dz/=pasos;
  for(let i=0;i<pasos;i++){
-  if(ajustarPaso(me.x+dx,me.z+dz))continue;
+  if(ajustarPaso(me.x+dx,me.z+dz)||deslizarFachada(dx,dz))continue;
   if(dx)ajustarPaso(me.x+dx,me.z);
   if(dz)ajustarPaso(me.x,me.z+dz)
  }
@@ -7747,10 +7986,11 @@ function impact(c,o,pid){
 // Frenar sin dañar el vehículo. Una maniobra que aumenta la distancia
 // siempre sigue permitida, incluso después de una actualización de red.
 function frenoPeaton(c,x,z,a){
- const siguiente={x,z,a};
+ const siguiente={x,z,a},largo=c.half??2.12,ancho=c.linea?1.23:.91;
+ // Cada persona cuenta por separado, aunque ya haya otra junto al vehículo.
  function seAcerca(p){
-  const q=contactoAuto(p.x,p.z,.4,siguiente);
-  return q&&q.h>(contactoAuto(p.x,p.z,.4,c)?.h||0)+.000001
+  const q=contactoAuto(p.x,p.z,.4,siguiente,largo,ancho);
+  return q&&q.h>(contactoAuto(p.x,p.z,.4,c,largo,ancho)?.h||0)+.000001
  }
  if(juan&&seAcerca(juan.position))return true;
  if(!car&&!flight&&!inside&&seAcerca(me))return true;
