@@ -271,3 +271,20 @@ dialog.manager{width:min(94%,545px);padding:26px 28px 12px;overflow:auto;backgro
  .playerbar{gap:9px;padding-inline:9px}
  .saveRow button svg{display:none}
 }
+
+.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 0}
+.shortcuts a{padding:7px 11px 7px 7px;min-height:56px;display:flex;align-items:center;gap:12px;font-size:15px;font-weight:650;border:1px solid #28334d;border-radius:16px;background:#161f34}
+.shortcuts img{width:60px;height:44px;object-fit:cover;border-radius:11px;flex:none}
+.shortcuts svg{width:16px;margin-left:auto;color:var(--muted)}
+.shortcuts a:hover,.edition:hover{color:var(--cyan);background:#243353}
+.edition{display:flex;gap:10px;align-items:center;background:#17233e;padding:10px 14px;margin-top:12px;border-radius:13px;color:var(--cyan)}
+#framing.sing{height:clamp(610px,77dvh,940px)}
+@media(max-width:1040px){.shortcuts{grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:680px){
+ .shortcuts{gap:8px;margin-top:10px}
+ .shortcuts a{font-size:13px;padding:5px;gap:7px;min-height:50px;line-height:1.16;border-radius:12px}
+ .shortcuts img{width:39px;height:39px;border-radius:8px}
+ .shortcuts svg{display:none}
+ #framing.sing{height:79dvh;min-height:460px}
+}
+#stage:fullscreen #framing.sing,.immersive #framing.sing{height:auto;min-height:0}

@@ -1,5 +1,5 @@
 // Profiles and prizes stay in this browser. Only public chat and discussions use Supabase.
-import {readProfile, saveName, saveAward, subscribeProfile} from './profile.js?v=local1';
+import {readProfile, saveName, saveAward, subscribeProfile} from './profile.js?v=arc3';
 import {default as sdk} from './supabase.js';
 const endpoint = "https://tjohzgssrvqubfptomeq.supabase.co";
 const apiKey = "sb_publishable_ERyxo1eMrTXjXdKg3mTq6w_l0ysTOtm";

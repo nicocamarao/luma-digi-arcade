@@ -21,3 +21,18 @@ Live chat and presence continue through the games' Supabase Realtime project. Di
 ## Verification
 
 Check nickname and prize persistence after reopening the same browser. Verify each storage mirror restores the other in a disposable browser profile. Earn a first-play prize, reset the active game and confirm the prize is still present. Check a second open tab blocks the reset. Test both a shared record and a single-game save. Preserve each existing game URL and keep unknown storage keys untouched.
+
+## Catalog and compatibility
+
+Discover shows the latest editions first. Archived editions retain direct routes, saved games and previous awards. Their IDs in profile.js must remain in append-only order so existing cookies still decode correctly. A search also checks Spanish names. The short clips use the existing Luma intro in the player. Keep the public Canta and Bloques paths on the same origin.
+
+Luma embeds the personal Bloques board without requiring email. The link to the original board opens its separate account-based version. Other compatible arcade titles use a shared Realtime adapter and independent local score records. Canta keeps its own karaoke queue and its own device controls.
+
+## Optional Google H5 Games Ads
+
+The default configuration in ads.js is off. It makes no advertising requests and never inserts house ads. Full-screen ads require an approved AdSense account, approved site and access to Google's H5 Games Ads program. Confirm commercial hosting, content rights, audience and consent requirements before enabling a title. Test every eligible game in its own iframe using Google's test mode first. Keep apps, brand demos, legacy editions and embedded third-party titles out of the allowlist.
+
+Only configure a public ca-pub identifier. Set a reviewed eligibility list, implement a consent and audience decision in inventory.allowed, and switch the provider to google-h5. Initial play can request a preroll. Reload and reset skip it. Luma spaces attempts by at least three minutes in the same tab. Google controls availability and format. The game starts directly if the script is blocked or no ad is served. To disable all placements again set provider to off.
+
+- [Enrollment](https://developers.google.com/ad-placement/docs/signup)
+- [Ad Placement API](https://developers.google.com/ad-placement/apis)

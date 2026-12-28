@@ -10,7 +10,38 @@ const floor = threshold('Reach the second floor of the tower.','#towerStatus, #f
 const rally = threshold('Collect a gem on the course.','#gems');
 const rotate = ['Drag to rotate the 3D model.',s=>s.dragged.has('model')];
 const hunt = threshold('Capture your first creature.','#countPill');
+const explore=['Move around the shared world.',s=>s.exists('html[data-luma-moved]')];
+const matchPair=threshold('Find your first pair.','#pairs-pill');
+const classicPair=threshold('Find your first pair.','#live');
+const jump=threshold('Score a point on the track.','#jump-score');
 const rules={
+  'goku-sellos':['Run 100 meters in a trial or collect a race gem.',s=>(s.text('#distance span')==='m' && s.number('#distance')>=100)||s.number('#gemCount b')>0],
+  canta:['Send a reaction in a room.',s=>s.exists('#session[data-reacted="true"]:not([hidden])')],
+  'amor-rpg':threshold('Make progress on a quest.','#quest-count'),
+  'amor-fantasia':threshold('Pick up a collectible.','#nav-count'),
+  amor:threshold('Find your first creature.','#collectionCount'),
+  nb2:threshold('Score a point.','#nb2-score'),
+  nb3:threshold('Score a point.','#nb3-score'),
+  huntrix:threshold('Score a point.','#nb3-score'),
+  fiuma:explore,fiuma2:explore,fiuma3:explore,
+  sumquest:['Move or jump on the course.',s=>['jump','left','right','ArrowUp','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyD'].some(x=>s.actions.has(x))],
+  territorio:threshold('Claim your first square.','#score-pill'),
+  eco:threshold('Copy the first pattern.','#score-pill'),
+  carrera:threshold('Complete a sum.','#score-pill'),
+  clasifica:threshold('Sort one block correctly.','#score-pill'),
+  torre:threshold('Finish a tower.','#score-pill'),
+  neon:threshold('Score a point.','#score-pill'),
+  puentes:threshold('Complete a bridge.','#score-pill'),
+  tateti:['Finish a round with a winner.',s=>/[1-9]/.test(s.text('#score-pill'))],
+  copica:threshold('Reach the second pattern.','#level-pill',2),
+  pianito:['Play a piano key.',s=>/Tocando/i.test(s.text('#status-pill')) || s.exists('html[data-luma-note]')],
+  subida:['Jump to a platform.',s=>s.number('#hudSuma')>=2 || s.actions.has('botonSaltar')],
+  nbmemory:matchPair,dificil:matchPair,
+  lombriz:threshold('Grow to two blocks.','#score-pill',2),
+  memory:classicPair,flash:classicPair,
+  atelier:jump,nbjump:jump,
+  hallownest:['Defeat an enemy.',s=>/Kills\s*:?\s*[1-9]/i.test(s.text('#hk-stats'))],
+  bloques:['Claim five tiles.',s=>s.exists('html[data-luma-claimed]')],
   0:['Make a catch or deliver an item to base.',s=>s.anyNumber('#score > span')],
   1:['Climb the stairs to the second floor.',s=>s.text('#zone').includes('Piso 2')],
   2:threshold('Score 50 points in one round.','#score',50),
@@ -116,7 +147,7 @@ export function track(frame,g,award){
     }
     const filter=target?.closest?.('[data-filter]');
     if(filter) status.filters.add(filter.dataset.filter);
-    const action=target?.closest?.('button,[role="button"]')?.id || e.code;
+    const action=target?.closest?.('button,[role="button"]')?.id || target?.closest?.('[data-action]')?.dataset.action || e.code;
     if(action) status.actions.add(action);
     active=performance.now();
     if(!started) {started=true;last=active;unlock('first');}

@@ -1,11 +1,13 @@
 // One profile per browser. The local copy has no expiry. Renew the scoped
 // first-party cookie on visits and edits so either copy can restore the other.
-import {games} from './catalog.js';
+import {games} from './catalog.js?v=arc3';
 
 const storageKey = 'luma.profile.v2';
 const cookieKey = 'luma_profile_v2';
 const path = new URL('.', location.href).pathname;
 const ids = new Set(games.map(g => g.id));
+// Append only. Stable tokens leave room for all badges in one cookie.
+const cookieIds=["kiri","rally","kiri-feria","echoes","fruit-rush","montevideo-kiri","magic-blanket","gem-duel","danza-arte","kiri-friends","luna-friends","salus-abolla","mago-del-valle","digi-platform","infinity","paper-party","jardin-213","valley","bamboo","copos","tamers","heather","dragon-trail","animal-run","digi-sky","parque-luna","tower","digivolution","prado","sun","routes","flying-friends","digi-orders","snake-way","sunset","bonds","kingjr","digi-maze","digi-gems","digi-memory","digi-defense","digi-duel","digi-snake","digi-circuit","digi-tower","digi-fishing","bar-tv","colors","monse","muta","telecasa-ar","palmon","chronicles-ds-2","chronicles-ds","chronicles","luna-portal","tower-classic","namek","studio","cinelab","film-theory","ciberbit","values","kindness","monster-hunt","monster-mini","monster-ar","monster-logo","burger","helmet","gh-fusion","gh-ludo","gh-salta","gh-lucha","gh-tateti","gh-aventura","gh-memoria","gh-quien","gh-snake","canta","goku-sellos","amor-rpg","amor-fantasia","amor","huntrix","nb3","nb2","fiuma","fiuma2","fiuma3","sumquest","territorio","eco","tateti","copica","pianito","subida","carrera","clasifica","nbmemory","lombriz","torre","neon","puentes","dificil","memory","flash","atelier","nbjump","hallownest","bloques"];
 const points = {first:10, task:25, three:50};
 const badges = Object.keys(points);
 const listeners = new Set();
@@ -48,12 +50,13 @@ function pack(profile) {
     groups.get(r.game)[badges.indexOf(r.key)] = r.at.toString(36);
   }
   return [encodeURIComponent(profile.name), profile.changed.toString(36),
-    ...[...groups].map(([game, stamps]) => game + ':' + stamps.join(':'))].join('|');
+    ...[...groups].map(([game, stamps]) => (cookieIds.includes(game)?'~'+cookieIds.indexOf(game).toString(36):game) + ':' + stamps.join(':'))].join('|');
 }
 function unpack(rows, unit = 1) {
   const rewards = [];
   for (const row of rows) {
-    const [game, ...stamps] = row.split(':');
+    const [code, ...stamps] = row.split(':');
+    const game = /^~[a-z0-9]+$/.test(code)?cookieIds[parseInt(code.slice(1),36)]:code;
     if (!ids.has(game) || stamps.length !== 3) continue;
     stamps.forEach((stamp, i) => {
       if (/^[a-z0-9]{1,10}$/.test(stamp)) rewards.push({game, key:badges[i], at:parseInt(stamp,36)*unit});

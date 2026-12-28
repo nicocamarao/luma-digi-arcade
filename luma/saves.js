@@ -1,6 +1,9 @@
 // The arcade and all its games share a browser origin. Only touch declared
 // records. In particular, never clear an origin, a Supabase session or a profile.
 const keys = new Map(Object.entries({
+  'amor-rpg':['amor-rpg-alpha-1'],
+  'amor-fantasia':['amor-garden-v1'],
+  'goku-sellos':['goku-saves-v1','goku-pid'],
   kiri: ['kiri.islas.12.v1'],
   'kiri-friends': ['kiri.multi.12.v1', 'kiri.friend.v1'],
   rally: ['pocitos','independencia','centenario','rodo','cerro','mercado','legislativo','prado'].map(place=>'rally-mvd-'+place),
@@ -39,6 +42,9 @@ const keys = new Map(Object.entries({
   'gh-quien': ['luma-quien-best'],
   'gh-snake': ['luma-snake-family','luma-snake-best']
 }));
+for(const id of 'huntrix nb3 nb2 fiuma fiuma2 fiuma3 sumquest territorio eco tateti copica pianito subida carrera clasifica nbmemory lombriz torre neon puentes dificil memory flash atelier nbjump hallownest bloques'.split(' ')){
+  keys.set(id,['luma.arcade.v1.'+id]);
+}
 const dynamic = new Map([
   ['echoes', /^sendero\.ecos\.s20261222\.(?:pj\.[0-9a-f]{24}|world\.(?:solo\.[0-9a-f]{24}|room\.[a-z0-9_-]{1,18}))$/],
   ['infinity', /^sellosGI3:sala:[a-z0-9_-]{1,15}$/],
@@ -105,6 +111,7 @@ function arcadeSave(id) {
 function cookieName(id) {
   if(chronicles.has(id)) return isIsolated(id)?privateKey(id,legacyCookie):legacyCookie;
   if(id==='routes') return 'rutasDelDigimundo1';
+  if(id==='amor') return 'amor_hunt_v1';
   if(id==='kingjr') return 'kingjr_hunt_v1';
 }
 function cookieExists(name) {
@@ -112,7 +119,7 @@ function cookieExists(name) {
 }
 function expireCookie(id) {
   const name=cookieName(id);
-  const path=id==='kingjr'?new URL('./play/kingjr/',import.meta.url).pathname:'/';
+  const path=id==='amor'?new URL('../../bloques/amor/',import.meta.url).pathname:id==='kingjr'?new URL('./play/kingjr/',import.meta.url).pathname:'/';
   document.cookie=name+'=; Max-Age=0; Path='+path+'; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
   if(path==='/' && cookieExists(name)) throw new Error('Could not clear this save. Check cookie settings.');
 }
@@ -133,8 +140,9 @@ export function gameKeys(id) {
 }
 export function hasSave(id) {
   // The King Jr cookie is scoped to its own folder. IndexedDB is asynchronous.
-  if(id==='kingjr'||id==='monster-hunt') return null;
+  if(id==='amor'||id==='kingjr'||id==='monster-hunt') return null;
   try {
+    if(id==='goku-sellos' && (cookieExists('goku-saves-v1')||cookieExists('goku-pid'))) return true;
     const name=cookieName(id);
     return name?cookieExists(name):storedKeys(id).some(key=>{
       const keep=retainedIdentity(key);
@@ -144,6 +152,9 @@ export function hasSave(id) {
 }
 
 const notes=new Map([
+  ['goku-sellos','This removes every character slot in Eleven Seals on this browser.'],
+  ['amor','This removes your collection and reward code. Save the code first.'],
+  ['canta','Restarting leaves the room. Your nickname, picture and the shared rooms are kept.'],
   ['kingjr','This also removes the King Jr collection and its reward QR code. Save your code first.'],
   ['monster-hunt','This removes the creature captures and their photos in this game. Export the album first if you want to keep it.'],
   ['studio','This removes your saved scene edits. Export your project first if you want to keep it.'],
@@ -215,6 +226,10 @@ export async function resetGame(id) {
   if(isolates(id)) {
     localStorage.setItem(marker(id),'1');
     if(!isIsolated(id)) throw new Error('This game needs local storage to keep a private save.');
+  }
+  if(id==='goku-sellos') for(const name of keys.get(id)){
+    document.cookie=name+'=; Max-Age=0; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+    if(cookieExists(name)) throw new Error('Could not clear this save. Check cookie settings.');
   }
   if(cookieName(id)) return expireCookie(id);
   for(const key of storedKeys(id,true)) resetRecord(key);

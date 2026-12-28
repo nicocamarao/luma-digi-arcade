@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloques · Luma</title>
+<style>
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#71f6d6;--gold:#ffda51;--muted:#b2bddc}
+body{margin:0;display:grid;place-items:center;min-height:100vh;color:#f8faff;font:500 15px/1.35 Outfit,system-ui,sans-serif;background:radial-gradient(ellipse at 18% 65%,#29457c88,transparent 62%),radial-gradient(ellipse at 95% 20%,#46297555,transparent 65%),#0c1226;font-variant-numeric:tabular-nums}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(#97b7fa21 .9px,transparent 1.2px) center/19px 19px;mask-image:linear-gradient(140deg,#000 10%,transparent 52%,#000)}
+main{--size:min(100vh - 38px, 100vw - 310px, 700px);--gap:clamp(18px,4vw,58px);position:relative;display:grid;grid-template-columns:max(242px,var(--size)) clamp(223px,32vw,310px);grid-template-rows:auto auto auto;grid-template-areas:"grid header" "grid status" "grid levels";align-content:center;align-items:center;column-gap:var(--gap);row-gap:14px;padding:12px}
+header{grid-area:header;align-self:end;min-width:0}
+svg{width:1.1em;height:1.1em;flex:none}
+h1{font:1000 clamp(36px,6.5vw,64px)/1 Nunito,sans-serif;letter-spacing:-.066em;display:flex;align-items:center;gap:.22em;margin:0}
+#profile{color:var(--muted);display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:14px}
+#owner{color:var(--mint);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#profile span{white-space:nowrap}
+#grid{grid-area:grid;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));container-type:inline-size;aspect-ratio:1;width:100%;align-self:center;gap:clamp(2px,.52vh,6px);background:#0e1935;border:1px solid #6389ba77;border-radius:clamp(14px,4vh,28px);padding:clamp(5px,1.6vh,15px);box-shadow:inset 0 2px 4px #02091f,0 5px #080f24,0 16px 42px -14px #020719aa;user-select:none}
+.cell{--tone:#f4f7ff;--ink:#142241;position:relative;display:grid;place-items:center;min-width:0;min-height:0;appearance:none;border:0;border-radius:22%;background:linear-gradient(#ffffff26,transparent 68%),var(--tone);color:var(--ink);box-shadow:inset 0 .4cqw 0 #ffffff66,inset 0 -.8cqw 0 #0a1c4535;cursor:pointer;touch-action:manipulation;padding:0 0 .45cqw;font:900 3.8cqw/1 Nunito,sans-serif;letter-spacing:-.045em;-webkit-tap-highlight-color:transparent}
+.cell.zero{color:#8497b766;font-size:2.65cqw}
+.cell.wide{font-size:3.15cqw}
+.cell.black{box-shadow:inset 0 0 0 .35cqw #6c7ca0,inset 0 .65cqw 0 #ffffff26}
+.cell:focus-visible,.cell[aria-current=true]{outline:.55cqw solid var(--mint);outline-offset:.13cqw;z-index:1}
+.cell:focus-visible{outline-color:var(--gold)}
+@media(hover:hover){.cell:hover{filter:brightness(1.07);transform:translateY(-.45cqw);color:#142241}.cell.black:hover{color:white}}
+.cell:active{transform:translateY(.4cqw) scale(.94);box-shadow:inset 0 -.22cqw #10224933}
+#status{grid-area:status;min-width:0}
+.metric{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.metric strong{font-weight:600}
+#claimed{font:1000 1.7em/1 Nunito,sans-serif;color:var(--mint)}
+.metric small{color:var(--muted);font-size:1em}
+.track{height:7px;background:#364161;border-radius:8px;overflow:hidden;margin:9px 0 15px}
+#fill{background:linear-gradient(90deg,#48ccff,var(--mint));height:100%;width:0;transition:width .3s;border-radius:inherit}
+#hint,#detail,#storage{margin:0;overflow-wrap:anywhere}
+#hint{font-weight:650;font-size:clamp(16px,2.2vw,20px)}
+#detail,#storage{margin-top:4px;color:var(--muted);font-size:14px}
+#storage{color:var(--gold)}
+#levels{grid-area:levels;align-self:start}
+h2{font:700 11px/1.3 Outfit,sans-serif;text-transform:uppercase;color:var(--muted);letter-spacing:.125em;margin:0 0 8px}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+li{text-align:center;font-size:clamp(11px,1.6vw,15px);color:#ced8f2}
+li:before{content:"";display:block;height:clamp(14px,3.6vh,28px);border-radius:6px;margin-bottom:4px;background:var(--tone);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 0 #0003;outline:1px solid #ffffff22}
+li.active{color:var(--mint)}
+li.active:before{outline:2px solid var(--mint);outline-offset:1px}
+@media(min-width:576px) and (max-height:380px){
+ main{--size:min(100vh - 24px,100vw - 282px);row-gap:8px;column-gap:18px}
+ h1{font-size:34px}#profile{margin-top:5px}.track{margin:6px 0 10px}#detail{font-size:13px}#hint{font-size:16px}
+}
+@media(max-width:575px),(max-aspect-ratio:1/1){
+ main{display:grid;grid-template-columns:1fr;width:min(100vw, max(300px,100vh - 147px),540px);grid-template-areas:"header" "grid" "status" "levels";grid-template-rows:auto auto auto auto;gap:11px;padding:10px}
+ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ #profile{margin:0;min-width:0}#profile span{display:none}h1{font-size:clamp(25px,8vw,37px)}
+ #status{display:grid;grid-template-columns:auto 1fr;column-gap:12px}
+ .metric{grid-row:1/3;align-self:center;display:block;border-right:1px solid #424e72;padding-right:12px;text-align:center}
+ .metric strong{display:block;font-size:12px}.metric small{font-size:12px}#claimed{font-size:18px}
+ .track,h2{display:none}#hint{font-size:15px}#detail{font-size:12px;margin:1px 0 0}#storage{grid-column:1/-1}
+ #grid{padding:6px;gap:3px;border-radius:14px}
+ li{font-size:12px}li:before{height:13px;margin-bottom:3px}
+}
+@media(max-width:575px) and (max-height:450px){
+ main{width:min(100vw,max(252px,100vh - 109px));gap:7px;padding:6px}
+ h1{font-size:23px}#profile{font-size:12px}
+ #grid{gap:2px;padding:5px;border-radius:11px}
+ #status{column-gap:7px}.metric{padding-right:7px}.metric strong,.metric small{font-size:11px}#claimed{font-size:15px}
+ #hint{font-size:13px}#detail{font-size:11px}
+ li{font-size:11px}li:before{height:9px;margin-bottom:2px}
+}
+@media(max-width:575px) and (max-height:365px){
+ main{width:min(100vw,max(244px,100vh - 80px));gap:5px;padding:4px}
+ #levels{display:none}
+}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg viewBox="0 0 60 60" aria-hidden="true">
+      <g transform="rotate(-9 30 30)">
+        <rect x="5" y="6" width="23" height="23" rx="6" fill="#74efd1"/>
+        <rect x="5" y="32" width="23" height="23" rx="6" fill="#788bff"/>
+        <rect x="31" y="32" width="23" height="23" rx="6" fill="#ff9361"/>
+        <path fill="#ffda51" d="M44 1c2 11 5 14 15 15-10 2-13 5-15 15-2-10-5-13-15-15C39 15 42 12 44 1"/>
+        <path d="M11 12h7m-7 26h7m19 0h7" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+    </svg>Bloques</h1>
+    <div id="profile"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="6" r="3.6"/><path d="M3 18v-2a7 5 0 0 1 14 0v2"/></svg><bdi id="owner">Player</bdi><span>· Personal board</span></div>
+  </header>
+  <div id="grid" role="group" aria-label="Ten by ten tile board" aria-describedby="directions"></div>
+  <section id="status" aria-label="Board progress">
+    <div class="metric"><strong>Claimed</strong><div><b id="claimed">0</b><small> / 100</small></div></div>
+    <div class="track"><div id="fill"></div></div>
+    <div id="hint" aria-live="polite">Tap a tile 5 times to claim it.</div>
+    <p id="detail">Keep tapping to unlock all eight colors.</p>
+    <p id="storage" hidden>Storage unavailable. Changes last for this visit.</p>
+  </section>
+  <section id="levels" aria-label="Tile levels">
+    <h2>Taps per color</h2><ol></ol>
+  </section>
+  <span id="directions" hidden>Use arrow keys to move and Space or Enter to tap. Claim a tile with five taps.</span>
+</main>
+<script>
+'use strict';
+const key = 'luma.arcade.v1.bloques';
+const levels = [
+  [0,'White','#f4f7ff'],[5,'Gray','#a9b7cc'],[15,'Orange','#ff9354'],[35,'Yellow','#ffda51'],
+  [65,'Green','#62e5a8'],[105,'Blue','#65c7ff'],[155,'Red','#ff717b'],[255,'Black','#080c17']
+];
+const grid = document.querySelector('#grid'), hint = document.querySelector('#hint');
+const detail = document.querySelector('#detail'), owner = document.querySelector('#owner');
+const room = window.frameElement?.lumaRoom;
+const tiles = [], legend = [], reduce = matchMedia('(prefers-reduced-motion:reduce)');
+let taps = Array(100).fill(0), selected = -1, unsubscribe;
+function read() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(data?.tiles) && data.tiles.length === 100) {
+      return data.tiles.map(n => Number.isInteger(n) && n >= 0 && n <= 255 ? n : 0);
+    }
+  } catch { document.querySelector('#storage').hidden = false; }
+  return Array(100).fill(0);
+}
+function save() {
+  try { localStorage.setItem(key, JSON.stringify({tiles:taps})); }
+  catch { document.querySelector('#storage').hidden = false; }
+}
+function tier(n) {
+  let i = 0;
+  while (i+1 < levels.length && n >= levels[i+1][0]) i++;
+  return i;
+}
+function paint(i) {
+  const n = taps[i], tile = tiles[i], [,color,tone] = levels[tier(n)];
+  tile.textContent = n;
+  tile.className = 'cell' + (n === 0 ? ' zero' : n >= 100 ? ' wide' : '') + (n === 255 ? ' black' : '');
+  tile.style.setProperty('--tone',tone);
+  tile.style.setProperty('--ink',n === 255 ? 'white' : '#142241');
+  tile.title = 'Tile ' + (i+1) + ' · ' + color + ' · ' + n + (n === 1 ? ' tap' : ' taps') +
+    (n >= 5 ? ' · Claimed by ' + owner.textContent : '');
+  tile.setAttribute('aria-label',tile.title);
+}
+function progress() {
+  const count = taps.filter(n => n >= 5).length;
+  document.querySelector('#claimed').textContent = count;
+  document.querySelector('#fill').style.width = count + '%';
+  return count;
+}
+function explain(i) {
+  const n = taps[i], level = tier(n), next = levels[level+1];
+  for (const [index,item] of legend.entries()) item.classList.toggle('active',level === index);
+  hint.textContent = 'Tile ' + (i+1) + ' · ' + levels[level][1] + ' · ' + n + (n === 1 ? ' tap' : ' taps');
+  if (!next) {
+    detail.textContent = 'Max level! Try another tile.';
+    return;
+  }
+  const remaining = next[0]-n;
+  detail.textContent = remaining + (remaining === 1 ? ' tap' : ' taps') +
+    (level ? ' to turn ' + next[1].toLowerCase() + '.' : ' to claim this tile.');
+}
+function select(i) {
+  if (i === selected) return;
+  if (selected >= 0) {
+    tiles[selected].removeAttribute('aria-current');
+    tiles[selected].tabIndex = -1;
+  }
+  tiles[0].tabIndex = -1;
+  selected = i;
+  tiles[i].tabIndex = 0;
+  tiles[i].setAttribute('aria-current','true');
+  explain(i);
+}
+function tap(i) {
+  select(i);
+  if (taps[i] === 255) return;
+  const leveled = tier(taps[i]+1) !== tier(taps[i]);
+  ++taps[i];
+  paint(i);
+  save();
+  const total = progress();
+  explain(i);
+  if (total >= 5) document.documentElement.dataset.lumaClaimed = String(total);
+  if (!leveled) return;
+  if (taps[i] === 5) hint.textContent = total === 100 ? 'All 100 tiles claimed!' :
+    total === 5 ? 'Five tiles claimed!' : 'Tile ' + (i+1) + ' is yours!';
+  if (!reduce.matches && tiles[i].animate) {
+    tiles[i].animate([{transform:'scale(.88)'},{transform:'scale(1.14) rotate(-5deg)'},{transform:'scale(1)'}],
+      {duration:310,easing:'ease-out'});
+  }
+}
+for (const [n,color,tone] of levels) {
+  const item = document.createElement('li');
+  item.style.setProperty('--tone',tone);
+  item.textContent = n;
+  item.title = color + ' · ' + n + ' taps';
+  item.setAttribute('aria-label',item.title);
+  document.querySelector('ol').append(item);
+  legend.push(item);
+}
+taps = read();
+for (let i=0; i<100; i++) {
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.tabIndex = i ? -1 : 0;
+  tile.addEventListener('focus',() => select(i));
+  tile.addEventListener('click',() => tap(i));
+  tile.addEventListener('keydown',e => {
+    const delta = {ArrowUp:-10, ArrowDown:10, ArrowRight:1, ArrowLeft:-1}[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    if ((delta === 1 && i%10 === 9) || (delta === -1 && i%10 === 0)) return;
+    tiles[i+delta]?.focus();
+  });
+  grid.append(tile);
+  tiles.push(tile);
+  paint(i);
+}
+function profile(state) {
+  const name = typeof state?.name === 'string' ? state.name.slice(0,24).trim() : '';
+  if (name && owner.textContent !== name) {
+    owner.textContent = name;
+    taps.forEach((n,i) => { if (n >= 5) paint(i); });
+  }
+}
+function listen() {
+  profile(room?.state);
+  unsubscribe = room?.on?.(profile);
+}
+listen();
+progress();
+addEventListener('storage',e => {
+  if (e.key !== key) return;
+  taps = read();
+  tiles.forEach((_,i) => paint(i));
+  progress();
+  if (selected >= 0) explain(selected);
+});
+addEventListener('pagehide',() => unsubscribe?.());
+addEventListener('pageshow',e => { if (e.persisted) listen(); });
+</script>
+</body>
+</html>
