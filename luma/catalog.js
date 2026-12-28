@@ -1,5 +1,18 @@
 export const games=[
  {
+  "n": 133,
+  "id": "goku-escaleras",
+  "title": "Goku • Sky Stairs",
+  "url": "../goku-escaleras/",
+  "media": "goku-escaleras",
+  "category": "Adventure",
+  "tag": "Action",
+  "desc": "Train your jump, defeat the guards and climb ten floating stairways with Goku and his friends. Unlock 18 forms, all the way to Gigamax Rainbow.",
+  "sub": "",
+  "original": true,
+  "aliases": "Goku Gokú Las diez escaleras 10 escalera saltos torres entrenamiento fuego Gigamax Arcoíris Ultra Instinto"
+ },
+ {
   "n": 102,
   "id": "canta",
   "title": "Canta • Karaoke",
@@ -1411,6 +1424,12 @@ export const games=[
  }
 ];
 export const clips=[
+ {
+  "start": 0,
+  "media": "goku-escaleras",
+  "title": "Goku • Sky Stairs",
+  "game": "goku-escaleras"
+ },
  {
   "start": 5,
   "media": "rally-mvd",

@@ -3,6 +3,7 @@
 const keys = new Map(Object.entries({
   'amor-rpg':['amor-rpg-alpha-1'],
   'amor-fantasia':['amor-garden-v1'],
+  'goku-escaleras':['luma.goku.escaleras.v1'],
   'goku-sellos':['goku-saves-v1','goku-pid'],
   kiri: ['kiri.islas.12.v1'],
   'kiri-friends': ['kiri.multi.12.v1', 'kiri.friend.v1'],

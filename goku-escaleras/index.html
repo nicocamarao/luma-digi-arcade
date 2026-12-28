@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gokú • Las diez escaleras | Luma</title>
+<meta name="description" content="Entrená el salto y reuní a diez amigos en una aventura entre las nubes. Alcanzá la forma Gigamax Arcoíris.">
+<meta name="theme-color" content="#122546">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='29' fill='orange'/%3E%3Cpath fill='red' d='M30 9 35 22 51 22 39 32 43 48 30 39 17 48 21 32 9 22 25 22Z'/%3E%3C/svg%3E">
+<link rel="preload" as="font" href="../luma/fonts/outfit.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Las diez escaleras. Usá espacio para saltar hacia la próxima isla."></canvas>
+<div id="hud">
+ <button id="player" class="panel" aria-label="Transformaciones y equipo">
+  <span id="face"><canvas id="portrait" width="156" height="156"></canvas></span>
+  <span class="pinfo"><span id="form"></span><span class="stats"><span><i data-icon="jump"></i><b id="jumpNum"></b></span><span><i data-icon="bolt"></i><b id="velocity"></b></span><span><i data-icon="team"></i><b id="teamCount"></b></span></span></span>
+ </button>
+ <button id="level" aria-label="Ver mapa de escaleras"><span class="tower"><i data-icon="stairs"></i> ESCALERA <b id="stageNum"></b> / 10</span><strong id="stageName"></strong><span id="track"></span></button>
+ <nav>
+  <button id="sound" class="mini" aria-label="Silenciar" title="Sonido"></button>
+  <button id="map" class="mini" aria-label="Mapa" title="Mapa (M)"><i data-icon="map"></i></button>
+  <button id="pause" class="mini" aria-label="Pausa" title="Pausa (P)"><i data-icon="pause"></i></button>
+ </nav>
+ <div id="walk">
+  <button id="left" class="action" aria-label="Izquierda"><i data-icon="left"></i><kbd>A</kbd></button>
+  <button id="right" class="action" aria-label="Derecha"><i data-icon="right"></i><kbd>D</kbd></button>
+ </div>
+ <div id="actions">
+  <button hidden id="shield" class="action" aria-label="Escudo"><i data-icon="shield"></i><b id="durability"></b><kbd>V</kbd></button>
+  <button hidden id="fire" class="action" aria-label="Fuego"><i data-icon="fire"></i><kbd>C</kbd></button>
+  <button id="jump" class="action" aria-label="Saltar"><i data-icon="jump"></i><span>SALTAR</span><kbd>ESPACIO</kbd></button>
+ </div>
+ <div id="hint" role="status"></div>
+ <div id="shout" role="status" hidden></div>
+</div>
+<div id="veil" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="title"></section></div>
+<div id="boot"><span>LAS DIEZ ESCALERAS</span><b>Preparando las islas…</b></div>
+<script src="sky.js"></script><script src="steps.js"></script><script src="game.js"></script><script src="paint.js"></script><script src="ui.js"></script>
+</body></html>

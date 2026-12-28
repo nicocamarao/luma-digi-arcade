@@ -1,10 +1,10 @@
 import {placementFor,h5Document} from './ads.js?v=arc3'
 import {arcadeDocument,focusMode} from './embed.js?v=arc3'
-import {games,clips} from './catalog.js?v=arc3'
+import {games,clips} from './catalog.js?v=stairs1'
 import {icon} from './icons.js'
-import {social} from './social.js?v=arc3'
-import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=arc3'
-import {track,objective} from './achievements.js?v=arc3'
+import {social} from './social.js?v=stairs1'
+import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=stairs1'
+import {track,objective} from './achievements.js?v=stairs1'
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
 const main=$('main'),modal=$('dialog'),search=$('.search input'),state=social.state
 const byID=new Map(games.map(g=>[g.id,g])),byClip=new Map(clips.map(v=>[v.media,v]))
