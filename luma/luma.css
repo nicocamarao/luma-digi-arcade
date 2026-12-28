@@ -173,7 +173,7 @@ form label input,form label textarea{margin-top:7px}
 }
 @media(max-width:680px){
  .container{width:92%}.logo{width:98px;margin-right:0}.bar{gap:9px;height:64px}.profile .avatar{width:33px;height:33px}.search{height:37px;gap:7px;padding:0 9px;min-width:74px;flex:1;max-width:265px;margin-left:auto}.search input{font-size:14px}.search svg,.prizes svg{width:17px}.prizes{font-size:14px;height:36px;padding:0 8px;gap:5px;min-width:40px}
- main{padding-top:16px}.hero{min-height:400px;aspect-ratio:1.12;align-items:flex-end;border-radius:22px}.copy{max-width:100%;padding:0 20px 24px;width:100%}
+ main{padding-top:16px}.hero{min-height:400px;aspect-ratio:1.12;align-items:flex-end;border-radius:22px}.copy{max-width:100%;padding:0 20px 24px;width:100%;animation:none}
  .hero .keyart,.hero:not(.s0) .keyart{width:100%;height:68%;object-position:78% 10%}.hero:not(.s0) .keyart{object-position:50% 35%}
  .hero .shade,.hero.s0 .shade{background:linear-gradient(0deg,#0e2144 18%,#0e2144ee 32%,#0e214454 54%,transparent 78%),linear-gradient(90deg,#04142f66,transparent 55%)}
  .hero .eyebrow{font-size:10px;letter-spacing:1.2px;position:absolute;top:16px;left:15px;background:#060d23b0;padding:6px 11px;border-radius:18px}.copy .eyebrow svg{width:13px;height:13px}
