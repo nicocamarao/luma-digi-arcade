@@ -188,7 +188,7 @@ function prizes(){
 function account(){
  const isIn=!!state.user
  const google=state.auth==='ready'
- openModal('<div class="account"><div class="eyebrow">'+icon('user')+' '+(isIn?'Your account':'Guest profile')+'</div><h2>'+escape(state.name)+'</h2><form id="nickname"><label>Display name<input name="name" minlength="2" maxlength="24" value="'+escape(state.name)+'" required></label><button class="soft">Save</button></form>'+(isIn?'<p>Your profile is signed in.</p>'+button('logout','back','Sign out'):'<hr><h3>Sign in to Luma</h3><button class="google" data-action="login" '+(google?'':'disabled')+'><b>G</b>Continue with Google</button>'+(google?'':'<p class="fine">'+(state.auth==='checking'?'Checking sign-in options…':state.auth==='offline'?'Sign-in is offline.':'Google sign-in isn’t enabled yet. You can keep playing as a guest.')+'</p>')+(state.emailEnabled?'<form id="email"><label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label><button class="soft">Send link</button></form><p class="fine">Open your link in this browser. If it opens another site, the Luma callback still needs to be enabled.</p>':''))+'</div>')
+ openModal('<div class="account"><div class="eyebrow">'+icon('user')+' '+(isIn?'Your account':'Guest profile')+'</div><h2>'+escape(state.name)+'</h2><form id="nickname"><label>Display name<input name="name" minlength="2" maxlength="24" value="'+escape(state.name)+'" required></label><button class="soft">Save</button></form>'+(isIn?'<p>Your profile is signed in.</p>'+button('logout','back','Sign out'):'<hr><h3>Sign in to Luma</h3><button class="google" data-action="login" '+(google?'':'disabled')+'><b>G</b>Continue with Google</button>'+(google?'':'<p class="fine">'+(state.auth==='checking'?'Checking sign-in options…':state.auth==='offline'?'Sign-in is offline.':'Google sign-in isn’t enabled yet. You can keep playing as a guest.')+'</p>')+(state.emailEnabled?'<form id="email"><label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label><button class="soft">Send link</button></form><p class="fine">Open the latest email link in this browser on this device to return to Luma.</p>':''))+'</div>')
 }
 function forum(){
  const [,board,threadId]=location.hash.split('/'),b=Object.hasOwn(boards,board)?boards[board]:null
@@ -290,7 +290,7 @@ document.addEventListener('submit',async e=>{
  switch(f.id){
  case 'send':await social.send(value.body);f.reset();break
  case 'nickname':await social.setName(value.name);modal.close();toast('Profile updated');break
- case 'email':await social.email(value.email);openModal('<h2>Check your inbox</h2><p>Open the sign-in link in this browser. If your email contains a code, enter it below.</p><form id="code"><input type="hidden" name="email" value="'+escape(value.email)+'"><label>Sign-in code<input name="code" autocomplete="one-time-code" required></label><button class="primary">Verify code</button></form>');break
+ case 'email':await social.email(value.email);openModal('<h2>Check your inbox</h2><p>Use the link in the latest Luma email. Open it in this browser on this device. This window will update when you sign in.</p><details id="emailPending"><summary>I received a numeric code instead</summary><form id="code"><input type="hidden" name="email" value="'+escape(value.email)+'"><label>Sign-in code<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6,10}" required></label><button class="primary">Verify code</button></form></details>');break
  case 'code':await social.verify(value.email,value.code);modal.close();break
  case 'topic':case 'reply':{
  if(state.forum==='cloud'&&!state.user){account();break}
@@ -320,6 +320,7 @@ social.on((s,kind)=>{
  if(kind==='forum'&&section==='community'&&!$('#reply textarea:focus'))forum()
  if(kind==='rewards'&&section==='prizes')prizes()
  if(kind==='profile'&&section==='library')grid()
+ if(kind==='profile'&&s.user&&modal.open&&$('#emailPending',modal)){modal.close();toast('Signed in to Luma')}
  if(kind==='profile'&&modal.open&&$('.account')&&!$('input:focus',modal))account()
 })
 history.scrollRestoration='manual'
