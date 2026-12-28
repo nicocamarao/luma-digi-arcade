@@ -1,6 +1,7 @@
 import {games,clips} from './catalog.js'
 import {icon} from './icons.js'
-import {social} from './social.js'
+import {social} from './social.js?v=local1'
+import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=local1'
 import {track,objective} from './achievements.js'
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
 const main=$('main'),modal=$('dialog'),search=$('.search input'),state=social.state
@@ -15,7 +16,7 @@ const genres=['All games','Adventure','Action','Arcade','Racing','Puzzle','Multi
 const glyphs=['grid','adventure','bolt','game','racing','puzzle','users','discover','star','note','film','book','video']
 const boards={lounge:['Luma Lounge','Meet other players and share your favorite games.','chat'],tips:['Tips & secrets','Trade strategies, routes and hidden discoveries.','bolt'],team:['Find a teammate','Set up a multiplayer session.','users'],ideas:['Ideas & feedback','Suggest a game or report an issue.','game']}
 let section='',current='',slide=0,filter=0,sort='featured',shelf='Saved',dispose=null,preview=null,previewToken=0,hoverTimer,enabled=read('sound',true),blocked=false,view='games',motion=read('motion',true),histY=0
-const profileKey=k=>k+'.'+(state.user?.id||'guest')
+const profileKey=k=>k+'.guest'
 const saved=()=>read(profileKey('saved'),[])
 const recent=()=>read(profileKey('recent'),[])
 const heart=(id)=>'<button class="mark '+(saved().includes(id)?'on':'')+'" aria-label="'+(saved().includes(id)?'Remove from':'Add to')+' saved games" data-save="'+id+'" aria-pressed="'+saved().includes(id)+'">'+icon('bookmark',saved().includes(id))+'</button>'
@@ -25,17 +26,19 @@ const button=(action,ic,label,cls='soft')=>'<button class="'+cls+'" data-action=
 const close='<button class="x circle" data-action="close" aria-label="Close">'+icon('close')+'</button>'
 function toast(msg){const e=document.createElement('div');e.className='toast';e.textContent=msg;$('.notices').append(e);setTimeout(()=>e.remove(),4000)}
 function fail(e){toast(e?.message||'Something went wrong. Please try again.')}
-function openModal(s,cls=''){endPreview();modal.className=cls;modal.innerHTML=close+s;if(!modal.open)modal.showModal()}
-modal.onclose=()=>{modal.querySelectorAll('video').forEach(v=>v.pause());modal.replaceChildren()}
-modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
+function openModal(s,cls=''){endPreview();modal.removeAttribute('aria-labelledby');modal.className=cls;modal.innerHTML=close+s;if(!modal.open)modal.showModal();modal.scrollTop=0}
+modal.addEventListener('cancel',e=>{if(resetting)e.preventDefault()})
+modal.onclose=()=>{if(modal.open)return;modal.querySelectorAll('video').forEach(v=>v.pause());modal.replaceChildren()}
+modal.addEventListener('click',e=>{if(!resetting&&e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
 $('nav').innerHTML=nav.map(([id,ic,n])=>'<a href="#'+id+'">'+icon(ic)+n+'</a>').join('')
 $$('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon))
 function header(){
  const p=state.rewards.reduce((n,r)=>n+r.points,0)
  $('.prizes b').textContent=p.toLocaleString('en')
  $('.prizes').title='Prize tray · '+p+' points'
- $('.accountname').textContent=state.user?state.name:'Sign in'
- $('.avatar').innerHTML=state.user?escape(state.name.slice(0,1).toUpperCase()):icon('user')
+ $('.accountname').textContent=state.name
+ $('.avatar').innerHTML=initial(state.name)
+ $('.profile').title=state.name+' · My profile'
  $('[data-action="motion"]').textContent=motion?'Motion on':'Motion off'
 }
 function hero(){
@@ -65,7 +68,7 @@ function discover(){
 }
 function grid(){
  endPreview()
- const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const norm=normalize
  const q=norm(search.value.trim()), watch=section==='videos'
  let arr=watch?[...clips]:[...games]
  if(section==='library')arr=(shelf==='Saved'?saved():recent()).map(id=>byID.get(id)).filter(Boolean)
@@ -138,14 +141,19 @@ async function award(g,key){
  e.animate(simple?[{opacity:1},{opacity:0}]:[{transform:'scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.1)',opacity:.2}],{duration:620,easing:'ease-in',fill:'forwards'}).onfinish=()=>{e.remove();if(!simple)$('.prizes').animate([{transform:'scale(1)'},{transform:'scale(1.23)'},{transform:'scale(1)'}],420)}
  },1800)
 }
-function play(g){
- title(g.title);const from=g.original?'Original URL':'Open in tab'
- const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97].includes(g.n)?'; camera; microphone':'')
- main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small>'+g.category+(g.tag?' · '+g.tag:'')+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Restart game">'+icon('refresh')+'<span>Reload</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+games.filter(h=>h.id!==g.id).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
+// Hold a shared lock while a game runs. Resetting requires exclusive access so
+// another open Luma tab cannot immediately save an old session over a fresh one.
+const lockName = id => 'luma.game.'+(id.startsWith('digi-')?'digi02.arcade.1':id)
+let activeFrame=null, resetting=false
+function mountGame(g,allow){
+ const holder=$('#framing')
+ holder.innerHTML='<div class="loading">Loading game…</div>'
  const frame=document.createElement('iframe')
- frame.title=g.title;frame.allow=allow;frame.allowFullscreen=true;
+ frame.title=g.title;frame.allow=allow;frame.allowFullscreen=true
  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-orientation-lock')
- let watched=null,detach=null
+ const abort=new AbortController()
+ let watched=null,detach=null,boot,release
+ const lifetime=new Promise(resolve=>{release=resolve})
  function bind(){
    if(!frame.isConnected)return
    try{
@@ -154,15 +162,83 @@ function play(g){
     detach?.()
     watched=doc
     detach=track(frame,g,key=>award(g,key).catch(fail))
-    $('.loading')?.remove()
+    $('.loading',holder)?.remove()
    }catch{}
  }
- // The game can already receive input while optional web fonts are downloading.
- let boot
- const observe=()=>{clearInterval(boot);boot=setInterval(()=>{bind();if(watched||!frame.isConnected)clearInterval(boot)},60)}
- frame.onload=bind
- frame.src=g.url;$('#framing').append(frame);observe()
- dispose=()=>{clearInterval(boot);detach?.();frame.onload=null}
+ function stop(){
+   abort.abort()
+   clearInterval(boot)
+   detach?.()
+   frame.onload=null
+   // Some games save in pagehide. Run those handlers before removing any keys.
+   frame.remove()
+   release()
+   if(activeFrame?.frame===frame)activeFrame=null
+ }
+ async function attach(){
+   if(abort.signal.aborted)return
+   frame.onload=bind
+   if(isIsolated(g.id)){
+     // Only titles that shared a legacy save need a private copy after reset.
+     const url=new URL(g.url,location.href)
+     if(url.origin!==location.origin)throw Error()
+     const response=await fetch(url,{signal:abort.signal,mode:'same-origin',redirect:'error'})
+     if(!response.ok)throw Error()
+     const source=isolateHTML(g.id,await response.text())
+     if(abort.signal.aborted)return
+     const base='<base href="'+escape(url.href)+'">'
+     const start=/<head(?:\s[^>]*)?>/i
+     frame.srcdoc=source.replace(start.test(source)?start:/<html[^>]*>/i,tag=>tag+base)
+   }else frame.src=g.url
+   holder.append(frame)
+   boot=setInterval(()=>{bind();if(watched||!frame.isConnected)clearInterval(boot)},75)
+   return lifetime
+ }
+ const held=(navigator.locks?navigator.locks.request(lockName(g.id),{mode:'shared'},attach):attach()).catch(()=>{
+   if(!abort.signal.aborted)holder.innerHTML='<div class="loading">Couldn’t load the game. Try Reload.</div>'
+ })
+ activeFrame={frame,holder,g,allow,stop,held}
+ dispose=stop
+}
+function reloadGame(){
+ const view=activeFrame
+ if(view&&!resetting){view.stop();mountGame(view.g,view.allow)}
+}
+async function clearSession(g){
+ if(resetting)return
+ resetting=true
+ const view=activeFrame?.g.id===g.id?activeFrame:null
+ let stopped=false
+ const locked=g.id.startsWith('digi-')?'Close other Digi Arcade games in your Luma tabs and try again.':'Close this game in your other Luma tab and try again.'
+ try{
+   if(!view&&activeFrame&&lockName(activeFrame.g.id)===lockName(g.id))
+     throw Error('Leave '+activeFrame.g.title+' before resetting a different Digi Arcade game.')
+   if(view&&navigator.locks?.query){
+     const locks=await navigator.locks.query()
+     if(locks.held.filter(x=>x.name===lockName(g.id)).length>1)throw Error(locked)
+   }
+   if(view){
+     view.stop()
+     stopped=true
+     await view.held
+     await new Promise(done=>setTimeout(done,0))
+   }
+   if(navigator.locks)await navigator.locks.request(lockName(g.id),{mode:'exclusive',ifAvailable:true},async lock=>{
+     if(!lock)throw Error(locked)
+     await resetGame(g.id)
+   })
+   else await resetGame(g.id)
+ }finally{
+   resetting=false
+   if(stopped&&view.holder.isConnected&&!activeFrame)mountGame(g,view.allow)
+ }
+}
+
+function play(g){
+ title(g.title);const from=g.original?'Original URL':'Open in tab'
+ const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97].includes(g.n)?'; camera; microphone':'')
+ main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small>'+g.category+(g.tag?' · '+g.tag:'')+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+games.filter(h=>h.id!==g.id).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
+ mountGame(g,allow)
  save(profileKey('recent'),[g.id,...recent().filter(x=>x!==g.id)].slice(0,40))
  social.join(g.id).catch(fail);chat()
 }
@@ -179,23 +255,115 @@ function chat(){
 }
 function prizes(){
  let points=state.rewards.reduce((n,r)=>n+r.points,0)
- main.innerHTML='<div class="pagetitle"><div><div class="eyebrow">'+icon('cup')+' '+points+' points</div><h1>Prize tray</h1><p>'+state.rewards.length+' prizes collected · '+(state.sync==='cloud'?'Synced to your account':'Saved on this device')+'</p></div></div><div class="collection">'+[...state.rewards].sort((a,b)=>b.at-a.at).map(r=>{
+ main.innerHTML='<div class="pagetitle"><div><div class="eyebrow">'+icon('cup')+' '+points+' points</div><h1>Prize tray</h1><p>'+state.rewards.length+' prizes collected · '+(playerStatus())+'</p></div></div><div class="collection">'+[...state.rewards].sort((a,b)=>b.at-a.at).map(r=>{
  const g=byID.get(r.game)
  if(!g)return ''
  return '<a class="receipt" href="'+link(g)+'"><img src="media/'+g.media+'.webp" alt=""><div><small>'+escape(g.title)+'</small><h3>'+labels[r.key]+'</h3><small>'+time(r.at)+'</small></div><strong>+'+r.points+'</strong></a>'
  }).join('')+'</div>'+(points?'':'<div class="empty">'+icon('gift')+'<h2>Your first prize is waiting</h2><p>Make a move in any game to earn 10 points. Complete its challenge for another 25, then play for three minutes to earn 50.</p><a href="#discover" class="primary">Find a game</a></div>')
 }
-function account(){
- const isIn=!!state.user
- const google=state.auth==='ready'
- openModal('<div class="account"><div class="eyebrow">'+icon('user')+' '+(isIn?'Your account':'Guest profile')+'</div><h2>'+escape(state.name)+'</h2><form id="nickname"><label>Display name<input name="name" minlength="2" maxlength="24" value="'+escape(state.name)+'" required></label><button class="soft">Save</button></form>'+(isIn?'<p>Your profile is signed in.</p>'+button('logout','back','Sign out'):'<hr><h3>Sign in to Luma</h3><button class="google" data-action="login" '+(google?'':'disabled')+'><b>G</b>Continue with Google</button>'+(google?'':'<p class="fine">'+(state.auth==='checking'?'Checking sign-in options…':state.auth==='offline'?'Sign-in is offline.':'Google sign-in isn’t enabled yet. You can keep playing as a guest.')+'</p>')+(state.emailEnabled?'<form id="email"><label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label><button class="soft">Send link</button></form><p class="fine">Open the latest email link in this browser on this device to return to Luma.</p>':''))+'</div>')
+const initial=name=>escape(Array.from(name)[0]?.toUpperCase()||'')
+const playerStatus=()=>state.persisted?'Saved in this browser':'Storage is blocked. Changes last for this tab only.'
+function account(query='',scroll=0){
+ const points=state.rewards.reduce((n,r)=>n+r.points,0)
+ openModal(`<section class="account" aria-labelledby="playerTitle">
+   <div class="identity">
+     <span class="avatar">${initial(state.name)}</span>
+     <div><h2 id="playerTitle">My profile</h2><small>${playerStatus()}</small></div>
+   </div>
+   <form id="nickname">
+     <label>Display name<input name="name" minlength="2" maxlength="24" autocomplete="nickname" value="${escape(state.name)}" required></label>
+     <button class="primary">Save</button>
+   </form>
+   <a class="prizeLink" href="#prizes">${icon('cup')}<b>${points.toLocaleString('en')} points</b><span>Prize tray ${icon('right')}</span></a>
+   <div class="saveTitle"><h3>Game saves</h3><small id="saveCount"></small></div>
+   <p class="fine">Reset a game here and keep your Luma achievements.</p>
+   <label class="saveSearch">${icon('search')}<input type="search" aria-label="Find a game to reset" placeholder="Find a game…" autocomplete="off" value="${escape(query)}"></label>
+   <div class="saveList" aria-label="Games"></div>
+ </section>`,'manager')
+ modal.setAttribute('aria-labelledby','playerTitle')
+ const field=$('.saveSearch input',modal)
+ field.oninput=()=>saveList(field.value)
+ saveList(query)
+ $('.saveList',modal).scrollTop=scroll
 }
+const normalize=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function saveList(search=''){
+ const q=normalize(search.trim()),history=recent()
+ const rows=games.filter(g=>normalize(g.title+' '+g.id).includes(q)).map(g=>{
+   const now=section==='play'&&current===g.id,has=hasSave(g.id)
+   const idx=history.indexOf(g.id)
+   const priority=now?-1:has===true?0:idx!==-1?1:2
+   return {g,now,has,priority,order:idx===-1?Infinity:idx}
+ }).sort((a,b)=>a.priority-b.priority||a.order-b.order||a.g.title.localeCompare(b.g.title,'en'))
+ $('#saveCount',modal).textContent=rows.length+' '+(rows.length===1?'game':'games')
+ $('.saveList',modal).innerHTML=rows.map(({g,now,has})=>{
+   const status=now?'Playing now':has===true?'Local save':has===null?'Device storage':'No saved progress'
+   const action=now||has!==false
+    ?'<button type="button" data-action="reset-game" data-id="'+g.id+'" aria-label="Reset '+escape(g.title)+'">'+icon('refresh')+'Reset</button>'
+    :'<a href="'+link(g)+'" aria-label="Play '+escape(g.title)+'">'+icon('play')+'Play</a>'
+   return '<div class="saveRow"><img loading="lazy" src="media/'+g.media+'.webp" alt=""><div><strong>'+escape(g.title)+'</strong><small class="'+(now?'active':'')+'">'+status+'</small></div>'+action+'</div>'
+ }).join('')||'<p class="fine noSaves">No matching games.</p>'
+}
+let returnToPanel=null
+function confirmReset(g){
+ if(!g)return
+ const isPlaying=section==='play'&&current===g.id
+ const inPanel=$('.saveList',modal)
+ returnToPanel=inPanel?[$('.saveSearch input',modal).value,inPanel.scrollTop]:null
+ const note=resetNote(g.id)
+ const sentence=hasSave(g.id)===false&&isPlaying
+   ?'This will end your current session and start the game again.'
+   :'This will clear the local game save in this browser.'+(isPlaying?' The game will restart.':'')
+ openModal(`<section class="resetConfirm">
+   <img src="media/${g.media}.webp" alt="">
+   <h2 id="confirmTitle">Reset ${escape(g.title)}?</h2>
+   <p>${sentence} This can’t be undone.</p>
+   ${note?'<p class="fine">'+escape(note)+'</p>':''}
+   <p class="fine">Close any other tabs running this game first.</p>
+   <p class="kept">${icon('cup')}Your Luma points, achievements and other games stay intact.</p>
+   <div class="buttons"><button class="soft" autofocus data-action="cancel-reset">Cancel</button>
+   <button class="primary" data-action="confirm-reset" data-id="${g.id}">Reset game</button></div>
+ </section>`,'confirm')
+ modal.setAttribute('aria-labelledby','confirmTitle')
+ $('[data-action="cancel-reset"]',modal).focus()
+}
+function leaveReset(){
+ if(returnToPanel)account(...returnToPanel)
+ else modal.close()
+ returnToPanel=null
+}
+async function performReset(target){
+ const g=byID.get(target.dataset.id)
+ if(!g||resetting||!target.isConnected)return
+ const saved=hasSave(g.id)!==false
+ target.disabled=true
+ target.textContent='Resetting…'
+ try{
+   await clearSession(g)
+   if(target.isConnected){
+     if(section==='play'&&current===g.id){returnToPanel=null;modal.close()}
+     else leaveReset()
+   }
+   toast(g.title+(saved?' reset':' restarted'))
+ }catch(err){
+   if(target.isConnected){
+     target.disabled=false
+     target.textContent='Reset game'
+     $('.formError',modal)?.remove()
+     const p=document.createElement('p')
+     p.className='formError';p.setAttribute('role','alert')
+     p.textContent=err.message||'Unable to reset. Close other tabs for this game and try again.'
+     modal.append(p)
+   }else fail(err)
+ }
+}
+
 function forum(){
  const [,board,threadId]=location.hash.split('/'),b=Object.hasOwn(boards,board)?boards[board]:null
  const threads=state.posts.filter(p=>!p.parent).sort((a,b)=>b.at-a.at)
  const thread=threads.find(p=>p.board===board&&p.id===threadId)
  const replies=t=>state.posts.filter(x=>x.parent===t.id&&x.board===t.board).sort((a,b)=>a.at-b.at)
- const desc=state.forum==='cloud'?'Public forum · Sign in to post':state.forum==='live'?'Live forum · Recent posts are kept on participants’ devices':'Offline · Posts stay on this device'
+ const desc=state.forum==='live'?'Live forum · Recent posts are kept on participants’ devices':'Offline · Posts stay on this device'
  const path=b?'#community'+(thread?'/'+board:''):'#discover'
  const base='<a class="quietlink" href="'+path+'">'+icon('back')+(b?thread?b[0]:'All boards':'Discover')+'</a><div class="pagetitle"><div><h1>'+escape(thread?.title||b?.[0]||'Community')+'</h1><p>'+desc+'</p></div>'+(b&&!thread?button('topic','plus','New topic','primary'):'')+'</div>'
  const rows=Object.entries(boards).map(([key,[name,info,ic]])=>{
@@ -240,6 +408,7 @@ function route(){
 document.addEventListener('click',async e=>{
  const target=e.target.closest('button,[data-video],a')
  if(!target)return
+ if(resetting&&modal.contains(target))return
  if(blocked&&enabled&&target.dataset.action!=='sound'){blocked=false;updateSound()}
  const {action,video,save:id,filter:i,slide:n}=target.dataset
  if(target.matches('a[href^="#"]')&&modal.open)modal.close()
@@ -268,17 +437,18 @@ document.addEventListener('click',async e=>{
  case 'next':setSlide(slide+1);break
  case 'close':modal.close();break
  case 'account':account();break
- case 'login':await social.login();break
- case 'logout':await social.logout();modal.close();toast('Signed out');break
- case 'topic':if(state.forum==='cloud'&&!state.user){account();break}newTopic();break
+ case 'reset-game':confirmReset(byID.get(target.dataset.id));break
+ case 'cancel-reset':leaveReset();break
+ case 'confirm-reset':await performReset(target);break
+ case 'topic':newTopic();break
  case 'people':openModal('<h2>In this room</h2>'+state.people.map(p=>'<div class="author"><span class="avatar">'+escape(p.name.charAt(0))+'</span>'+escape(p.name)+'</div>').join('')+'<p class="fine">Players choose their own nicknames. Never share personal information.</p>');break
- case 'reload':{const f=$('iframe');if(f)f.src=f.src;break}
+ case 'reload':reloadGame();break
  case 'fullscreen':{
  const stage=$('#stage')
  if(document.fullscreenElement){await document.exitFullscreen();break}
  if(document.body.classList.contains('immersive')){document.body.classList.remove('immersive');break}
  try{await stage.requestFullscreen({navigationUI:'hide'})}catch{document.body.classList.add('immersive')}
- $('iframe').focus();break}
+ $('iframe')?.focus();break}
  case 'motion':motion=!motion;save('motion',motion);header();break
  case 'sound':enabled=blocked||!enabled;save('sound',enabled);blocked=false;updateSound();if(preview)preview.muted=!enabled;break
  }}catch(err){fail(err)}
@@ -289,11 +459,9 @@ document.addEventListener('submit',async e=>{
  try{
  switch(f.id){
  case 'send':await social.send(value.body);f.reset();break
- case 'nickname':await social.setName(value.name);modal.close();toast('Profile updated');break
- case 'email':await social.email(value.email);openModal('<h2>Check your inbox</h2><p>Use the link in the latest Luma email. Open it in this browser on this device. This window will update when you sign in.</p><details id="emailPending"><summary>I received a numeric code instead</summary><form id="code"><input type="hidden" name="email" value="'+escape(value.email)+'"><label>Sign-in code<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6,10}" required></label><button class="primary">Verify code</button></form></details>');break
- case 'code':await social.verify(value.email,value.code);modal.close();break
+ case 'nickname':await social.setName(value.name);modal.close();toast(state.persisted?'Display name saved':'Name updated for this tab only');break
  case 'topic':case 'reply':{
- if(state.forum==='cloud'&&!state.user){account();break}
+ 
  const [,board,parent]=location.hash.split('/')
  const post=await social.post({board,parent:parent||null,title:value.title||'',body:value.body})
  if(modal.open)modal.close()
@@ -320,12 +488,13 @@ social.on((s,kind)=>{
  if(kind==='forum'&&section==='community'&&!$('#reply textarea:focus'))forum()
  if(kind==='rewards'&&section==='prizes')prizes()
  if(kind==='profile'&&section==='library')grid()
- if(kind==='profile'&&s.user&&modal.open&&$('#emailPending',modal)){modal.close();toast('Signed in to Luma')}
- if(kind==='profile'&&modal.open&&$('.account')&&!$('input:focus',modal))account()
+ if(kind==='rewards'&&section==='play'&&$('.goals'))$('.goals').innerHTML=challenges(byID.get(current))
+ if(kind==='profile'&&modal.open&&$('.account')&&!$('input:focus',modal))account($('.saveSearch input',modal).value,$('.saveList',modal).scrollTop)
 })
 history.scrollRestoration='manual'
 window.addEventListener('hashchange',route)
 route()
+if(!state.persisted)toast(playerStatus())
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  setTimeout(()=>{import('./visitors.js').then(({visit})=>visit(()=>section!=='play'&&motion&&!document.hidden&&!modal.open)).catch(()=>{})},7000)
 }

@@ -18,7 +18,7 @@ img,video{display:block;max-width:100%}
 button,a,.cover img,.category{transition:color .2s,background .2s,transform .22s,border-color .2s,box-shadow .22s}
 .container{width:min(91%,1460px);margin:auto}
 .top{background:#0a0f1ef7;border-bottom:1px solid #ffffff0f;position:sticky;top:0;z-index:30;backdrop-filter:blur(18px)}
-.bar,nav,nav a,.prizes,.profile,.search,.actions,.primary,.soft,.glass,.circle,.slidebar,.dots,.heading,.sound,.filters,.toolbar,.category,.order,.previewBtn,.mark,.eyebrow,.avatar,.playerbar,.gamehead,.playerbar button,.roomhead,.people,.presence,.author,.badge,.board,.pagetitle,.goal,.receipt,.msg time,.challengeTitle,.quietlink,.description,.google,.moviecopy,.goBack,.wonToast,footer{display:flex;align-items:center}
+.bar,nav,nav a,.prizes,.profile,.search,.actions,.primary,.soft,.glass,.circle,.slidebar,.dots,.heading,.sound,.filters,.toolbar,.category,.order,.previewBtn,.mark,.eyebrow,.avatar,.playerbar,.gamehead,.playerbar button,.roomhead,.people,.presence,.author,.badge,.board,.pagetitle,.goal,.receipt,.msg time,.challengeTitle,.quietlink,.description,.moviecopy,.goBack,.wonToast,footer{display:flex;align-items:center}
 .bar{height:84px;gap:clamp(12px,1.45vw,24px)}
 .logo{width:clamp(115px,10vw,148px);flex-shrink:0;transform:translateY(-3px);margin-right:clamp(8px,1.65vw,28px)}
 .logo img{width:100%;height:auto}
@@ -50,8 +50,8 @@ main{padding-top:clamp(20px,2.1vw,34px);min-height:82vh}
 .hero h1 em{font-style:normal;color:var(--yellow)}
 .copy p{max-width:min(32vw,440px);font-size:clamp(16px,1.32vw,21px);color:#e2eaf9;line-height:1.44}
 .actions{gap:13px;margin-top:clamp(22px,2vw,34px)}
-.primary,.soft,.glass,.circle,.goBack,.google,.mark,.previewBtn,.sound,.category{justify-content:center;gap:10px;font-weight:600;white-space:nowrap}
-.primary,.soft,.glass,.google{border-radius:15px;padding:0 22px;height:48px;font-size:16px}
+.primary,.soft,.glass,.circle,.goBack,.mark,.previewBtn,.sound,.category{justify-content:center;gap:10px;font-weight:600;white-space:nowrap}
+.primary,.soft,.glass{border-radius:15px;padding:0 22px;height:48px;font-size:16px}
 .primary{color:#13172b;background:var(--yellow);font-weight:750;box-shadow:0 6px 16px #fac94313}
 .actions .primary,.actions .glass{height:clamp(48px,3.9vw,62px);padding:0 clamp(19px,2vw,33px);font-size:clamp(16px,1.28vw,20px)}
 .primary svg{width:18px}.soft,.category,.order,.goBack{background:#192138;border:1px solid #ffffff0d}
@@ -142,9 +142,9 @@ dialog p{margin:12px 0}
 hr{border:none;border-top:1px solid var(--line);margin:24px 0}
 form label{display:block;font-size:14px;color:#c2cae0;flex:1;min-width:0;margin:12px 0}
 form label input,form label textarea{margin-top:7px}
-#nickname,#email{display:flex;align-items:flex-end;gap:9px}
-#nickname .soft,#email .soft{margin-bottom:12px;padding:0 14px}
-.google{color:#17213d;background:#fff;margin:16px 0 10px;width:100%}.google b{color:#367aee;font-size:22px}
+#nickname{display:flex;align-items:flex-end;gap:9px}
+#nickname .soft{margin-bottom:12px;padding:0 14px}
+
 .formError{color:#ff9d9d}
 .movie{width:min(94%,900px);padding:0;background:#0c1121}
 .cinema{background:black;display:grid;place-items:center}
@@ -201,3 +201,73 @@ form label input,form label textarea{margin-top:7px}
 @media(min-width:1330px) and (max-width:1420px){.category{padding-inline:14px}.filters{gap:9px}}
 @media(max-width:680px){.toolbar .extra{font-size:12px;padding-inline:10px;gap:3px}.toolbar .extra.active{max-width:100px}.filters{mask-image:linear-gradient(90deg,#000 calc(100% - 39px),transparent)}}
 @media(max-width:380px){.filters .category{font-size:12px;padding-inline:10px}}
+
+/* Local player and per-game saves */
+dialog.manager{width:min(94%,545px);padding:26px 28px 12px;overflow:auto;background:radial-gradient(ellipse at 7% 0,#1f3450 0,transparent 46%),#121a2d}
+.identity,.prizeLink,.prizeLink span,.saveTitle,.saveSearch,.saveRow,.saveRow button,.saveRow a,.resetConfirm .buttons,.resetConfirm .kept{display:flex;align-items:center}
+.identity{gap:14px;margin-right:28px}
+.identity .avatar{width:56px;height:56px;font:900 25px var(--round);border:3px solid #a8eeff6b}
+.identity h2{font-size:26px;margin:0 0 3px}
+.identity small{display:block}
+.manager #nickname{margin:5px 0 2px;gap:12px}
+#nickname label{font-weight:600}
+#nickname input{height:46px}
+#nickname .primary{height:46px;margin-bottom:12px;border-radius:13px}
+.prizeLink{width:100%;gap:10px;padding:10px 13px;border-radius:13px;background:#ffda5110;color:var(--yellow);border:1px solid #ffda511c}
+.prizeLink:hover{background:#ffda5121}
+.prizeLink b{font-size:17px}
+.prizeLink span{margin-left:auto;font-weight:600;font-size:14px;gap:6px}
+.prizeLink span svg{width:15px}
+.saveTitle{justify-content:space-between;border-top:1px solid #2c354b;margin:20px 0 0;padding-top:19px}
+.saveTitle h3{font-size:21px}
+.manager .fine{margin:4px 0 12px}
+.saveSearch{border:1px solid #303b56;border-radius:13px;padding:0 12px;gap:10px;background:#0c1222;color:var(--muted)}
+.saveSearch:focus-within{border-color:var(--cyan)}
+.saveSearch svg{width:18px}
+.saveSearch input{padding:11px 0;border:none;background:none;outline:none;font-size:16px}
+.saveList{max-height:clamp(165px,35dvh,335px);overflow-y:auto;overscroll-behavior:contain;margin:7px -8px 0 0;padding-right:8px;scrollbar-width:thin;scrollbar-color:#3b4766 transparent}
+.saveRow{gap:13px;padding:12px 0}
+.saveRow+.saveRow{border-top:1px solid var(--line)}
+.saveRow img{flex:none;width:86px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:var(--line)}
+.saveRow strong,.saveRow small{display:block;overflow-wrap:anywhere}
+.saveRow strong{font-size:16px;line-height:1.19}
+.saveRow small{font-size:13px;margin-top:4px}
+.saveRow small.active{color:var(--cyan)}
+.saveRow button,.saveRow a{gap:6px;font-size:14px;font-weight:600;margin-left:auto;flex:none;padding:9px 12px;border-radius:11px;color:#afeaf9}
+.saveRow button{background:#252f45;color:#f1f4ff;border:1px solid #32405c}
+.saveRow button:hover{color:#ffb3a9;background:#462434;border-color:#753f50}
+.saveRow a:hover{background:#1c2a43}
+.saveRow svg{width:16px;height:16px}
+.saveList .noSaves{padding:24px 0;text-align:center}
+.resetConfirm>img{width:142px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:18px}
+.resetConfirm h2{margin-bottom:8px}
+.resetConfirm .kept{gap:11px;font-size:14px;color:#fae9a0;padding:13px 15px;background:#ffda5110;border-radius:13px}
+.resetConfirm .buttons{justify-content:flex-end;gap:12px;margin-top:22px}
+.resetConfirm .primary{background:#ff958c;color:#30111c}
+.resetConfirm .primary:hover{background:#ffb2a8}
+@media(max-width:680px){
+ .playerbar{gap:14px}
+ .playerbar button{padding-block:10px}
+ dialog.manager{padding:22px 18px 8px;max-height:94dvh}
+ .identity{gap:11px}
+ .identity h2{font-size:23px}
+ .identity .avatar{width:44px;height:44px;font-size:21px}
+ .saveTitle{margin-top:15px;padding-top:15px}
+ .saveRow{gap:10px}
+ .saveRow img{width:66px}
+ .saveRow strong{font-size:15px}
+ .saveRow small{font-size:12px}
+ .saveRow button,.saveRow a{font-size:13px;padding:10px 9px;gap:4px}
+ .resetConfirm .buttons button{flex:1;padding-inline:12px}
+}
+@media(max-width:440px){
+ .playerbar{gap:12px}
+ .playerbar button{font-size:12px;gap:4px}
+ .playerbar button:last-child span{display:none}
+ .playerbar button:last-child{padding-left:6px}
+}
+@media(max-width:360px){
+ .saveRow img{display:none}
+ .playerbar{gap:9px;padding-inline:9px}
+ .saveRow button svg{display:none}
+}

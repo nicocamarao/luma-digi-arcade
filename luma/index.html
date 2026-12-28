@@ -13,8 +13,8 @@
 <link rel="preload" as="font" href="fonts/nunito.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="hero.webp">
 <title>Luma • Discover</title>
-<link rel="stylesheet" href="luma.css">
-<script src="app.js?v=auth2" type="module"></script>
+<link rel="stylesheet" href="luma.css?v=local1">
+<script src="app.js?v=local1" type="module"></script>
 </head>
 <body>
 <header class="top"><div class="container bar">
@@ -22,7 +22,7 @@
 <nav aria-label="Main"></nav>
 <label class="search"><i data-icon="search"></i><input type="search" autocomplete="off" aria-label="Search games" placeholder="Search games…"><kbd>/</kbd></label>
 <a class="prizes" href="#prizes" aria-label="Prize tray" title="Prize tray"><i data-icon="cup"></i><b>0</b></a>
-<button class="profile" data-action="account" title="My profile"><span class="avatar"></span><span class="accountname">Sign in</span><i data-icon="down"></i></button>
+<button class="profile" data-action="account" title="My profile" aria-label="My profile" aria-haspopup="dialog"><span class="avatar"></span><span class="accountname">My profile</span><i data-icon="down"></i></button>
 </div></header>
 <main class="container" id="content"><div class="loading">Loading Luma…</div></main>
 <footer class="container"><a href="#discover"><img src="media/logo.png" width="83" alt="Luma"></a><span>Made in Montevideo</span><a href="#videos">Watch Luma</a><a href="#community">Community</a><button data-action="motion">Motion on</button></footer>
