@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Animal Run - Demo Canvas</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+    background: #111;
+    touch-action: none;
+    font-family: Arial, sans-serif;
+  }
+
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  #hud {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    text-shadow: 0 2px 5px #000;
+    line-height: 1.4;
+  }
+
+  .control {
+    position: fixed;
+    bottom: 28px;
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.28);
+    color: white;
+    font-size: 38px;
+    font-weight: bold;
+    backdrop-filter: blur(4px);
+    user-select: none;
+  }
+
+  #left { left: 28px; }
+  #right { right: 28px; }
+
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 42px;
+    transform: translateX(-50%);
+    color: white;
+    font-size: 14px;
+    opacity: .9;
+    text-shadow: 0 2px 5px #000;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="hud">
+  🥩 <span id="meat">0</span><br>
+  ❤️ <span id="life">3</span>
+</div>
+
+<button class="control" id="left">‹</button>
+<button class="control" id="right">›</button>
+<div id="hint">Tocá los botones o usá ← →</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+let player = {
+  x: W / 2,
+  y: H - 145,
+  r: 34,
+  speed: 7
+};
+
+let dir = 0;
+let meat = 0;
+let life = 3;
+let frame = 0;
+let gameOver = false;
+
+const foods = [];
+const rocks = [];
+
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function spawnFood() {
+  foods.push({
+    x: rand(W * 0.28, W * 0.72),
+    y: -30,
+    r: 18,
+    speed: rand(3.5, 6)
+  });
+}
+
+function spawnRock() {
+  rocks.push({
+    x: rand(W * 0.26, W * 0.74),
+    y: -45,
+    r: rand(24, 38),
+    speed: rand(4, 7)
+  });
+}
+
+function drawBackground() {
+  // sky
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#65b8e8");
+  sky.addColorStop(0.45, "#c9dca8");
+  sky.addColorStop(1, "#9d7b4c");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // cliffs
+  ctx.fillStyle = "#c79b5b";
+  ctx.beginPath();
+  ctx.moveTo(0, H);
+  ctx.lineTo(0, H * 0.25);
+  ctx.lineTo(W * 0.2, H * 0.5);
+  ctx.lineTo(W * 0.28, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#b68149";
+  ctx.beginPath();
+  ctx.moveTo(W, H);
+  ctx.lineTo(W, H * 0.2);
+  ctx.lineTo(W * 0.75, H * 0.42);
+  ctx.lineTo(W * 0.72, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // moving road
+  ctx.fillStyle = "#7a6549";
+  ctx.beginPath();
+  ctx.moveTo(W * 0.20, H);
+  ctx.lineTo(W * 0.42, 0);
+  ctx.lineTo(W * 0.58, 0);
+  ctx.lineTo(W * 0.80, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255,255,255,.25)";
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 18; i++) {
+    const y = ((frame * 9) + i * 70) % (H + 80);
+    const scale = y / H;
+    ctx.beginPath();
+    ctx.moveTo(W * (0.48 - scale * 0.18), y);
+    ctx.lineTo(W * (0.52 + scale * 0.18), y);
+    ctx.stroke();
+  }
+}
+
+function drawLion() {
+  const x = player.x;
+  const y = player.y;
+
+  // body
+  ctx.fillStyle = "#d7a455";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 24, 32, 55, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // mane
+  ctx.fillStyle = "#8b4a1f";
+  ctx.beginPath();
+  ctx.arc(x, y - 18, 38, 0, Math.PI * 2);
+  ctx.fill();
+
+  // face
+  ctx.fillStyle = "#d9aa5c";
+  ctx.beginPath();
+  ctx.arc(x, y - 18, 27, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ears
+  ctx.fillStyle = "#8b4a1f";
+  ctx.beginPath();
+  ctx.arc(x - 24, y - 48, 11, 0, Math.PI * 2);
+  ctx.arc(x + 24, y - 48, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // tail
+  ctx.strokeStyle = "#d7a455";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(x - 25, y + 55);
+  ctx.quadraticCurveTo(x - 65, y + 75, x - 52, y + 105);
+  ctx.stroke();
+
+  ctx.fillStyle = "#8b4a1f";
+  ctx.beginPath();
+  ctx.arc(x - 52, y + 105, 11, 0, Math.PI * 2);
+  ctx.fill();
+
+  // eyes/nose
+  ctx.fillStyle = "#111";
+  ctx.beginPath();
+  ctx.arc(x - 10, y - 23, 3, 0, Math.PI * 2);
+  ctx.arc(x + 10, y - 23, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(x, y - 10, 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFood(f) {
+  ctx.fillStyle = "#ff6b6b";
+  ctx.beginPath();
+  ctx.ellipse(f.x, f.y, f.r * 1.25, f.r * .75, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#ffd2d2";
+  ctx.beginPath();
+  ctx.arc(f.x - 4, f.y, f.r * .35, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawRock(r) {
+  ctx.fillStyle = "#5c5148";
+  ctx.beginPath();
+  ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(255,255,255,.18)";
+  ctx.beginPath();
+  ctx.arc(r.x - 8, r.y - 8, r.r * .35, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function collide(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy) < a.r + b.r;
+}
+
+function update() {
+  if (gameOver) return;
+
+  frame++;
+
+  player.x += dir * player.speed;
+  player.x = Math.max(W * 0.25, Math.min(W * 0.75, player.x));
+
+  if (frame % 45 === 0) spawnFood();
+  if (frame % 75 === 0) spawnRock();
+
+  for (let i = foods.length - 1; i >= 0; i--) {
+    foods[i].y += foods[i].speed;
+    if (collide(player, foods[i])) {
+      meat += 10;
+      foods.splice(i, 1);
+    } else if (foods[i].y > H + 50) {
+      foods.splice(i, 1);
+    }
+  }
+
+  for (let i = rocks.length - 1; i >= 0; i--) {
+    rocks[i].y += rocks[i].speed;
+    if (collide(player, rocks[i])) {
+      life--;
+      rocks.splice(i, 1);
+      if (life <= 0) gameOver = true;
+    } else if (rocks[i].y > H + 60) {
+      rocks.splice(i, 1);
+    }
+  }
+
+  document.getElementById("meat").textContent = meat;
+  document.getElementById("life").textContent = life;
+}
+
+function drawGameOver() {
+  ctx.fillStyle = "rgba(0,0,0,.55)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "white";
+  ctx.textAlign = "center";
+  ctx.font = "bold 42px Arial";
+  ctx.fillText("Game Over", W / 2, H / 2 - 20);
+  ctx.font = "22px Arial";
+  ctx.fillText("Tocá la pantalla para reiniciar", W / 2, H / 2 + 25);
+}
+
+function loop() {
+  drawBackground();
+  update();
+
+  foods.forEach(drawFood);
+  rocks.forEach(drawRock);
+  drawLion();
+
+  if (gameOver) drawGameOver();
+
+  requestAnimationFrame(loop);
+}
+
+function reset() {
+  meat = 0;
+  life = 3;
+  foods.length = 0;
+  rocks.length = 0;
+  player.x = W / 2;
+  gameOver = false;
+}
+
+document.getElementById("left").addEventListener("touchstart", e => { e.preventDefault(); dir = -1; });
+document.getElementById("right").addEventListener("touchstart", e => { e.preventDefault(); dir = 1; });
+document.getElementById("left").addEventListener("mousedown", () => dir = -1);
+document.getElementById("right").addEventListener("mousedown", () => dir = 1);
+
+window.addEventListener("touchend", () => dir = 0);
+window.addEventListener("mouseup", () => dir = 0);
+
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") dir = -1;
+  if (e.key === "ArrowRight") dir = 1;
+});
+
+window.addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") dir = 0;
+});
+
+canvas.addEventListener("click", () => {
+  if (gameOver) reset();
+});
+
+loop();
+</script>
+</body>
+</html>

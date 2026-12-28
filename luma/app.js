@@ -1,0 +1,331 @@
+import {games,clips} from './catalog.js'
+import {icon} from './icons.js'
+import {social} from './social.js'
+import {track,objective} from './achievements.js'
+const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
+const main=$('main'),modal=$('dialog'),search=$('.search input'),state=social.state
+const byID=new Map(games.map(g=>[g.id,g])),byClip=new Map(clips.map(v=>[v.media,v]))
+const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('luma.'+k))??f}catch{return f}}
+const save=(k,v)=>{try{localStorage.setItem('luma.'+k,JSON.stringify(v))}catch{}}
+const time=t=>new Date(t).toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})
+const nav=[['discover','discover','Discover'],['library','bookmark','My games'],['videos','video','Videos'],['community','chat','Community']]
+const featured=['kiri','kiri-feria','echoes','rally','magic-blanket'].map(i=>byID.get(i))
+const genres=['All games','Adventure','Action','Arcade','Racing','Puzzle','Multiplayer','Explore','Strategy','Rhythm','Creative','Learn','AR & Apps']
+const glyphs=['grid','adventure','bolt','game','racing','puzzle','users','discover','star','note','film','book','video']
+const boards={lounge:['Luma Lounge','Meet other players and share your favorite games.','chat'],tips:['Tips & secrets','Trade strategies, routes and hidden discoveries.','bolt'],team:['Find a teammate','Set up a multiplayer session.','users'],ideas:['Ideas & feedback','Suggest a game or report an issue.','game']}
+let section='',current='',slide=0,filter=0,sort='featured',shelf='Saved',dispose=null,preview=null,previewToken=0,hoverTimer,enabled=read('sound',true),blocked=false,view='games',motion=read('motion',true),histY=0
+const profileKey=k=>k+'.'+(state.user?.id||'guest')
+const saved=()=>read(profileKey('saved'),[])
+const recent=()=>read(profileKey('recent'),[])
+const heart=(id)=>'<button class="mark '+(saved().includes(id)?'on':'')+'" aria-label="'+(saved().includes(id)?'Remove from':'Add to')+' saved games" data-save="'+id+'" aria-pressed="'+saved().includes(id)+'">'+icon('bookmark',saved().includes(id))+'</button>'
+const link=g=>'#play/'+g.id
+const title=t=>document.title='Luma • '+t
+const button=(action,ic,label,cls='soft')=>'<button class="'+cls+'" data-action="'+action+'" title="'+label+'">'+icon(ic)+'<span>'+label+'</span></button>'
+const close='<button class="x circle" data-action="close" aria-label="Close">'+icon('close')+'</button>'
+function toast(msg){const e=document.createElement('div');e.className='toast';e.textContent=msg;$('.notices').append(e);setTimeout(()=>e.remove(),4000)}
+function fail(e){toast(e?.message||'Something went wrong. Please try again.')}
+function openModal(s,cls=''){endPreview();modal.className=cls;modal.innerHTML=close+s;if(!modal.open)modal.showModal()}
+modal.onclose=()=>{modal.querySelectorAll('video').forEach(v=>v.pause());modal.replaceChildren()}
+modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
+$('nav').innerHTML=nav.map(([id,ic,n])=>'<a href="#'+id+'">'+icon(ic)+n+'</a>').join('')
+$$('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon))
+function header(){
+ const p=state.rewards.reduce((n,r)=>n+r.points,0)
+ $('.prizes b').textContent=p.toLocaleString('en')
+ $('.prizes').title='Prize tray · '+p+' points'
+ $('.accountname').textContent=state.user?state.name:'Sign in'
+ $('.avatar').innerHTML=state.user?escape(state.name.slice(0,1).toUpperCase()):icon('user')
+ $('[data-action="motion"]').textContent=motion?'Motion on':'Motion off'
+}
+function hero(){
+ let g=featured[slide],name=slide===0?'Kiri &amp; the <br><em>12 Moons</em>':escape(g.title).replace(' • ','<br>')
+ return '<section class="hero s'+slide+'" aria-label="Featured games"><img class="keyart" src="'+(!slide?'hero.webp':'media/'+g.media+'.webp')+'" alt="" fetchpriority="high"><div class="shade"></div><div class="copy"><div class="eyebrow">'+icon('star')+' Featured game</div><h1>'+name+'</h1><p>'+g.desc+'</p><div class="actions"><a class="primary" href="'+link(g)+'">'+icon('play')+'Play now</a><button class="glass" data-video="'+g.media+'">'+icon('video')+'Watch trailer</button></div></div><div class="slidebar"><div class="dots">'+featured.map((v,i)=>'<button data-slide="'+i+'" aria-label="Show '+escape(v.title)+'" class="'+(i===slide?'selected':'')+'"></button>').join('')+'</div><button class="circle" data-action="prev" aria-label="Previous game">'+icon('left')+'</button><button class="circle" data-action="next" aria-label="Next game">'+icon('right')+'</button></div></section>'
+}
+function setSlide(i){slide=(i+featured.length)%featured.length;const h=$('.hero');if(h)h.outerHTML=hero()}
+function audioButton(){
+ const on=enabled&&!blocked
+ return button('sound',on?'volume':'mute',on?'Sound on':'Sound off','sound'+(on?' audible':''))
+}
+function card(g,i,watch=false){
+ const media=g.media,id=watch?g.game:g.id
+ const to=watch?'data-video="'+media+'"':'href="'+link(g)+'"'
+ const tags=watch?(id?'Game trailer':'From the original reel'):g.category+(g.tag?' <span>·</span> '+g.tag:'')
+ return '<article class="tile" data-media="'+media+'"><a '+to+' '+(watch?'role="button" tabindex="0"':'')+'><div class="cover"><img loading="'+(i<10?'eager':'lazy')+'" decoding="async" src="media/'+media+'.webp" alt=""><div class="preview"></div></div><div class="info"><h3>'+escape(g.title)+'</h3><small>'+tags+'</small></div></a>'+(watch?'':heart(id))+'<button data-video="'+media+'" class="previewBtn" aria-label="Watch '+escape(g.title)+' trailer">'+icon('play')+'</button></article>'
+}
+function filters(){
+ const all=section==='discover'
+ return '<div class="toolbar"><div class="filters">'+(all?genres.slice(0,8):['Saved','Recently played']).map((cat,i)=>'<button class="category '+((all?filter===i:shelf===cat)?'active':'')+'" data-filter="'+i+'">'+icon(all?glyphs[i]:(i?'time':'bookmark'))+cat+'</button>').join('')+'</div>'+(all?'<label class="category extra '+(filter>=8?'active':'')+'">'+(filter>=8?genres[filter]:'More')+icon('down')+'<select aria-label="More game categories" id="extra"><option value="">More categories</option>'+genres.slice(8).map((name,k)=>'<option value="'+(k+8)+'">'+name+'</option>').join('')+'</select></label><label class="order">'+icon('filter')+'<select aria-label="Sort games"><option value="featured">Featured</option><option value="az">A to Z</option><option value="recent">Recently played</option><option value="points">Points earned</option></select></label>':'')+'</div>'
+}
+function discover(){
+ const home=section==='discover',watch=section==='videos'
+ main.innerHTML=(home?hero():'')+(watch?'<div class="filmhero"><div><div class="eyebrow">'+icon('film')+' Original reel · 7 min</div><h1>Luma in motion</h1><p>Watch the full collection with its original soundtrack.</p><button class="primary" data-video="luma">'+icon('play')+'Watch the reel</button></div></div>':'')+'<section id="list"><div class="heading"><h2>'+(home?'Explore games':watch?'All videos':'My games')+'</h2><span id="count"></span>'+audioButton()+'</div>'+(watch?'':filters())+'<div class="tiles"></div></section>'
+ if($('.order select'))$('.order select').value=sort
+ grid()
+}
+function grid(){
+ endPreview()
+ const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ const q=norm(search.value.trim()), watch=section==='videos'
+ let arr=watch?[...clips]:[...games]
+ if(section==='library')arr=(shelf==='Saved'?saved():recent()).map(id=>byID.get(id)).filter(Boolean)
+ if(section==='discover'&&filter)arr=arr.filter(g=>[g.category,g.tag].includes(genres[filter]))
+ if(q)arr=arr.filter(g=>norm([g.title,g.id,g.media,g.category,g.tag,g.desc,g.sub,(g.id.startsWith('digi-')||g.id.startsWith('gh-'))?'Digimon':'',g.n===4?'Montevideo con Kiri':''].join(' ')).includes(q))
+ if(section==='discover'&&sort==='az')arr.sort((a,b)=>a.title.localeCompare(b.title))
+ if(section==='discover'&&sort==='recent'){const a=recent();arr.sort((g,h)=>(a.indexOf(g.id)+1||999)-(a.indexOf(h.id)+1||999))}
+ if(section==='discover'&&sort==='points')arr.sort((a,b)=>subtotal(b.id)-subtotal(a.id))
+ if($('.hero'))$('.hero').hidden=!!q
+ $('#count').textContent=arr.length
+ $('.tiles').innerHTML=arr.length?arr.map((g,i)=>card(g,i,watch)).join(''):'<section class="empty">'+icon(q?'search':'bookmark')+'<h3>'+(q?'No matches found':section==='library'?(shelf==='Saved'?'Save your first game':'No games played yet'):'No games here yet')+'</h3><p>'+(q?'Try another title or category.':'Browse the collection and tap a bookmark to keep a game here.')+'</p><a class="primary" data-action="reset" href="#discover">Explore all games</a></section>'
+}
+function startPreview(el){
+ endPreview()
+ const token=previewToken
+ hoverTimer=setTimeout(()=>{
+ if(!el.isConnected||token!==previewToken||modal.open)return
+ const slot=$('.preview',el)
+ const v=document.createElement('video');preview=v;v.playsInline=true;v.preload='auto'
+ slot.append(v)
+ v.onplaying=()=>el.classList.add('watching')
+ v.onended=()=>{if(token!==previewToken)return;v.loop=true;v.classList.remove('intro');v.src='media/'+el.dataset.media+'.mp4';tryPlay(v,token)}
+ v.onerror=()=>{if(v.classList.contains('intro'))v.onended();else endPreview()}
+ v.className='intro';v.src='media/intro.mp4';tryPlay(v,token)
+ },230)
+}
+function tryPlay(v,t){
+ v.muted=!enabled||blocked
+ v.play().catch(()=>{if(t!==previewToken)return;blocked=enabled;updateSound();v.muted=true;v.play().catch(()=>{})})
+}
+function endPreview(){
+ clearTimeout(hoverTimer);previewToken++
+ if(preview){const e=preview;preview=null;e.onended=e.onplaying=e.onerror=null;e.pause();e.closest('.tile')?.classList.remove('watching');e.remove();e.removeAttribute('src');e.load()}
+}
+function updateSound(){const b=$('button.sound');if(b)b.outerHTML=audioButton()}
+function playerVideo(m){
+ const full=m==='luma',clip=byClip.get(m),g=byID.get(clip?.game)
+ if(!full&&!clip)return
+ openModal('<div class="cinema"><video controls playsinline preload="auto" class="'+(full?'vertical':'')+'"></video></div><div class="moviecopy"><h2>'+escape(full?'Luma • Original reel':clip.title)+'</h2>'+(g?'<a href="'+link(g)+'" class="primary">'+icon('play')+'Play now</a>':full?'':'<button class="soft" data-video="luma">'+icon('film')+'Full reel</button>')+'</div>','movie')
+ const v=$('video',modal);v.muted=!enabled;v.src='media/'+(full?'luma':'intro')+'.mp4';v.play().catch(()=>{})
+ if(!full)v.onended=()=>{v.onended=null;v.src='media/'+m+'.mp4';v.play().catch(()=>{})}
+}
+main.addEventListener('pointerover',e=>{let t=e.target.closest('.tile');if(e.pointerType==='mouse'&&t&&!t.contains(e.relatedTarget))startPreview(t)})
+main.addEventListener('pointerout',e=>{let t=e.target.closest('.tile');if(t&&!t.contains(e.relatedTarget))endPreview()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endPreview()})
+let swipe
+main.addEventListener('touchstart',e=>{swipe=e.target.closest('.hero')?e.touches[0].clientX:null},{passive:true})
+main.addEventListener('touchend',e=>{if(swipe!=null&&Math.abs(swipe-e.changedTouches[0].clientX)>62)setSlide(slide+Math.sign(swipe-e.changedTouches[0].clientX));swipe=null},{passive:true})
+
+const rewardKeys=['first','task','three'], pts={first:10,task:25,three:50}, labels={first:'First play',task:'Challenge complete',three:'Three-minute club'}
+const subtotal=id=>state.rewards.filter(r=>r.game===id).reduce((s,r)=>s+r.points,0)
+function challenges(g){
+ const info=['Make your first move.',objective(g),'Play actively for three minutes.']
+ return rewardKeys.map((key,i)=>{
+ const won=state.rewards.some(r=>r.game===g.id&&r.key===key)
+ return '<div class="goal '+(won?'won':'')+'">'+icon(won?'check':['play','star','time'][i])+'<div><b>'+(i===1?'Game challenge':labels[key])+'</b><p>'+escape(info[i])+'</p></div><strong>+'+pts[key]+'</strong></div>'
+ }).join('')
+}
+async function award(g,key){
+ if(!await social.award(g.id,key,pts[key]))return
+ if($('.goals')&&current===g.id)$('.goals').innerHTML=challenges(g)
+ const e=document.createElement('a')
+ e.href='#prizes';e.className='wonToast';e.innerHTML=icon('cup')+'<div><b>'+labels[key]+'</b><small>'+escape(g.title)+'</small></div><strong>+'+pts[key]+'</strong>'
+ const layer=document.fullscreenElement?.id==='stage'?document.fullscreenElement:$('.notices')
+ layer.append(e)
+ setTimeout(()=>{
+ if(!e.isConnected)return
+ const a=e.getBoundingClientRect(),b=$('.prizes').getBoundingClientRect()
+ const simple=matchMedia('(prefers-reduced-motion: reduce)').matches||!motion
+ e.animate(simple?[{opacity:1},{opacity:0}]:[{transform:'scale(1)'},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.1)',opacity:.2}],{duration:620,easing:'ease-in',fill:'forwards'}).onfinish=()=>{e.remove();if(!simple)$('.prizes').animate([{transform:'scale(1)'},{transform:'scale(1.23)'},{transform:'scale(1)'}],420)}
+ },1800)
+}
+function play(g){
+ title(g.title);const from=g.original?'Original URL':'Open in tab'
+ const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97].includes(g.n)?'; camera; microphone':'')
+ main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small>'+g.category+(g.tag?' · '+g.tag:'')+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Restart game">'+icon('refresh')+'<span>Reload</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+games.filter(h=>h.id!==g.id).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
+ const frame=document.createElement('iframe')
+ frame.title=g.title;frame.allow=allow;frame.allowFullscreen=true;
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-orientation-lock')
+ let watched=null,detach=null
+ function bind(){
+   if(!frame.isConnected)return
+   try{
+    const doc=frame.contentDocument
+    if(!doc||!doc.body||doc===watched||doc.URL==='about:blank')return
+    detach?.()
+    watched=doc
+    detach=track(frame,g,key=>award(g,key).catch(fail))
+    $('.loading')?.remove()
+   }catch{}
+ }
+ // The game can already receive input while optional web fonts are downloading.
+ let boot
+ const observe=()=>{clearInterval(boot);boot=setInterval(()=>{bind();if(watched||!frame.isConnected)clearInterval(boot)},60)}
+ frame.onload=bind
+ frame.src=g.url;$('#framing').append(frame);observe()
+ dispose=()=>{clearInterval(boot);detach?.();frame.onload=null}
+ save(profileKey('recent'),[g.id,...recent().filter(x=>x!==g.id)].slice(0,40))
+ social.join(g.id).catch(fail);chat()
+}
+function chat(){
+ if(!$('.room'))return
+ $('.people').innerHTML=icon('users')+state.people.length
+ $('.presence').className='presence '+state.chat
+ $('.presence').textContent=state.chat==='live'?'Connected as '+state.name:state.chat==='connecting'?'Connecting…':'Chat is offline'
+ const list=$('.messages'),bottom=list.scrollHeight-list.scrollTop-list.clientHeight<64
+ const focus=list.scrollTop
+ list.innerHTML=state.messages.length?state.messages.map(m=>'<div class="msg '+(m.mine?'mine':'')+'"><b>'+escape(m.name)+'</b><time>'+new Date(m.at).toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'})+'</time><p>'+escape(m.body)+'</p></div>').join(''):'<div class="emptyroom">'+icon('chat')+'<b>Start the conversation</b><p>Chat with players in this room. Keep personal details private.</p></div>'
+ list.scrollTop=bottom||state.messages.at(-1)?.mine?list.scrollHeight:focus
+ $('#send button').disabled=state.chat!=='live'
+}
+function prizes(){
+ let points=state.rewards.reduce((n,r)=>n+r.points,0)
+ main.innerHTML='<div class="pagetitle"><div><div class="eyebrow">'+icon('cup')+' '+points+' points</div><h1>Prize tray</h1><p>'+state.rewards.length+' prizes collected · '+(state.sync==='cloud'?'Synced to your account':'Saved on this device')+'</p></div></div><div class="collection">'+[...state.rewards].sort((a,b)=>b.at-a.at).map(r=>{
+ const g=byID.get(r.game)
+ if(!g)return ''
+ return '<a class="receipt" href="'+link(g)+'"><img src="media/'+g.media+'.webp" alt=""><div><small>'+escape(g.title)+'</small><h3>'+labels[r.key]+'</h3><small>'+time(r.at)+'</small></div><strong>+'+r.points+'</strong></a>'
+ }).join('')+'</div>'+(points?'':'<div class="empty">'+icon('gift')+'<h2>Your first prize is waiting</h2><p>Make a move in any game to earn 10 points. Complete its challenge for another 25, then play for three minutes to earn 50.</p><a href="#discover" class="primary">Find a game</a></div>')
+}
+function account(){
+ const isIn=!!state.user
+ const google=state.auth==='ready'
+ openModal('<div class="account"><div class="eyebrow">'+icon('user')+' '+(isIn?'Your account':'Guest profile')+'</div><h2>'+escape(state.name)+'</h2><form id="nickname"><label>Display name<input name="name" minlength="2" maxlength="24" value="'+escape(state.name)+'" required></label><button class="soft">Save</button></form>'+(isIn?'<p>Your profile is signed in.</p>'+button('logout','back','Sign out'):'<hr><h3>Sign in to Luma</h3><button class="google" data-action="login" '+(google?'':'disabled')+'><b>G</b>Continue with Google</button>'+(google?'':'<p class="fine">'+(state.auth==='checking'?'Checking sign-in options…':state.auth==='offline'?'Sign-in is offline.':'Google sign-in isn’t enabled yet. You can keep playing as a guest.')+'</p>')+(state.emailEnabled?'<form id="email"><label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label><button class="soft">Send link</button></form><p class="fine">Open your link in this browser. If it opens another site, the Luma callback still needs to be enabled.</p>':''))+'</div>')
+}
+function forum(){
+ const [,board,threadId]=location.hash.split('/'),b=Object.hasOwn(boards,board)?boards[board]:null
+ const threads=state.posts.filter(p=>!p.parent).sort((a,b)=>b.at-a.at)
+ const thread=threads.find(p=>p.board===board&&p.id===threadId)
+ const replies=t=>state.posts.filter(x=>x.parent===t.id&&x.board===t.board).sort((a,b)=>a.at-b.at)
+ const desc=state.forum==='cloud'?'Public forum · Sign in to post':state.forum==='live'?'Live forum · Recent posts are kept on participants’ devices':'Offline · Posts stay on this device'
+ const path=b?'#community'+(thread?'/'+board:''):'#discover'
+ const base='<a class="quietlink" href="'+path+'">'+icon('back')+(b?thread?b[0]:'All boards':'Discover')+'</a><div class="pagetitle"><div><h1>'+escape(thread?.title||b?.[0]||'Community')+'</h1><p>'+desc+'</p></div>'+(b&&!thread?button('topic','plus','New topic','primary'):'')+'</div>'
+ const rows=Object.entries(boards).map(([key,[name,info,ic]])=>{
+ const t=threads.filter(p=>p.board===key)
+ return '<a class="board" href="#community/'+key+'"><span class="badge">'+icon(ic)+'</span><div><h3>'+name+'</h3><p>'+info+'</p></div><small>'+t.length+' topics</small>'+icon('right')+'</a>'
+ }).join('')
+ const postRow=p=>'<article class="post"><div class="author"><div class="avatar">'+escape(p.name.charAt(0))+'</div><b>'+escape(p.name)+'</b><small>'+time(p.at)+(p.localOnly?' · Local':'')+'</small></div><p>'+escape(p.body)+'</p></article>'
+ const topicRow=p=>'<a class="board" href="#community/'+board+'/'+encodeURIComponent(p.id)+'"><span class="badge">'+icon('chat')+'</span><div><h3>'+escape(p.title)+'</h3><p>'+escape(p.name)+' · '+time(p.at)+'</p></div><small>'+replies(p).length+' replies</small>'+icon('right')+'</a>'
+ const items=threads.filter(p=>p.board===board)
+ const old=$('#reply textarea')?.value||''
+ main.innerHTML='<section class="forum">'+base+(!b?rows:thread?postRow(thread)+replies(thread).map(postRow).join('')+'<form id="reply"><textarea name="body" maxlength="1600" required placeholder="Write a reply…" aria-label="Reply">'+escape(old)+'</textarea><button class="primary">Post reply</button></form>':items.map(topicRow).join('')||'<div class="empty">'+icon('chat')+'<h3>No topics yet</h3><p>Start a conversation with other players.</p></div>')+'</section>'
+}
+function newTopic(){
+ openModal('<h2>New topic</h2><form id="topic"><label>Title<input type="text" name="title" maxlength="100" required placeholder="What’s on your mind?"></label><label>Message<textarea name="body" maxlength="1600" required placeholder="Share a tip or ask a question…"></textarea></label><p class="fine">Posts are public. Keep personal information private.</p><button class="primary">Post topic</button></form>')
+}
+
+
+window.addEventListener('online',()=>{if(section==='play'&&state.chat==='offline')social.join(current).catch(fail)})
+function route(){
+ const hash=location.hash.slice(1).split('/'), old=section
+ if(old==='discover'&&hash[0]==='play')histY=scrollY
+ if(modal.open)modal.close()
+ dispose?.();dispose=null;endPreview()
+ section=hash[0]||'discover';current=hash[1]||''
+ if(section==='play'&&!byID.has(current))section='discover'
+ if(!['community','discover','play','videos','prizes','library'].includes(section))section='discover'
+ if(section!=='play')social.join(null).catch(fail)
+ document.body.className='page-'+section
+ document.body.classList.remove('immersive')
+ if(section!=='discover'&&section!=='library'&&section!=='videos')search.value=''
+ else if(old&&old!=='play'&&old!==section&&!search.matches(':focus'))search.value=''
+ if(!['discover','library','videos'].includes(section))search.blur()
+ $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+section))
+ title(section[0].toUpperCase()+section.slice(1))
+ main.replaceChildren()
+ if(section==='play')play(byID.get(current))
+ else if(section==='prizes')prizes()
+ else if(section==='community')forum()
+ else discover()
+ window.scrollTo({top:old==='play'&&section==='discover'?histY:0,behavior:'instant'})
+}
+document.addEventListener('click',async e=>{
+ const target=e.target.closest('button,[data-video],a')
+ if(!target)return
+ if(blocked&&enabled&&target.dataset.action!=='sound'){blocked=false;updateSound()}
+ const {action,video,save:id,filter:i,slide:n}=target.dataset
+ if(target.matches('a[href^="#"]')&&modal.open)modal.close()
+ if(target.matches('a[href="#discover"]')&&section==='discover'&&!action){filter=0;search.value='';discover();scrollTo(0,0)}
+ if(video){playerVideo(video);return}
+ if(n!=null){setSlide(Number(n));return}
+ if(id){
+ const a=saved(),had=a.includes(id)
+ save(profileKey('saved'),had?a.filter(v=>v!==id):[id,...a])
+ target.outerHTML=heart(id)
+ if(section==='library')grid()
+ toast(had?'Removed from saved games':'Saved to My games')
+ return
+ }
+ if(i!=null){
+ if(section==='discover'){
+ filter=Number(i)
+ if($('.extra.active')){$('.extra').classList.remove('active');$('.extra').firstChild.textContent='More'}
+ }else shelf=i==='1'?'Recently played':'Saved'
+ $$('.category').forEach(v=>v.classList.toggle('active',v===target))
+ grid();return
+ }
+ try{switch(action){
+ case 'reset':filter=0;search.value='';if(section==='discover')discover();break
+ case 'prev':setSlide(slide-1);break
+ case 'next':setSlide(slide+1);break
+ case 'close':modal.close();break
+ case 'account':account();break
+ case 'login':await social.login();break
+ case 'logout':await social.logout();modal.close();toast('Signed out');break
+ case 'topic':if(state.forum==='cloud'&&!state.user){account();break}newTopic();break
+ case 'people':openModal('<h2>In this room</h2>'+state.people.map(p=>'<div class="author"><span class="avatar">'+escape(p.name.charAt(0))+'</span>'+escape(p.name)+'</div>').join('')+'<p class="fine">Players choose their own nicknames. Never share personal information.</p>');break
+ case 'reload':{const f=$('iframe');if(f)f.src=f.src;break}
+ case 'fullscreen':{
+ const stage=$('#stage')
+ if(document.fullscreenElement){await document.exitFullscreen();break}
+ if(document.body.classList.contains('immersive')){document.body.classList.remove('immersive');break}
+ try{await stage.requestFullscreen({navigationUI:'hide'})}catch{document.body.classList.add('immersive')}
+ $('iframe').focus();break}
+ case 'motion':motion=!motion;save('motion',motion);header();break
+ case 'sound':enabled=blocked||!enabled;save('sound',enabled);blocked=false;updateSound();if(preview)preview.muted=!enabled;break
+ }}catch(err){fail(err)}
+})
+document.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,value=Object.fromEntries(new FormData(f)),btn=$('button',f)
+ if(btn)btn.disabled=true
+ try{
+ switch(f.id){
+ case 'send':await social.send(value.body);f.reset();break
+ case 'nickname':await social.setName(value.name);modal.close();toast('Profile updated');break
+ case 'email':await social.email(value.email);openModal('<h2>Check your inbox</h2><p>Open the sign-in link in this browser. If your email contains a code, enter it below.</p><form id="code"><input type="hidden" name="email" value="'+escape(value.email)+'"><label>Sign-in code<input name="code" autocomplete="one-time-code" required></label><button class="primary">Verify code</button></form>');break
+ case 'code':await social.verify(value.email,value.code);modal.close();break
+ case 'topic':case 'reply':{
+ if(state.forum==='cloud'&&!state.user){account();break}
+ const [,board,parent]=location.hash.split('/')
+ const post=await social.post({board,parent:parent||null,title:value.title||'',body:value.body})
+ if(modal.open)modal.close()
+ if(!parent)location.hash='#community/'+board+'/'+post.id
+ else{if($('#reply'))$('#reply').reset();forum();$('#reply')?.scrollIntoView({block:'center'})}
+ break}
+ }
+ }catch(err){if(modal.open){$('.formError',modal)?.remove();const p=document.createElement('p');p.className='formError';p.textContent=err.message;modal.append(p)}else fail(err)}
+ finally{if(btn)btn.disabled=false}
+})
+document.addEventListener('change',e=>{if(e.target.id==='extra'&&e.target.value){filter=Number(e.target.value);$('.toolbar').outerHTML=filters();$('.order select').value=sort;grid();return}
+ if(e.target.matches('.order select')){sort=e.target.value;grid()}})
+search.addEventListener('input',()=>{if(!$('.tiles')||section==='play'){location.hash='#discover';return}grid();scrollTo(0,0)})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')document.body.classList.remove('immersive')
+ if(e.key==='/'&&!modal.open&&!e.target.matches('input,textarea,select')){e.preventDefault();search.focus()}
+ if(e.key==='Enter'&&e.target.matches('a[data-video]'))playerVideo(e.target.dataset.video)
+})
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('iframe')?.contentWindow&&e.data==='luma-back')location.hash='#discover'})
+social.on((s,kind)=>{
+ header()
+ if(kind==='error')toast(s.error)
+ if(kind==='room'&&section==='play')chat()
+ if(kind==='forum'&&section==='community'&&!$('#reply textarea:focus'))forum()
+ if(kind==='rewards'&&section==='prizes')prizes()
+ if(kind==='profile'&&section==='library')grid()
+ if(kind==='profile'&&modal.open&&$('.account')&&!$('input:focus',modal))account()
+})
+history.scrollRestoration='manual'
+window.addEventListener('hashchange',route)
+route()
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ setTimeout(()=>{import('./visitors.js').then(({visit})=>visit(()=>section!=='play'&&motion&&!document.hidden&&!modal.open)).catch(()=>{})},7000)
+}
+
