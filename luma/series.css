@@ -190,3 +190,16 @@ dialog.tv-player{width:min(96%,1024px,calc((100dvh - 172px)*1.778));min-width:mi
  .tv-source{gap:7px 14px}
  .tv-amigos .eyebrow{letter-spacing:.75px;line-height:1.35}
 }
+/* Game mode stays visible over stills and video previews. */
+.gametile .cover .mode{
+ position:absolute;bottom:9px;right:9px;max-width:calc(100% - 18px);
+ background:#080e21ed;border:1px solid #ffffff24;border-radius:9px;
+ padding:5px 8px;font-size:12px;line-height:1.15;text-align:right;
+ pointer-events:none
+}
+.gametile .cover .mode svg{flex-shrink:0;width:14px;height:14px}
+.gametile .info time{display:block;white-space:normal}
+@media(max-width:680px){
+ .gametile .cover .mode{bottom:6px;right:6px;max-width:calc(100% - 12px);padding:4px 6px;font-size:11px}
+ .gametile .cover .mode svg{display:none}
+}

@@ -1,6 +1,6 @@
 import {placementFor,h5Document} from './ads.js?v=arc3'
 import {arcadeDocument,focusMode} from './embed.js?v=arc3'
-import {games,clips} from './catalog.js?v=tv1'
+import {games,clips} from './catalog.js?v=tv21'
 import {renderSeries,searchSeries} from './series.js?v=tv20'
 import {icon} from './icons.js'
 import {social} from './social.js?v=stairs1'
@@ -15,12 +15,13 @@ const save=(k,v)=>{try{localStorage.setItem('luma.'+k,JSON.stringify(v))}catch{}
 const time=t=>new Date(t).toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})
 const nav=[['discover','game','Juegos'],['series','film','Series'],['library','bookmark','Mis juegos'],['videos','video','Videos'],['community','chat','Comunidad']]
 const rank={online:0,local:1,solo:2}
-const modes={online:'Multiplayer · En vivo',local:'Multiplayer · Local',solo:'Single player'}
+const modes={online:'Multiplayer real-time',local:'Multiplayer · Local',solo:'Single player'}
 const modeText={online:'Multijugador en línea en tiempo real',local:'Multijugador en el mismo dispositivo',solo:'Un jugador'}
 const newest=(a,b)=>(b.updated||'').localeCompare(a.updated||'')
 const byMode=(a,b)=>(rank[a.mode]??2)-(rank[b.mode]??2)||newest(a,b)
 const visible=games.filter(g=>!g.legacyOf).sort(byMode)
-const gameMeta=g=>'<span class="mode '+g.mode+'" title="'+modeText[g.mode]+'">'+icon(g.mode==='solo'?'user':'users')+modes[g.mode]+'</span>'+(g.updated?'<time datetime="'+g.updated+'">Actualizado '+g.updated.split('-').reverse().join('/')+'</time>':'')
+const gameBadge=g=>'<span class="mode '+g.mode+'" title="'+modeText[g.mode]+'">'+icon(g.mode==='solo'?'user':'users')+modes[g.mode]+'</span>'
+const gameDates=g=>'<time datetime="'+g.added+'">En Luma desde el '+g.added.split('-').reverse().join('/')+'</time>'+(g.updated?'<time datetime="'+g.updated+'">Actualizado '+g.updated.split('-').reverse().join('/')+'</time>':'')
 const genreName=['Todos','Aventura','Acción','Arcade','Carreras','Puzles','Multijugador','Explorar','Estrategia','Ritmo','Creatividad','Aprender','RA y apps','En línea','En el mismo dispositivo','Un jugador']
 
 const featured=['kiri-friends','canta','mago-del-valle','goku-sellos','montevideo-kiri'].map(i=>byID.get(i))
@@ -71,8 +72,8 @@ function audioButton(){
 function card(g,i,watch=false){
  const media=g.media,id=watch?g.game:g.id
  const to=watch?'data-video="'+media+'"':'href="'+link(g)+'"'
- const tags=watch?(id?'Tráiler del juego':'Del video original'):gameMeta(g)
- return '<article class="tile'+(watch?'':' gametile')+'" data-media="'+media+'"><a '+to+' '+(watch?'role="button" tabindex="0"':'')+'><div class="cover"><img loading="'+(i<10?'eager':'lazy')+'" decoding="async" src="media/'+media+'.webp" alt=""><div class="preview"></div></div><div class="info"><h3>'+escape(g.title)+'</h3><small>'+tags+'</small></div></a>'+(watch?'':heart(id))+'<button data-video="'+media+'" class="previewBtn" aria-label="Watch '+escape(g.title)+' trailer">'+icon('play')+'</button></article>'
+ const tags=watch?(id?'Tráiler del juego':'Del video original'):gameDates(g)
+ return '<article class="tile'+(watch?'':' gametile')+'" data-media="'+media+'"><a '+to+' '+(watch?'role="button" tabindex="0"':'')+'><div class="cover"><img loading="'+(i<10?'eager':'lazy')+'" decoding="async" src="media/'+media+'.webp" alt=""><div class="preview"></div>'+(watch?'':gameBadge(g))+'</div><div class="info"><h3>'+escape(g.title)+'</h3><small>'+tags+'</small></div></a>'+(watch?'':heart(id))+'<button data-video="'+media+'" class="previewBtn" aria-label="Watch '+escape(g.title)+' trailer">'+icon('play')+'</button></article>'
 }
 function filters(){
  const all=section==='discover'
@@ -274,7 +275,7 @@ function play(g){
  }
  title(g.title);const from=g.original?'Original URL':'Open in tab'
  const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97,102].includes(g.n)?'; camera; microphone':g.id==='amor'?'; camera':'')+(g.id==='canta'?'; clipboard-write':'')
- main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small class="game-byline">'+gameMeta(g)+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
+ main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small class="game-byline">'+gameBadge(g)+gameDates(g)+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
  if(g.id==='canta')$('#framing').classList.add('sing')
  if(g.legacyOf)$('.description').insertAdjacentHTML('beforebegin','<a class="edition" href="'+link(byID.get(g.legacyOf))+'">Open the complete edition '+icon('right')+'</a>')
  if(g.id==='chronicles-ds')$('.description').insertAdjacentHTML('afterend','<a class="edition" href="#play/chronicles-ds-2">Try DS 2 · alternative visuals, 26 chapters '+icon('right')+'</a>')
