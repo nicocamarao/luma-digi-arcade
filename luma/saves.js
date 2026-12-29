@@ -24,7 +24,7 @@ const keys = new Map(Object.entries({
   copos: ['COPOS.1.age','COPOS.1.dress','COPOS.1.sound'],
   tamers: ['dt.v1.total','dt.v1.levels','dt.v1.found','dt.v1.audio'],
   digivolution: ['aula-digi-01-02.v1','aula-digi-01-02.v1prefs'],
-  sunset: ['ocaso3-record'],
+  sunset: ['ocaso3-record','sunset.drive.uy.3'],
   bonds: ['digimon02-lazos-v1'],
   'bar-tv': ['barTV_kiri'],
   'telecasa-ar': ['tc3.home'],

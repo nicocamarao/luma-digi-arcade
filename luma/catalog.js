@@ -583,7 +583,7 @@ export const games=[
   "media": "ocaso",
   "title": "Sunset Drive",
   "category": "Racing",
-  "desc": "Roam the waterfront or race against the clock in the evening sun.",
+  "desc": "Drive from the waterfront into Montevideo, complete 28 missions and fly to a yacht party in Punta del Este.",
   "tag": "3D",
   "sub": "",
   "original": false
