@@ -349,7 +349,7 @@ function crearAyudas({T,G,scene,local,block,sign,offer,award,done,effect,say,toa
    task.approach=(s-base)/2.4
    task.walk=0;task.duration=(granny.len||22.54)/2.385
    womanAt={...granny}
-   say(ladyName(),'¿Me das el brazo para cruzar, por favor?')
+   say(ladyName(),'¿Me ayudás, mijito?')
  }
  function help(){
    const {d,w}=estado()
@@ -435,7 +435,7 @@ function crearAyudas({T,G,scene,local,block,sign,offer,award,done,effect,say,toa
    const foot=(island()||estado().area?.districts)&&outside()&&!w.car&&!trip&&!w.flying&&!w.boarding
    if(!task){
      if(!foot||autoOn||w.kissTime||w.wanted||w.arrest||!locate())return
-     if(granny&&!recently(granny)&&dist(granny,point())<5.8)sayOnce('abuela',ladyName(),'Disculpá, ¿me ayudás a cruzar la calle?')
+     if(granny&&!recently(granny)&&dist(granny,point())<5.8)sayOnce('abuela',ladyName(),'¿Me ayudás, mijito?')
      if(!recently(child)&&!d.ballQuest&&dist(child,point())<4.8)sayOnce('pelota',kidName(),'¡No encuentro mi pelota!')
      if(!recently(drain)&&!said.perro&&dist(drain,point())<6.3){
        toast('¡El perrito no puede salir! Acercate a la alcantarilla.',2.8);said.perro=true

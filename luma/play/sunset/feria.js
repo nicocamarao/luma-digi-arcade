@@ -1,6 +1,6 @@
 // Parque Luna. Las dos plazas comparten puestos, controles y premios.
 // Un solo panel activo pausa el mundo y vuelve al punto donde se jugó.
-function buildFeria({T,sign,open,offer,award,audioContext,audio}){
+function buildFeria({T,sign,say,open,offer,award,audioContext,audio}){
  const {PI,sin,cos,abs,hypot,min,max,floor}=Math,tau=PI*2
  const $=id=>document.getElementById(id)
  const sky=0x233152,deep=0x18172d,red=0xcc3547,pink=0xff5970,teal=0x199398,
@@ -427,6 +427,7 @@ function buildFeria({T,sign,open,offer,award,audioContext,audio}){
      if(session!==game)return
      if(final){reset();return}
      if(flight||shots<=0||hit&&time-hit.t<.21||points>=5)return
+     if(shots===(ducks?9:3))say?.('Vos','¡Qué divertido! Jugaría todo el día.')
      if(ducks){
        let found=-1,best=1e4
        for(let i=0;i<5;i++){

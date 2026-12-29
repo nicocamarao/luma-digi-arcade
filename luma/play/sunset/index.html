@@ -381,7 +381,79 @@ body:not(.play) :is(#sdPeople,#sdDanger),body:is(.dialog,.shot) :is(#sdPeople,#s
 body:not(.play) #sdFault,body:is(.dialog,.shot) #sdFault{display:none!important}
 @media(max-width:800px){#event button{padding:.82em;font-size:11px}#event #sdLinkBadge{font-size:0;padding:0 9px}#sdLinkBadge:after{content:'Amigos';font:bold 12px Sans}#event button svg{display:none}#sdTabs button{padding:7px}#sdTabs{gap:4px}#sdFault:not([hidden]){top:auto;bottom:27%;right:8px;font-size:10px}}
 @media(max-width:420px){#sdTabs button{padding:7px 5px;font-size:11px}#sdTabs span{font-size:11px}#sdList .bondad em,#sdList .maldad em{white-space:normal!important;max-width:72px}}
+#sdCoin:not([hidden]),#sdFiesta:not([hidden]){display:grid;position:absolute;z-index:9;top:26%;left:50%;transform:translateX(-50%);border-radius:17px;border:1px solid #ffd99b66;background:linear-gradient(140deg,#241525f2,#141729f2);text-align:center;gap:9px;padding:12px 16px;font:bold 17px Sans;color:#fff2df;white-space:nowrap;box-shadow:0 6px 20px #25172355}
+#sdCoin div{display:flex;gap:6px}
+#sdCoin button{padding:10px 16px;border-radius:11px;color:#ffebcb;font:bold 14px Sans;background:#ffffff16}
+#sdCoin button:first-child{color:#281937;background:#fcd388}
+#sdCoin button:disabled{opacity:.5}
+#sdFiesta:not([hidden]){letter-spacing:.04em;font:clamp(24px,5vmin,40px) Sport;color:#ffda80;pointer-events:none}
+body:not(.play) :is(#sdFiesta,#sdCoin),body.dialog :is(#sdFiesta,#sdCoin),#sdFiesta[hidden],#sdCoin[hidden]{display:none!important}
 
+</style>
+<style>
+/* Teletransporte */
+#sdNav #sdFast[hidden],#sdPortalInfo[hidden]{display:none!important}
+#sdNav #sdPortal{min-width:43px;padding:5px 7px;color:#8ce8ff;gap:3px;border-left:1px solid #fff2;font-variant-numeric:tabular-nums}
+#sdPortal svg{width:20px;height:20px}
+#sdPortal:hover,#sdPortal:focus-visible{background:#72d7ff20}
+#sdNav #sdPortal:disabled{color:#b4a7bc;cursor:not-allowed}
+#sdPortal:disabled svg{opacity:.5}
+#sdSheet.portal #sdCap{display:block;color:#94e8ff}
+#sdSheet.portal #sdTitle{font-size:clamp(28px,5.7vw,45px)}
+#sdPortalInfo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;margin:0 23px 13px;border-radius:12px;padding:11px 14px;font-size:13px;background:#62cef316;color:#e7f7ff}
+#sdPortalInfo b{color:#8ce8ff}
+#sdSheet.portal #sdList .sdJump em{color:#96e5ff}
+#sdSheet.portal #sdList .sdJump.active{background:#76d9e21c;border-color:#89e5ff91}
+#sdSheet.portal #sdList .sdJump i{color:#96e5ff}
+#sdSheet.portal #sdTabs{flex-wrap:wrap}
+#sdSheet.portal #sdList .sdNote{margin:5px 6px 10px;line-height:1.5;font-size:14px;color:#ded7e7}
+#sdSheet.portal #sdList button:disabled{opacity:.63;cursor:default}
+#sdArrival.teleArrival{text-align:center;padding:0 8vw}
+#sdArrival.teleArrival b{font-size:clamp(31px,7vw,84px);text-wrap:balance}
+#sdArrival.teleArrival small{color:#9beaff;letter-spacing:.17em;line-height:1.6}
+@media(max-width:740px),(orientation:portrait){
+ #sdNav #sdPortal{min-width:39px;padding:4px 6px}
+ #sdPortalInfo{margin:0 14px 11px;padding:9px 10px;font-size:12px}
+ #sdSheet.portal #sdTabs{gap:5px}
+ #sdSheet.portal #sdList button{gap:8px;padding:12px 10px}
+ #sdSheet.portal #sdList .sdJump i{min-width:19px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #sdNav #sdPortal{min-width:36px;padding:3px 6px}
+ #sdPortal svg{width:17px;height:17px}
+ #sdSheet.portal #sdPaper{max-height:96dvh}
+ #sdSheet.portal header{padding:8px 15px 5px}
+ #sdSheet.portal #sdTitle{font-size:24px;margin-top:3px}
+ #sdPortalInfo{margin:0 14px 7px;padding:6px 10px;font-size:12px}
+ #sdSheet.portal #sdTabs{padding:0 15px 6px}
+}
+@media(max-width:735px) and (orientation:landscape){
+ #sdNav #sdOpen:before{content:none}
+ #sdNav #sdOpen svg{display:block;width:18px;height:18px}
+ #sdNav #sdGo{padding-left:5px;padding-right:5px}
+}
+</style>
+<style>body.enJardin #strike{display:none!important}</style>
+<style>
+#sdMatrixFx,#sdMatrix{position:absolute;pointer-events:none}
+#sdMatrixFx{inset:0;z-index:3;background:radial-gradient(ellipse at center,transparent 28%,#2af3c210 59%,#032b36a6 118%);box-shadow:inset 0 0 8vmin #19ba9d2b}
+#sdMatrix{z-index:12;bottom:max(9%,40px);left:50%;transform:translateX(-50%);padding:9px 10px 10px;border:1px solid #c2fff65e;border-radius:20px;box-shadow:0 6px 24px #07132761;background:linear-gradient(135deg,#082831ec,#141626e8);text-shadow:0 1px 3px #0315208c;color:#edfffa;font:600 clamp(12px,1.9vmin,15px) Sans,sans-serif}
+#sdMxStatus,#sdMxRow,#sdMatrix button{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#sdMxStatus{font-size:.85em;padding:0 5px 3px;letter-spacing:.04em}
+#sdMxStatus strong{text-transform:uppercase;color:#86ffe1}
+#sdMxStatus span{margin-left:auto;letter-spacing:0}
+#sdMxStatus i{width:7px;height:7px;background:#74ffd4;border-radius:50%;box-shadow:0 0 10px #50eccc}
+#sdMxBar{height:3px;overflow:hidden;background:#ffffff29;border-radius:5px;margin:3px 4px 8px}
+#sdMxTime{display:block;height:100%;background:linear-gradient(90deg,#ffc773,#69ffde);transform-origin:left}
+#sdMatrix button{pointer-events:auto;touch-action:none;background:#9be5ff19;border:1px solid #bbefef5e;border-radius:13px;height:44px;min-width:44px;padding:0 8px;color:#d8fcff;font:700 1em Sans,sans-serif}
+#sdMatrix #sdTrampoline{padding:0 13px;color:#112832;background:linear-gradient(132deg,#95ffe5,#48d8bc)}
+#sdMatrix button:active{transform:scale(.97);background:#ffd587;color:#102a33}
+#sdMatrix svg{width:21px;height:21px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sdMatrix kbd{font:inherit;font-size:.76em;padding:.21em .37em;background:#142d3921;border:1px solid #16374666;color:inherit}
+body:not(.play) :is(#sdMatrix,#sdMatrixFx),body.dialog :is(#sdMatrix,#sdMatrixFx),#sdMatrix[hidden],#sdMatrixFx[hidden],#sdMatrix [hidden],body.sdMatrixLive :is(#keys,#context){display:none!important}
+@media(pointer:coarse),(max-width:780px){#sdMatrix kbd,body.sdMatrixLive #speed{display:none}#sdMatrix{bottom:max(5%,env(safe-area-inset-bottom))}}
+@media(max-aspect-ratio:4/5){#sdMatrix{bottom:calc(clamp(137px,40vmin,185px) + 20px)}}
+@media(max-height:460px){#sdMatrix{padding:6px;bottom:max(2%,env(safe-area-inset-bottom))}#sdMatrix button{height:38px;min-width:38px}#sdMxBar{margin:2px 4px 5px}}
 </style>
 </head>
 <body>
@@ -405,7 +477,7 @@ body:not(.play) #sdFault,body:is(.dialog,.shot) #sdFault{display:none!important}
 <h1 aria-label="Rambla al ocaso"><svg class="word" viewBox="0 0 510 124"><g transform="translate(23 0) skewX(-10)" fill-rule="evenodd"><path d="M0 122V2h64l12 12v48L64 73l12 49H47L37 77h-9v45Zm28-69h20V26H28ZM77 122 96 2h48l17 120h-30l-2-22h-19l-3 22Zm35-45h15l-6-51h-2ZM166 122V2h36l12 58h1l12-58h36v120h-27V66h-1l-12 56h-18l-12-56h-1v56ZM272 122V2h63l12 12v39l-9 8 10 9v40l-12 12Zm28-23h20V72h-20Zm0-49h19V25h-19ZM356 122V2h29v95h34l-4 25ZM419 122 438 2h48l17 120h-30l-2-22h-19l-3 22Zm35-45h15l-6-51h-2Z"/></g></svg>
 <span class="sign">al ocaso</span><svg class="underline" viewBox="0 0 220 26" preserveAspectRatio="none"><path d="M1 22Q93 2 219 3Q102 9 18 26L29 22Z"/></svg></h1>
 <div id="event" role="group" aria-label="Modo de juego">
-<button id="openMode" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>Mundo libre · 53 misiones</button>
+<button id="openMode" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>Mundo libre · 60 misiones</button>
 <button id="raceMode" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m7-1 2 2m-9 7 4-4"/></svg>Contrarreloj</button><button id="sdLinkBadge" aria-label="Jugar con un amigo">Jugar con un amigo</button></div>
 <button id="start" class="action"><span id="playLabel">Explorar</span> <svg><use href="#go"/></svg></button>
 </div>
@@ -439,6 +511,8 @@ body:not(.play) #sdFault,body:is(.dialog,.shot) #sdFault{display:none!important}
  <button id="sdOpen" title="Misiones (M)" aria-label="Misiones y destinos">
  <svg viewBox="0 0 24 24"><path d="M8 4H4v16h16V4h-4M8 3h8v4H8Z M8 12l1.5 1.5L12 11M15 12h2M8 17h9"/></svg><b id="sdCount"></b></button>
  <button id="sdGo" title="Ruta automática (Q)"><small id="sdGoal"></small><span id="sdNext"></span></button>
+ <button id="sdPortal" type="button" title="Teletransporte" aria-label="Teletransporte" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18.4 8.4C18.4 12.8 12 18 12 18s-6.4-5.2-6.4-9.6A6.4 6.4 0 0 1 18.4 8.4Z"/><path fill="currentColor" stroke-width=".8" d="m13.1 4.4-4 4.8h2.5l-.8 3.4 4.1-5h-2.6z"/><path d="M5.7 16.7C3.4 17.3 2 18 2 19c0 1.6 4.5 3 10 3s10-1.4 10-3c0-1-1.4-1.7-3.7-2.3"/></svg><b id="sdPortalCount">5/5</b></button>
  <button id="sdFast" hidden aria-label="Cambiar velocidad de ruta">×5</button><button id="sdRoute" aria-label="Ruta automática"><svg viewBox="0 0 24 24"><path d="M20 4 4 11l7 2 2 7Z"/></svg><b>Q</b></button>
 </div>
 <section id="sdSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
@@ -447,8 +521,19 @@ body:not(.play) #sdFault,body:is(.dialog,.shot) #sdFault{display:none!important}
  <button id="sdGood"><svg viewBox="0 0 24 24"><path d="M12 21 3.2 12.1C-2 6.2 5.4.2 10.5 5L12 6.5 13.5 5C18.6.2 26 6.2 20.8 12.1Z"/></svg><span>Buenas<small id="sdGoodCount"></small></span><strong id="sdGoodValue"></strong></button>
  <button id="sdBad"><svg viewBox="0 0 24 24"><path d="M14 1 3.3 14H10L8 23 21 9.6H14Z"/></svg><span>Malas<small id="sdBadCount"></small></span><strong id="sdBadValue"></strong></button>
 </div>
+<div id="sdPortalInfo" hidden><b id="sdPortalLeft" aria-live="polite"></b><span>Se renuevan a las 00:00</span></div>
 <div id="sdTabs"></div><div id="sdScroll"><div id="sdList"></div><div id="sdCredits"></div></div></div>
 </section>
+<div id="sdMatrixFx" aria-hidden="true" hidden></div>
+<div id="sdMatrix" hidden>
+ <div id="sdMxStatus"><i></i><strong id="sdMxLabel">Cámara lenta</strong><span>← Girá →</span></div>
+ <div id="sdMxBar"><i id="sdMxTime"></i></div>
+ <div id="sdMxRow">
+  <button id="sdMxLeft" aria-label="Girar en el aire a la izquierda"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></button>
+  <button id="sdTrampoline" aria-label="Trampolín, saltar y volver a velocidad normal"><svg viewBox="0 0 24 24"><path d="M5 12l7-8 7 8M12 4v13M2 18q10 5 20 0"/></svg>Trampolín <kbd>Espacio</kbd></button>
+  <button id="sdMxRight" aria-label="Girar en el aire a la derecha"><svg viewBox="0 0 24 24"><path d="M10 5l7 7-7 7"/></svg></button>
+ </div>
+</div>
 <div id="sdArrival"><small id="sdSub"></small><b id="sdCity"></b></div>
 <div id="sdTalk" aria-live="polite" hidden><small id="sdWho"></small><b id="sdWords"></b><span id="sdLoot" hidden></span></div>
 <button id="sdTaxi" hidden aria-label="Llevarme en taxi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6V3h6v3M3 12l3-6h12l3 6v6H3zM2 12h20M5 18v3m14-3v3M6 15h3m6 0h3"/></svg>Llevarme</button>
@@ -471,6 +556,8 @@ body:not(.play) #sdFault,body:is(.dialog,.shot) #sdFault{display:none!important}
  </div>
 </section>
 <div id="sdFault" hidden>Advertencia · 1 de 2 faltas</div>
+<div id="sdCoin" hidden><b>¿Una moneda?</b><div><button id="sdCoinGive">E · Dar $1</button><button id="sdCoinNo">Seguir</button></div></div>
+<div id="sdFiesta" hidden></div>
 
 <nav id="tools">
 <button id="sound" class="round" aria-label="Silenciar" title="Sonido"><svg><use href="#volume"/></svg></button>
@@ -629,21 +716,21 @@ void hit(double otherSpeed) {
 }
 </script>
 <script src="three.js"></script>
-<script src="city.js?v=6"></script>
-<script src="landmarks.js?v=6"></script>
-<script src="venues.js?v=6"></script>
-<script src="coast.js?v=6"></script>
-<script src="transit.js?v=6"></script>
-<script src="driver.js?v=6"></script>
-<script src="shore.js?v=6"></script>
-<script src="atlas.js?v=6"></script>
-<script src="ayudas.js?v=6"></script>
-<script src="feria.js?v=6"></script>
-<script src="buses.js?v=6"></script>
-<script src="danza.js?v=6"></script>
-<script src="amigos.js?v=6"></script>
-<script src="story.js?v=6"></script>
-<script src="rambla.js?v=6"></script>
+<script src="city.js?v=8"></script>
+<script src="landmarks.js?v=8"></script>
+<script src="venues.js?v=8"></script>
+<script src="coast.js?v=8"></script>
+<script src="transit.js?v=8"></script>
+<script src="driver.js?v=8"></script>
+<script src="shore.js?v=8"></script>
+<script src="atlas.js?v=8"></script>
+<script src="ayudas.js?v=8"></script>
+<script src="feria.js?v=8"></script>
+<script src="buses.js?v=8"></script>
+<script src="danza.js?v=8"></script>
+<script src="amigos.js?v=8"></script>
+<script src="story.js?v=8"></script>
+<script src="rambla.js?v=8"></script>
 <script type="text/plain" id="licenses">Three.js | Copyright 2010-2023 Three.js Authors. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

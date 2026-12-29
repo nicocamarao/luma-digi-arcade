@@ -182,7 +182,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
  }
  function exitCar(force=false){
   if(!w.car)return
-  if(!force&&(abs(w.v)>4||airTime>0)){pop('Frená para bajar',1.18);return}
+  if(!force&&(abs(w.v)>4||airTime>0||w.airMove)){pop('Frená para bajar',1.18);return}
   const f=w.car
   player.yaw=w.yaw
   let best=-1e9,target=null
@@ -286,7 +286,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   }
  }
  function crash(force,side,nx,ns,at,material,obstacle){
-  if(cooldown>0||force<2.8||!w.car||airTime>0)return
+  if(cooldown>0||force<2.8||!w.car||airTime>0||w.airMove)return
   let severity=clamp(force/36,0,1)
   cooldown=.49;w.shake=.22+severity*.74;w.flash=.24+severity*.54;w.car.damage=min(100,w.car.damage+round(3+severity*28+(force>39?7:0)))
   const p=road(at.s-ns*.95,at.x-nx*.95)
@@ -296,7 +296,8 @@ function createWorld(paint,race=false,sfx=()=>{}){
    hits++;incident=24
    if(hits>=2||force>32)heat(force>32?32:23,'Choques denunciados')
   }
-  if(force>20||abs(w.v)>27&&force>11){
+  if(!race&&w.startStunt)w.startStunt(force,side)
+  else if(force>20||abs(w.v)>27&&force>11){
    flipDir=side||((eventId%2)*2-1)
    flipCount=force>49?2:1;airEnd=1.28+severity*.63;airTime=airEnd
    sfx('swoop');w.mode=w.mode===2?0:w.mode
@@ -305,14 +306,15 @@ function createWorld(paint,race=false,sfx=()=>{}){
  }
  function drive(dt,u,localCars){
   let f=w.car
-  const v=m.getV(),inAir=airTime>0
+  const v=m.getV(),inAir=airTime>0||!!w.airMove
   let steering=w.locked||w.arrest||inAir?0:u.turn,pedal=w.locked||w.arrest||inAir||f.damage>=100?0:u.pedal
   m.step(dt,pedal,steering,u.hand&&!inAir?1:0,angle(w.s+.5)-angle(w.s-.5),max(14,63-f.damage*.31))
   let x=m.getX()+driftX*dt,s=m.getS()+driftS*dt,yaw=m.getYaw()+rotVel*dt,speed=m.getV()
   let changed=abs(driftX)+abs(driftS)+abs(rotVel)>.05
   driftX*=exp(-dt*(inAir?.84:3.35));driftS*=exp(-dt*(inAir?.84:3.35));rotVel*=exp(-dt*4.4)
   if(!changed)driftX=driftS=rotVel=0
-  if(inAir){
+  if(w.airMove){yaw+=w.airMove.yawRate*dt;changed=true}
+  if(airTime>0){
    airTime=max(0,airTime-dt);const u=1-airTime/airEnd
    w.roll=flipDir*tau*flipCount*u
    w.spin=flipDir*tau*u
@@ -342,7 +344,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     crash(force,abs(ns*a-nx*b)<.25?0:side,nx,ns,at,material,other)
    }
    scenery(at.x,at.s,.97,resolve)
-   if(w.lift<1.1){for(let o of localCars)carContact(at,o,.94,resolve);for(let o of w.police)carContact(at,o,.94,resolve)}
+   if(w.lift<1.1||w.airMove){for(let o of localCars)carContact(at,o,.94,resolve);for(let o of w.police)carContact(at,o,.94,resolve)}
   }
   if(changed)m.place(x,s,speed,yaw)
   w.brake=pedal<-.08||u.hand;w.fx=(abs(speed)>6&&(u.hand||abs(steering)>.77&&abs(speed)>25||cooldown>.10))
@@ -3551,6 +3553,7 @@ function updateCars(st){
  hero.visible=!!(st.car||st.traffic.includes(f))&&abs(nearS(st.s-f.s))<195;underside.visible=!!st.lift
  hero.position.set(base.x,h+.014+st.lift,base.z)
  hero.rotation.set(st.pitch+.001*sin(st.t*8)*vel/45,-baseYaw-st.spin,st.roll-st.steer*min(.12,vel*.004),'YXZ')
+ if(st.airMove){hero.position.y+=.65;hero.translateY(-.65)}
  carPos.value.copy(hero.position);carRight.value.set(cos(baseYaw),0,sin(baseYaw));braking.value=st.brake?1:0
  dent({t:st.t,dt:st.dt,x:f.x,s:f.s,v:st.v,damage:f.damage,yaw:f.yaw,baseYaw,roll:st.roll,spin:st.spin,lift:st.lift,impact:st.impact,carId:f.id,fx:st.fx})
  const inView=st.traffic.filter(q=>q!==f&&abs(nearS(q.s-st.s))<235&&abs(q.x-st.x)<60)
@@ -3621,12 +3624,19 @@ function viewCamera(st){
    if(portrait){field+=min(26,(1/camera.aspect-1)*32);if(mode!==2)d+=1.1}
    if(st.lift){y+=st.lift*.39;h+=st.lift*.31;field+=min(8,st.lift*4)}
  }
- const viewYaw=car&&mode===2?heading:smYaw
+ if(st.airMove){
+   const a=st.airMove,k=a.zoom
+   h=2.67+st.lift+(a.boost?.31*st.lift:0)-.69*k
+   y=.76+st.lift;lead=3.7-3.42*k
+   d=(portrait?8.1:7.4)-1.1*k+(a.boost?.38*st.lift:0)
+   field=(portrait?69:54)-3*k
+ }
+ const viewYaw=(car&&mode===2?heading:smYaw)+(st.airMove?.orbit||0)
  if(!inside&&d>0){
    const gap=wallAvoid(s,x,viewYaw,d)
    if(gap<d-.2){
     if(!car){let pc=1-gap/d;y+=.47*pc;h-=pc*.5;lead*=.5;field+=pc*18;side*=.31;d=gap}
-    else{d=gap;h=max(h,4.6);y=.34;lead=min(lead,2);field=68}
+    else{d=gap;h=max(h,4.6+(st.airMove?st.lift:0));y=st.airMove?st.lift+.61:.34;lead=min(lead,st.airMove?max(.16,d*.25):2);field=68}
    }
  }
  const H=inside?0:streetH(s,x)+(st.jumpH||0);if(st.jumpH){d+=st.jumpH*.46;field+=min(15,st.jumpH)}
@@ -3635,7 +3645,7 @@ function viewCamera(st){
  if(inside){pt.x=clamp(pt.x,-4.1,4.1);pt.y=min(pt.y,3.24)}
  if(shake>.015){pt.x+=sin(t*87)*shake*.19;pt.y+=sin(t*119)*shake*.22;pt.z+=sin(t*57)*shake*.17}
  camera.position.copy(pt);camera.fov=field;camera.lookAt(focus)
- camera.rotateZ(shake*.021*sin(t*77)-(car?st.steer*.071:0))
+ camera.rotateZ(shake*.021*sin(t*77)-(car?st.steer*.071:0)+(st.airMove?.orbit||0)*.05)
  if(st.tilt&&!inside)camera.rotateX(clamp(st.tilt,-.21,.22))
  camera.updateProjectionMatrix();camera.updateMatrixWorld()
 }
@@ -3653,7 +3663,7 @@ function draw3(st){
  reflect();renderer.render(scene,camera)
 }
 
-const story=makeStory({audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush()}else resume()}})
+const story=makeStory({audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandUnderside:underside,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush()}else resume()}})
 return {draw:st=>st.race?draw3(st):story.draw(st),resize:size3,story}
 }
 const ccanvas=$('coverArt'), g=ccanvas.getContext('2d'), image=src=>new Promise((ok,no)=>{let img=new Image();img.onload=()=>ok(img);img.onerror=no;img.src=src})
@@ -3855,6 +3865,7 @@ function stopDrag(e){
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=stopDrag
 function cycleCam(){
  const w=game?.w;if(!w||w.inside||state!=='drive')return
+ if(w.airMove)return
  if(w.bus&&w.busCamera){w.busCamera();return}w.mode=(w.mode+1)%3;w.view=0;w.tilt=0
  game.pop((w.car?['Seguimiento','Panorámica','Capó']:['Seguimiento','Cerca','Panorámica'])[w.mode],.83)
 }
@@ -3863,6 +3874,11 @@ addEventListener('keydown',e=>{
  if(!$('sdLink').hidden)return; if(state==='journal'){if(['KeyM','Escape','KeyP'].includes(e.code)&&!e.repeat)renderer3D.story.close();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyQ','KeyF','KeyE'].includes(e.code)){
    if(e.code==='Space'&&state!=='drive'&&e.target.tagName==='BUTTON')return
+   if(e.code==='Space'&&state==='drive'&&!game.w.race&&(game.w.airMove||game.w.airGrace)){
+      e.preventDefault()
+      if(!e.repeat)renderer3D.story.matrixLaunch()
+      return
+   }
    e.preventDefault();keys.add(e.code)
  }
  if(e.repeat)return
@@ -3925,8 +3941,8 @@ $('about').onclick=()=>{
  state='help'
  const phone=touch||innerWidth<=850
  const tips=racing?'Completá 3,2 km sin destruir el auto. El tiempo empieza al acelerar.':phone?'Mové la palanca para caminar. Arrastrá a los lados para mirar y deslizá hacia arriba para golpear. Acercate a un auto o a la tienda para interactuar. Adentro, pisá los círculos para llevarte los objetos.':'WASD o flechas para moverte, Shift para correr y F para golpear. Arrastrá para mirar y usá E junto a autos y tiendas. Pisá los círculos para recoger objetos.'
- const carTip=phone?'En el auto usá la palanca y los pedales. Mantené el freno para retroceder.':'En el auto, Espacio activa el freno de mano. C cambia de cámara y P pone pausa.'
- modal('Controles',(racing?'':'M abre las misiones y el mapa. También podés tocar el radar para elegir un destino o buscarlo en Destinos. Q o un toque en el objetivo activa la ruta automática. Con E interactuás.\n\n')+tips+'\n\n'+carTip,'Volver',menu)
+ const carTip=phone?'Usá la palanca y los pedales. Si salís volando, girá y tocá Trampolín para saltar.':'Espacio frena. Si salís volando, girá con A o D y saltá con Espacio. P pausa.'
+ modal('Controles',(racing?'':'M abre las misiones, el mapa y Amigos. Tocá una misión o usá Q para llegar. Con E interactuás. Parate delante del ómnibus, subí con E y cambiá de cámara con C. El portal de arriba te da 5 viajes por día.\n\n')+tips+'\n\n'+carTip,'Volver',menu)
 }
 function pause(){
  if(state!=='drive')return

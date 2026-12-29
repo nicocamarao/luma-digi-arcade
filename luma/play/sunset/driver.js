@@ -24,10 +24,11 @@ const SunsetDriver=(()=>{
    const across=turn||rear(a.x)!==rear(b.x)
    const west=b.x<a.x
    const center=turn?crossZ(a):across?Math.round((a.z+80)/200)*200-80:0
-   const crossing=center+(west?-2.32:2.32)+(detour?.shift||0)
+   const mainApproach=detour&&a.x> -34
+   const crossing=center+(west?-2.32:2.32)+(mainApproach?0:detour?.shift||0)
    function avenue(p,goal,final){
     const d=goal-p.z,inner=rear(p.x),axis=side(p.x),dir=d<0?1:-1
-    const lane=inner?2.07:4.73,x=axis+dir*lane,extra=inner?.86:2.73
+    const lane=inner?(detour?.outside&&dir<0?6.22:2.07):4.73,x=axis+dir*lane,extra=inner?.86:2.73
     // Merge with the lane in the new direction, with room to turn out of a bay.
     const lateral=abs(p.x-x),reach=min(abs(d)*.52,max(4.2,lateral*.83))
     if(lateral>.35&&abs(d)>6.5){
@@ -46,8 +47,12 @@ const SunsetDriver=(()=>{
     if(!atCross&&abs(a.z-crossing)>5.5)avenue(a,crossing,false)
     if(turn){
       if(detour){
-        add(detour.edge,crossing,0)
-        add(max(-107,detour.edge-16),center-2.32,0)
+        if(mainApproach){
+          add(min(a.x-2,-25),crossing,2.32,.92)
+          add(-43,center-2.32+detour.shift)
+        }
+        add(detour.edge,center-2.32+detour.shift)
+        add(detour.edge-(detour.short?10:detour.outside?8:16),center-2.32)
       }
       add(-108,center-2.32,2.32,.92,1.43)
       if(!detour)out.at(-1).exit=true
@@ -190,16 +195,26 @@ const SunsetDriver=(()=>{
      const fixed=others.filter(b=>b.vehicle?.parked&&abs(b.x+49)<11&&abs(b.z-exit.z)<7)
      if(!fixed.length)return
      const queue=others.filter(b=>b.speed<.1&&abs(b.x+49)<12&&abs(b.z-exit.z)<10)
-     const edge=min(-55,...fixed.map(b=>b.x-b.w*abs(b.j)-b.l*abs(b.i)-3.1))
+     const edge=min(-56,...fixed.map(b=>b.x-b.w*abs(b.j)-b.l*abs(b.i)-3.1))
      const origin={...p,yaw:state.yaw}
-     for(const shift of [0,-1,-1.8,1,2.1,3.35,4.6,5.35,6.3]){
-       const route=shift?ribbon(origin,islandPath(origin,{cmd:'cross',x:-108},false,{shift,edge})):road
+     const options=[0,-1,-1.8,1,2.1,3.35,4.6,5.35,6.3].map(shift=>({shift,edge}))
+     // When a second car is stopped bumper-to-bumper behind a parked
+     // vehicle, the gap can close completely. Use the free side of the
+     // junction, beginning the merge before the first bridge barrier.
+     if(p.z>exit.z+9||p.x> -34){
+       for(const shift of [7.1,7.8,8.55,9.3])options.push({shift,edge:-54,short:true})
+     }
+     if(p.x<-36&&p.z<exit.z)options.splice(3,0,{shift:-2.75,edge:-58.2,outside:true})
+     for(const detour of options){
+       const shift=detour.shift
+       const route=shift?ribbon(origin,islandPath(origin,{cmd:'cross',x:-108},false,detour)):road
        let clear=true
        for(let s=shift?0:state.s;s<route.total;s+=.36){
          const q=route.at(s)
          if(abs(q.x+49)>16||abs(q.z-exit.z)>11)continue
          const probe=box(q.x,q.z,q.yaw)
-         if(queue.some(b=>gap(probe,b)<.23)){clear=false;break}
+         if(detour.short&&q.x < -57&&abs(q.z-(exit.z+2.32))+abs(probe.i)*probe.w+abs(probe.j)*probe.l>5.42&&q.x-abs(probe.i)*probe.l-abs(probe.j)*probe.w<-61.15){clear=false;break}
+         if(queue.some(b=>gap(probe,b)<(detour.outside?.30:.43))){clear=false;break}
        }
        if(!clear)continue
        if(shift){
