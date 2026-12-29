@@ -145,9 +145,10 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       `<video controls playsinline preload="metadata" controlslist="nodownload" poster="${thumb(s,ep)}" src="${path(s,ep)}.mp4"><track kind="subtitles" srclang="es" label="Español" src="${path(s,ep)}.vtt"></video>`
     const control=(i,ic,name)=>'<button class="tv-step" data-move="'+i+'" aria-label="'+name+'" '+(s.episodes[index+i]?'':'disabled')+'>'+icon(ic)+'<span>'+name+'</span></button>'
     const step=(delta,name)=>'<button data-skip="'+delta+'" aria-label="'+name+' 10 segundos" disabled>'+(delta<0?'−':'+')+'10 s</button>'
+    const cc=ep.id?'':'<button data-cc aria-label="Subtítulos en español" aria-pressed="false" title="Subtítulos en español">CC</button>'
     openModal(`<div class="tv-current"><small>${escape(s.title)} · ${code(ep)}</small><h2 id="episode-title">${heading}</h2></div>
       <div class="tv-screen">${content}</div>
-      <div class="tv-controls">${control(-1,'left','Anterior')}${step(-10,'Retroceder')}${step(10,'Avanzar')}${control(1,'right','Siguiente')}</div>
+      <div class="tv-controls">${control(-1,'left','Anterior')}${step(-10,'Retroceder')}${cc}${step(10,'Avanzar')}${control(1,'right','Siguiente')}</div>
       <div class="tv-status" role="status" hidden></div>
       ${ep.id?'<div class="tv-source"><span>'+escape(credit(s))+'</span>'+channel(s)+'<a class="tv-youtube" href="'+ext+'" target="_blank" rel="noopener">Ver en YouTube '+icon('open')+'</a></div>':''}`,'tv-player')
     modal.setAttribute('aria-labelledby','episode-title')
@@ -195,6 +196,22 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     window.addEventListener('pagehide',()=>store(false,true),hook)
     document.addEventListener('visibilitychange',()=>{if(document.hidden)store(false,true)},hook)
     if(v){
+      const toggle=modal.querySelector('[data-cc]')
+      const track=v.textTracks?.[0]
+      if(track){
+        const sync=()=>toggle.setAttribute('aria-pressed',String(track.mode==='showing'))
+        const pref=read('series.captions',null)
+        if(typeof pref==='boolean')track.mode=pref?'showing':'disabled'
+        sync()
+        v.textTracks.addEventListener('change',sync,hook)
+        toggle.addEventListener('click',()=>{
+          const show=track.mode!=='showing'
+          track.mode=show?'showing':'disabled'
+          save('series.captions',show)
+          sync()
+        },hook)
+        v.querySelector('track').addEventListener('error',()=>notice('No se pudieron cargar los subtítulos en español.'),hook)
+      }else toggle.hidden=true
       v.onloadedmetadata=()=>{if(start&&start<v.duration-1)v.currentTime=start;enable()}
       v.ontimeupdate=()=>store()
       v.onpause=()=>store(false,true)

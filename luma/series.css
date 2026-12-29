@@ -203,3 +203,15 @@ dialog.tv-player{width:min(96%,1024px,calc((100dvh - 172px)*1.778));min-width:mi
  .gametile .cover .mode{bottom:6px;right:6px;max-width:calc(100% - 12px);padding:4px 6px;font-size:11px}
  .gametile .cover .mode svg{display:none}
 }
+.tv-noel .tv-art{object-position:center 8%}
+@media(min-width:1081px){
+ .tv-noel .tv-art{width:66%}
+ .tv-noel:before{background:linear-gradient(90deg,var(--base-art) 0 34%,transparent 69%),linear-gradient(0deg,#04081b73,transparent 52%)}
+}
+.tv-controls [data-cc]{padding:0 11px;letter-spacing:.02em;font-weight:800}
+.tv-controls [data-cc][aria-pressed="true"]{background:var(--cyan);color:#071527}
+@media(max-width:600px),(max-height:460px){
+ .tv-controls [data-cc]{min-width:38px;padding:0 6px}
+ .tv-controls{gap:5px;padding-inline:6px}
+ .tv-controls .tv-step span{display:none}
+}
