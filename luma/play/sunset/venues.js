@@ -2,7 +2,8 @@
 function buildVenue(A,kind){
  const {T,scene,hero,camera:cam}=A,{sin,cos,PI:P,min,max,abs,hypot}=Math
  const yacht=kind==='yacht',villa=kind==='villa',club=yacht||villa,shop=kind==='shop'
- const X=club?(yacht?6.2:8.5):6,Z=club?10:7
+ const placeSize={palacio:[7.5,12,9],anexo:[6,8,4.6],mam:[9,11,7],derecho:[7,10,8],camila:[5,6,4.1],dejavu:[4.2,5.6,3.7],salon:[5.2,6,4]}[kind]
+ const X=placeSize?placeSize[0]:club?(yacht?6.2:8.5):6,Z=placeSize?placeSize[1]:club?10:7
  const spots=[],npcs=[],walls=[],lights=[],crowd=[],motions=[],meshes=new Map()
  const clamp=(n,l,h)=>max(l,min(h,n)),sat=n=>clamp(n,0,1),ease=t=>sat(t)**2*(3-2*sat(t))
  const white=0xfff0dc,teal=0x1e827f,ink=0x172335,brass=0xd39c49,oak=0xb4683b,warm=0xffce83,aqua=0x66fdeb,rose=0xff567c
@@ -172,7 +173,9 @@ function buildVenue(A,kind){
  for(let i of [-1,1])box(brass,i*1.11,1.19,Z,.07,2.38,.09)
  box(ink,0,2.51,Z,2.37,.36,.08)
  label(yacht?'MUELLE':'SALIDA',0,2.51,Z-.06,1.48,.276,'#ffdb9a',P)
- if(!club){
+ if(placeSize){
+   buildLandmark(A,kind,{X,Z,H:placeSize[2],box,shape,mesh,neon,label,block,spot,lantern,plant,couch,floor,bottle,art,rod,ball,ring,cone,standard,steel,glow,glass,spots,npcs,motions,rand})
+ }else if(!club){
    floor(0,0,2*X,2*Z,shop?0x995f40:0xb47e50)
    box(accent,0,2,-Z-.1,2*X+.3,4,.21)
    for(let s of [-1,1]){
@@ -484,11 +487,56 @@ function buildVenue(A,kind){
    tablet.scale.setScalar((meal.food?.67:.90)*(1-.52*ease((elapsed-3.8)/.3)));tablet.visible=true
  }
  const foam=[]
- if(club)for(let i=0;i<5;i++){
+ if(club)for(let i=0;i<6;i++){
    let o=mesh(new T.RingGeometry(.89,1,36),new T.MeshBasicMaterial({color:0xe8ffff,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}))
    o.rotation.x=-P/2;o.visible=false;foam.push(o)
  }
  function ripple(i,x,z){let o=foam[i],p=(t*1.3+.32*i)%1;o.visible=true;o.position.set(x,-.084,z);o.material.opacity=.59*(1-p);o.scale.set(.25+.48*p,.18+.34*p,1)}
+ // Apply both swimmers' strokes after posing them. Returning to the normal
+ // follow trail resets the same skeleton as soon as it leaves the water.
+ let partnerInPool=false,partnerYaw=0
+ function pairSwim(x,z,dt,d){
+   const friend=A.girl,cinema=film==='swim'
+   if(!friend||!A.partner?.()||(!cinema&&d<.06)){partnerInPool=false;return}
+   if(friend.parent!==scene)scene.add(friend)
+   let gx,gz,heading
+   if(cinema){
+      // Same lap as the hero, separated by a quarter turn.
+      const a=elapsed/cycles.swim*2*P-1.68
+      gx=1.71*sin(a);gz=-6+.88*cos(a);heading=Math.atan2(1.71*cos(a),.88*sin(a))
+   }else{
+      const face=-hero.rotation.y,dx=sin(face),dz=-cos(face)
+      const clampX=v=>clamp(v,-pw2+.73,pw2-.73),clampZ=v=>clamp(v,-7.78,-4.22)
+      // Favour the trailing lane. Switch sides at the edge of the pool.
+      let best=Infinity
+      const f=friend.position
+      for(const [a,b] of [[-1.04,.59],[-1.04,-.59],[0,1.15],[0,-1.15],[1.05,.66],[1.05,-.66]]){
+        const px=clampX(x+dx*a-dz*b),pz=clampZ(z+dz*a+dx*b)
+        const cost=max(0,.95-hypot(px-x,pz-z))*9+(partnerInPool?hypot(f.x-px,f.z-pz)*.28:0)+a*.09
+        if(cost<best){best=cost;gx=px;gz=pz}
+      }
+      const delta=1-Math.exp(-dt*5.6),nx=gx-f.x,nz=gz-f.z
+      heading=partnerInPool&&hypot(nx,nz)>.14?Math.atan2(nx,-nz):Math.atan2(x-gx,gz-z)
+      if(partnerInPool){
+        gx=clampX(f.x+nx*delta);gz=clampZ(f.z+nz*delta)
+        let len=hypot(gx-x,gz-z)
+        if(len>.001&&len<.71){gx=clampX(x+(gx-x)*.71/len);gz=clampZ(z+(gz-z)*.71/len)}
+      }
+   }
+   if(!partnerInPool||cinema)partnerYaw=heading
+   else partnerYaw+=Math.atan2(sin(heading-partnerYaw),cos(heading-partnerYaw))*min(1,dt*7)
+   partnerInPool=true
+   pose(friend,gx,gz,partnerYaw,height(gx,gz)+.061+.025*sin(t*4+1))
+   swim(friend,t*3.92+1.1);ripple(5,gx,gz)
+ }
+ function onPartner(o){
+   if(!club||partnerInPool||!o)return
+   const {x,z}=o.position,d=depth(x,z)
+   if(d>.06){
+     o.position.y=height(x,z)+.061*d
+     swim(o,t*3.92+1.1,d);ripple(5,x,z)
+   }
+ }
  function party(){
    const count=min(10,max(film==='party'?10:0,A.guests()||0))
    while(crowd.length<count)crowd.push(person('ped',crowd.length+3))
@@ -516,7 +564,7 @@ function buildVenue(A,kind){
    for(const f of motions)f()
    if(!club)return
    if(yacht){
-     const on=!!A.cruising?.()
+     const on=!!A.cruising?.()&&!(A.girl&&A.partner?.()&&(depth(x,z)>=.06||film==='swim'))
      skipper.visible=on
      if(on){
        travel+=dt*4.7
@@ -543,6 +591,7 @@ function buildVenue(A,kind){
      const p=elapsed/cycles.swim*2*P,xx=1.71*sin(p),zz=-6+.81*cos(p)
      pose(hero,xx,zz,Math.atan2(1.71*cos(p),.81*sin(p)),height(xx,zz));swim(hero,t*4);ripple(4,xx,zz)
    }
+   pairSwim(x,z,dt,d)
    party()
    if(film&&elapsed>=cycles[film]){
      const id=film==='serve'?(meal.food?'food':'drink'):film
@@ -566,12 +615,19 @@ function buildVenue(A,kind){
      return eye(x-.84-q*.97,1.83-.22*q,z-2.88+q*2.12,x-.53+.46*q,1.19+.22*q,z,50-q*7)
    }
    if(film==='dance')return eye(x+2.26*sin(.77*elapsed),1.75,z+2.57*cos(.77*elapsed),x,1.15,z,52)
-   if(film==='swim')return eye(2.91*cos(elapsed),2.2,-3.18,hero.position.x,.19,hero.position.z,53)
+   if(film==='swim'){
+     const f=partnerInPool?A.girl.position:hero.position
+     return eye(2.45*cos(elapsed),2.65,-2.32,(hero.position.x+f.x)*.5,.17,(hero.position.z+f.z)*.5,56)
+   }
    const sn=sin(yaw),cs=cos(yaw),limit=(a,b,l)=>abs(b)<.001?9:(l-Math.sign(b)*a)/abs(b)
    let dist=min(4.59,limit(x,-sn,X-.115),limit(z,cs,Z-.176)),tight=sat(1-dist/4.59)
    if(!club||z>3.28)dist=max(.25,dist)
    else dist=4.47
    const y=height(x,z)
+   if(placeSize){
+      const dy=placeSize[2]>6?1.82:1.04
+      return eye(x-sn*dist,2.32+tight*.30,z+cs*dist,x+1.11*sn,dy,z-1.11*cs,60+tight*12)
+   }
    eye(x-sn*dist,2.71+tight*.26+y*.6,z+cs*dist,x+.92*sn,.89+y*.57,z-.92*cs,57+tight*16)
  }
  for(const [index,n] of npcs.entries())Object.assign(n,{index,homeX:n.x,homeZ:n.z,yaw:n.x<0?1.96:-2.19,down:0,hurt:0})
@@ -594,5 +650,5 @@ function buildVenue(A,kind){
    if(tablet)release(tablet)
    for(const o of [waiter,skipper,...crowd])if(o)o.traverse(v=>v.skeleton?.dispose())
  }
- return {spawn,exit,spots,npcs,update,camera,cinematic:()=>!!film,showParty,height,resolve,path,dispose}
+ return {spawn,exit,spots,npcs,update,camera,cinematic:()=>!!film,handlesPartner:()=>partnerInPool||!!(yacht&&A.cruising?.()),onPartner,showParty,height,resolve,path,dispose}
 }

@@ -583,7 +583,7 @@ export const games=[
   "media": "ocaso",
   "title": "Sunset Drive",
   "category": "Racing",
-  "desc": "Drive from the waterfront into Montevideo, complete 28 missions and fly to a yacht party in Punta del Este.",
+  "desc": "Explore Montevideo by car or taxi, visit the Palacio Legislativo and complete 43 missions from the beach to Punta del Este.",
   "tag": "3D",
   "sub": "",
   "original": false

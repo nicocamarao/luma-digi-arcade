@@ -23,7 +23,7 @@ const place=(obj,s,x,h=0)=>{let p=road(s,x);obj.position.set(p.x,h,p.z);obj.rota
 const nearS=(diff,loop=L)=>mod(diff+loop/2,loop)-loop/2
 const crossOffset=s=>nearS(s-80,200), branch=s=>s-crossOffset(s), storeAt=s=>s-nearS(s-12,400)
 const shortest=y=>nearS(y,tau), ground=x=>x>8.55||x< -55.55||(x< -8.55&&x> -40.45)?.14:0
-const streetH=(s,x)=>x< -8.55&&x> -40.45&&abs(crossOffset(s))<7?.008:ground(x)
+const streetH=(s,x)=>x>18.18||x< -55.55?shoreHeight(s,x):x< -8.55&&x> -40.45&&abs(crossOffset(s))<7?.008:ground(x)
 const distTo=(a,b)=>hypot(a.x-b.x,nearS(a.s-b.s)), direction=(a,b)=>Math.atan2(b.x-a.x,nearS(b.s-a.s))
 const carColors=[0x92bad3,0x252634,0xf5aa28,0x145489,0xe0d6be,0x962438,0x606379,0xf5f3ee,0x187359]
 const roadObjects=Array.from({length:160},()=>[])
@@ -42,16 +42,22 @@ function scenery(x,s,r,fn){
   const edges=[x-x0,x1-x,h+ds,h-ds],k=edges.indexOf(min(...edges))
   fn([-1,1,0,0][k],[0,0,-1,1][k],r+edges[k],material)
  }
- if(x-r< -61.3)fn(1,0,-61.3-x+r,'wall')
+ if(x-r< -61.3){
+   let v=nearS(s-80)
+   if(abs(v)>5.65&&x>=-61.31)fn(1,0,-61.3-x+r,'wall')
+   else if(abs(v)<15){
+    if(abs(v)+r>5.34)fn(0,-Math.sign(v),abs(v)+r-5.34,'stone')
+    if(x-r< -114)fn(1,0,-114-x+r,'wall')
+   }else fn(1,0,-61.3-x+r,'wall')
+ }
  if(x+r>18.19){
-   const cross=nearS(s-80)
-   if(abs(cross)<5.1&&x<53){
-      if(abs(cross)+r>4.9)fn(0,-Math.sign(cross),abs(cross)+r-4.9,'stone')
-   }else fn(-1,0,x+r-18.19,'stone')
+  if(r>.7||x<=18.55&&abs(beachGap(s))>3.35)fn(-1,0,x+r-18.19,'stone')
+  else if(x>18.55&&x-r<18.86&&abs(beachGap(s))>3.35)fn(1,0,18.86-x+r,'stone')
+  else if(x+r>51.3)fn(-1,0,x+r-51.3,'sand')
  }
  if(x< -12){
    wall(-35.9,-17.88,branch(s-100)+100,90.5,'wall')
-   wall(-18,-14.65,storeAt(s),5.55,'shop')
+   wall(-18,-14.65,storeAt(s),5.55,'shop');wall(-18,-15.75,-7,3.62,'shop')
  }
  if(x>13)wall(15.23,15.97,s-nearS(s-13,32),1.27,'bench')
  let j=floor(mod(s,L)/20)
@@ -143,13 +149,13 @@ function createWorld(paint,race=false,sfx=()=>{}){
   w.landedHit=true;let a=victim;player.yaw=direction(player,a)
   a.hurt=1;a.hp--;a.kiss=0;a.yaw=direction(a,player);a.cool=max(.64,a.cool)
   if(a.kind==='woman'){w.romanceDelay=50;a.flee=9}
-  if(a.kind==='police'){heat(26);a.hp=max(1,a.hp)}
+  if(a.kind==='police'){heat(26);w.grabTime=max(0,w.grabTime-.68)}
   else if(a.kind!=='rival'&&!a.angry)heat(24,'Denuncia por agresión')
   if(a.kind==='ped'||a.kind==='clerk'){if(a.index%3===0)a.angry=true;else a.flee=6}
   let shove=a.hp<=0?.66:.28
   a.x+=sin(player.yaw)*shove;a.s+=cos(player.yaw)*shove
   if(a.hp<=0){a.rest=8;a.angry=false;a.swing=0;if(a.kind==='rival')pop('Rival fuera de combate',1.25)}
-  w.shake=.14;w.fight=3;sfx('hit')
+  w.lastHit=a;a.disturbed=5;w.shake=.14;w.fight=3;sfx('hit')
  }
  function population(){return (w.inside?[clerk]:nearby(w.npcs,w.s,22)).concat(w.cops.filter(a=>a.inside===w.inside))}
  function closestCar(){
@@ -387,6 +393,12 @@ function createWorld(paint,race=false,sfx=()=>{}){
   const batch=w.inside?[clerk]:w.npcs
   for(let a of batch){if(a.recruited)continue;
    let ds=nearS(a.s-w.s)
+   if(a.beach){
+    if(abs(ds)<116){animate(a,dt);a.speed=0;a.disturbed=max(0,(a.disturbed||0)-dt)
+     if(!a.rest&&!a.disturbed&&!a.down){a.yaw=a.anchorYaw;a.x=a.anchorX;a.s=a.anchorS}
+    }
+    continue
+   }
    if(!w.inside&&abs(ds)>115){
     if(a.recruited)continue;if(a.kind==='ped'){a.s+=dt*a.dir*a.pace;continue}
     if(a.kind==='woman'&&abs(ds)>210&&abs(w.x+12)<2.7&&w.romanceDelay<=0){a.s=w.s+27;a.x=-12.65}
@@ -403,7 +415,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     else a.s+=cos(a.yaw)*dt*4.6
     continue
    }
-   if(a.kind==='woman'&&!w.car&&!w.arrest&&d<11.7&&w.romanceDelay<=0&&!w.wanted&&w.x< -8.3&&w.x> -15.5&&w.fight<=0){
+   if(a.kind==='woman'&&!w.car&&!w.taxi&&!w.arrest&&d<11.7&&w.romanceDelay<=0&&!w.wanted&&w.x< -8.3&&w.x> -15.5&&w.fight<=0){
     seek(a,player,1.33,dt,.78)
     if(d<.91&&player.speed<4&&player.swing===0){
       w.kissTime=1.85;player.yaw=direction(player,a);a.yaw=direction(a,player)
@@ -472,7 +484,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
      target.x+=f.index===1?1.35:-.2
    }else{target.s+=f.index%2?-3.45:2.4;target.x=rear?clamp(dest.x,-53.4,-42.6):clamp(dest.x,-7.23,7.23)}
    if(dest.x< -13&&dest.x> -36&&abs(crossOffset(dest.s))<9.5)target={x:dest.x+3.4,s:branch(dest.s)}
-   const to=navigate(f,target),delta=distTo(f,to)
+   if(dest.x>18.3){target.s=dest.s-beachGap(dest.s)+f.index*3.3;target.x=6.7}const to=navigate(f,target),delta=distTo(f,to)
    let vTarget=clamp(abs(w.v)*.91+min(18,delta*.85),6,56)
    if(delta<7)vTarget=min(vTarget,delta*3.5+abs(w.v))
    f.speed+=clamp(vTarget-f.speed,-24*dt,14*dt)
@@ -481,7 +493,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     f.yaw+=shortest(dir-f.yaw)*min(1,dt*6.1)
     const travel=min(delta,f.speed*dt);f.x+=sin(dir)*travel;f.s+=cos(dir)*travel
    }
-   if((d<11||delta<1.4&&d<26)&&abs(w.v)<5.6&&w.lift<.22&&f.age>1.32){
+   if((d<11||delta<1.4&&(d<26||dest.x>18.3))&&abs(w.v)<5.6&&w.lift<.22&&f.age>1.32){
     f.arrive+=dt
     if(f.arrive>.48){
       f.park=true;f.speed=0;const n=f.index
@@ -495,7 +507,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   }
   let grabbing=false
   for(let a of w.cops){
-   animate(a,dt)
+   animate(a,dt);if(a.rest||a.down||a.hurt>.38)continue
    if(a.wait>0){a.wait-=dt;continue}
    if(a.inside!==w.inside){
     const goal=a.inside?{s:0,x:0}:{s:w.shopS,x:-13}
@@ -511,7 +523,12 @@ function createWorld(paint,race=false,sfx=()=>{}){
    let d=distTo(a,w);nearest=min(nearest,d)
    if(!w.arrest&&d>19&&distTo(a,a.vehicle)<19&&w.car&&abs(w.v)>6){a.vehicle.park=false;a.reboard=true;continue}
    let aim=w.inside||d<12?w:navigate(a,w)
-   if(!w.inside&&((a.x<15.6)!==(w.x<15.6))){
+   if(!w.inside&&((a.x>18.54)!==(w.x>18.54))){
+     const z=(w.x>18.54?w.s:a.s),access=z-beachGap(z)
+     if(abs(nearS(a.s-access))>2.65)aim={x:a.x>18.54?23.7:13.7,s:access}
+     else aim={x:a.x>18.54?16.5:22,s:access}
+   }
+   if(aim===w&&!w.inside&&((a.x<15.6)!==(w.x<15.6))){
     const bench=w.s-nearS(w.s-13,32),side=nearS(a.s-bench)<0?-1:1
     if(abs(w.s-bench)<1.94&&abs(nearS(a.s-bench))<4.8){
      const crossing=abs(nearS(a.s-bench))>1.9
@@ -594,12 +611,12 @@ function createWorld(paint,race=false,sfx=()=>{}){
 async function graphics(){
 // Anatomical street figures. All bind-pose dimensions are in metres.
 // A single interleaved outfit atlas and one weighted surface per person.
-function createActor(kind,index=0,detailed=true){
+function createActor(kind,index=0,detailed=true,style={}){
  const T=THREE, M=Math, sin=M.sin,cos=M.cos,pi=M.PI,tau=2*pi,abs=M.abs,max=M.max,min=M.min
  const mix=(a,b,f)=>a+(b-a)*f,sat=x=>min(1,max(0,x)), vec=(...v)=>new T.Vector3(...v)
  const cache=createActor._cache||(createActor._cache=new Map())
  const player=kind==='player',woman=kind==='woman',cop=kind==='police',clerk=kind==='clerk',rival=kind==='rival',civil=kind==='ped'
- const id=abs(index|0)%(civil?26:cop?4:8),key=kind+'-'+id+'-'+(+detailed)
+ const id=abs(index|0)%(civil?26:cop?4:8),key=kind+'-'+id+'-'+(+detailed)+JSON.stringify(style)
  let seed=id*921+12342
  const rnd=()=>((seed=(M.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  const female=woman||(civil&&[1,3,4,7,8].includes(id%10))||(clerk&&id%2===1)
@@ -607,11 +624,11 @@ function createActor(kind,index=0,detailed=true){
  const bodyWidth=female?.91:player?1.025:1,build=(player||woman||cop?1:.925+rnd()*.163)*(rival?1.055:1)
  const neckWidth=bodyWidth*.058,hipWidth=female?.108:.099,shoulder=bodyWidth*.205
  const skin=player?0xcb8257:woman?0xd69368:[0xc47a55,0xe7b286,0x96563d,0x874531,0xbc704d,0xd79468,0xe1a177][id%7]
- const hair=player?0x291917:woman?(id===6?0xf2c36e:0x3f1e1a):cop?0x211919:[0x261516,0x60372b,0x181318,0x291e1b,0xac7745,0x432119,0x211c20,0x2e1714,0xd79551,0xb3a798,0x684132][id%11]
+ const hair=player?(style.hair??0x291917):woman?(id===6?0xf2c36e:0x3f1e1a):cop?0x211919:[0x261516,0x60372b,0x181318,0x291e1b,0xac7745,0x432119,0x211c20,0x2e1714,0xd79551,0xb3a798,0x684132][id%11]
  const tee=player?0x19636a:cop?0x1a344e:woman?(id===6?0x0dd8be:0xe23d42):clerk?0xf4edde:rival?[0x712e28,0x2d2831,0xaa3832][id%3]:[0x879c86,0xefbd5a,0xf1ded0,0x283d5c,0xb44b53,0xd7cab7,0x755d86,0x159a92,0xbd5b2c,0x414b58,0x667b9b,0xe45639,0x58837d][id%13]
- const denim=player?0x364a66:cop?0x192735:rival?0x272835:[0x253341,0x315270,0xa29882,0x1e212c,0x775a4e,0x576f87][id%6]
+ const denim=player?(style.pants??0x364a66):cop?0x192735:rival?0x272835:[0x253341,0x315270,0xa29882,0x1e212c,0x775a4e,0x576f87][id%6]
  const dress=woman||(civil&&female&&id%3===1),shorts=civil&&id%4===1&&!dress
- const cap=cop||rival||(civil&&!female&&id%4===2),shades=player||(id%4===2&&!woman&&!clerk)||(rival&&id%3===1)
+ const cap=style.cap||cop||rival||(civil&&!female&&id%4===2),shades=style.glasses||(player&&style.glasses!==false)||(id%4===2&&!woman&&!clerk)||(rival&&id%3===1)
  const gold=0xe8bb66,ivory=0xeee9d9,ink=0x141822
  const xyz=[[0,.93,0],[0,1.01,0],[0,1.245,0],[0,1.482,0],[0,1.567,-.004]]
  const parents=[-1,0,1,2,3]
@@ -777,7 +794,7 @@ function createActor(kind,index=0,detailed=true){
    if(player){
      loft(bodyRows.map(([y,x,z,...rest])=>[y,x*.963,z*.978,...rest]),torsoN,ivory)
    }
-   const fabric=player?0xffffff:tee
+   const fabric=player?(style.color??0xffffff):tee
    loft(bodyRows,torsoN,fabric,{cloth:player?1:2,u0:player?.042:0,u1:player?.958:1,mod(p,S,c,h,j){if(player&&c>.87)p[2]-=.006*(1-h);if(player&&j===0){p[1]-=.049+.016*S;p[2]*=1.081}}})
    if(player||clerk||cop){
      for(let side of [-1,1]){
@@ -872,7 +889,7 @@ function createActor(kind,index=0,detailed=true){
      tube([[.013*s,1.664,-.099],[.029*s,1.668,-.098],[.044*s,1.669,-.093],[.062*s,1.663,-.081]],[.003,.005,.0045,.0015],hair,H)
    }
    if(shades)tube([[-.012,1.65,-.114],[.012,1.65,-.114]],.0038,ink,H)
-   const cutHair=female?1.718:1.698
+   if(!style.bald){const cutHair=female?1.718:1.698
    loft([[1.577,.087,.099,H,.012],[1.654,.095,.109,H,.01],[1.705,.098,.111,H,.008],[1.755,.091,.103,H,.009],[1.784,.067,.074,H,.011],[1.801,.021,.035,H,.009],[1.802,.001,.001,H,.009]],headN,hair,{mod(p,S,c,h,j){
       if(j<3){let line=1.598+(cutHair-1.598)*sat((c+.07)*1.45);p[1]=mix(line,1.748,j/3)+.008*S;if(j===0&&c<0){p[2]-=.016;p[0]*=.93}
         if(c>.1&&c<.63&&j===0)p[1]-=.034}
@@ -896,6 +913,7 @@ function createActor(kind,index=0,detailed=true){
         let x=(j/(q?11:3)-.5)*.147
         tube([[x,1.71-.021*abs(x)/.073,-.077+abs(x)*.43],[x-.008,1.769-.037*abs(x)/.073,-.082+abs(x)*.55],[x+.017,1.783-.018*abs(x)/.073,-.034],[x+.018,1.779,.037]],[.011,.023,.025,.009],j%3?hair:player?0x37201b:hair,H,q?7:4)
       }
+   }
    }
    geom=new T.BufferGeometry()
    const attr=(name,data,n)=>geom.setAttribute(name,new T.Float32BufferAttribute(data,n))
@@ -2667,7 +2685,7 @@ function createCity(road,scene){
   }
   // Terminate the view up each cross street with a narrow landmark.
   // A separate random stream keeps neighbouring shopfronts stable.
-  if(n%3===2){
+  if(n%3===2&&n!==2){
    const saved=seed;
    seed=1576+193*n;
    const s=mid+40,k=(n-2)/3,f=Math.min(1,1+81*(road(s+.5).a-road(s-.5).a));
@@ -3236,7 +3254,7 @@ function ribbon(mtl,points,step=4,chunk=100){
      points.forEach(([x,h,t],j)=>{
        let p=road(s,x);verts.push(p.x,h,p.z)
        uv.push(t??x,s)
-       if(i&&j){let b=i*n+j;idx.push(b-n-1,b-n,b,b-n-1,b,b-1)}
+       if(i&&j&&!(points[0][0]===18.2&&abs(beachGap(s-step*.5))<4)){let b=i*n+j;idx.push(b-n-1,b-n,b,b-n-1,b,b-1)}
      })
    }
    let geo=new T.BufferGeometry()
@@ -3496,7 +3514,7 @@ const pose=(a,p,st)=>{
  if(st.inside)a.position.set(p.x,.014,-p.s)
  else place(a,p.s,p.x,streetH(p.s,p.x)+.008)
  a.rotation.y=-(st.inside?0:angle(p.s))-p.yaw
- a.userData.pose({time:st.t+.72*p.index,phase:p.phase,speed:p.speed,punch:p.punch,hurt:p.hurt,down:p.down,kiss:p.kiss,cuff:p.cuff})
+ a.userData.pose({time:st.t+.72*p.index,phase:p.phase,speed:p.speed,punch:p.punch,hurt:p.hurt,down:p.down,kiss:p.kiss,cuff:p.cuff});if(p.beach)poseSunbather(a,p)
 }
 function people(st){
  const world=st.inside?indoor:scene
@@ -3584,7 +3602,7 @@ function viewCamera(st){
  if(inside){
    d=portrait?4.87:4.27;h=3.16;y=.71;lead=1.06;field=portrait?78:57
  }else if(!car){
-   let close=mode===1,high=mode===2
+   let close=!st.taxi&&mode===1,high=st.taxi||mode===2
    d=close?2.9:high?6.3:4.52
    h=close?1.64:high?3.77:2.12
    lead=close?.66:1.23;y=close?1.18:high?.62:.89
@@ -3635,7 +3653,7 @@ function draw3(st){
  reflect();renderer.render(scene,camera)
 }
 
-const story=makeStory({islandHero:hero,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush()}else resume()}})
+const story=makeStory({audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush()}else resume()}})
 return {draw:st=>st.race?draw3(st):story.draw(st),resize:size3,story}
 }
 const ccanvas=$('coverArt'), g=ccanvas.getContext('2d'), image=src=>new Promise((ok,no)=>{let img=new Image();img.onload=()=>ok(img);img.onerror=no;img.src=src})
@@ -3696,7 +3714,7 @@ function wakeAudio(){
    air=band(550,.78);skid=band(1720,5);whine=band(112,1)
  }catch{ac=null}
 }
-function hush(){if(out)out.gain.setTargetAtTime(0,ac.currentTime,.06)}
+function hush(){renderer3D?.story?.silence?.();if(out)out.gain.setTargetAtTime(0,ac.currentTime,.06)}
 function engineSound(speed,rpm,throttle,slide){
  if(!out||!audioOn||state!=='drive'){hush();return}
  const now=ac.currentTime
@@ -3716,7 +3734,7 @@ function impact(){
 $('sound').onclick=()=>{
  audioOn=!audioOn;$('sound').querySelector('use').setAttribute('href',audioOn?'#volume':'#mute')
  $('sound').setAttribute('aria-label',audioOn?'Silenciar':'Activar sonido')
- if(!audioOn)hush();else wakeAudio()
+ if(!audioOn){hush();renderer3D?.story?.silence?.()}else wakeAudio()
 }
 $('expand').onclick=async()=>{
  try{
@@ -3908,7 +3926,7 @@ $('about').onclick=()=>{
  const phone=touch||innerWidth<=850
  const tips=racing?'Completá 3,2 km sin destruir el auto. El tiempo empieza al acelerar.':phone?'Mové la palanca para caminar. Arrastrá a los lados para mirar y deslizá hacia arriba para golpear. Acercate a un auto o a la tienda para interactuar. Adentro, pisá los círculos para llevarte los objetos.':'WASD o flechas para moverte, Shift para correr y F para golpear. Arrastrá para mirar y usá E junto a autos y tiendas. Pisá los círculos para recoger objetos.'
  const carTip=phone?'En el auto usá la palanca y los pedales. Mantené el freno para retroceder.':'En el auto, Espacio activa el freno de mano. C cambia de cámara y P pone pausa.'
- modal('Controles',(racing?'':'M abre las misiones. Q o un toque en el objetivo activa la ruta automática. Con E interactuás.\n\n')+tips+'\n\n'+carTip,'Volver',menu)
+ modal('Controles',(racing?'':'M abre las misiones y el mapa. También podés tocar el radar para elegir un destino o buscarlo en Destinos. Q o un toque en el objetivo activa la ruta automática. Con E interactuás.\n\n')+tips+'\n\n'+carTip,'Volver',menu)
 }
 function pause(){
  if(state!=='drive')return
@@ -3986,7 +4004,11 @@ function radar(w){
    for(let p of w.cops)if(p.inside)pin(p.x,p.s,'#fa5569',8)
  }else{
    let s=w.s
-   path(83,s-150,83,s+150,'#3e94b1c9',130)
+   path(116,s-150,116,s+150,'#3e94b1c9',130)
+   path(34.5,s-150,34.5,s+150,'#d4ac73ab',33)
+   for(let i=-1;i<=1;i++){const gap=s-beachGap(s)+i*200;path(14,gap,24,gap,'#ffe7c1',5)}
+   path(-116,s-nearS(s-80),-48,s-nearS(s-80),'#70e4ce',11)
+   pin(-13.5,s-nearS(s+7),'#ff887c',7,true)
    path(18,s-150,18,s+150,'#9fe3efbc',1.1)
    for(let k of [0,1]){
     let color=k?'#383444':'#d9d3d4',dw=k?1.7:0

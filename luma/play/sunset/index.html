@@ -303,6 +303,31 @@ body.shot:after{content:"";position:absolute;inset:0;pointer-events:none;box-sha
 #sdOpen:before{content:'MISIONES';font:bold 10px Sans;letter-spacing:.025em}
 @media(max-width:980px){#sdOpen:before{font-size:9px}#sdNav #sdOpen{padding:6px}#sdNav #sdFast{padding:4px 6px;font-size:12px}}
 @media(max-width:370px){#event button{padding:.76em .66em;font-size:11px}}
+#map{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#hud #leg{white-space:normal;max-width:min(19vw,215px);line-height:1.24;letter-spacing:.05em;font-size:clamp(10px,.86vw,14px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#sdTalk{pointer-events:none;position:absolute;bottom:22%;left:50%;transform:translateX(-50%);border-radius:12px;padding:10px 18px;z-index:8;box-shadow:0 4px 18px #19133040;color:#fff8ea;background:#16162bf0;text-align:center;max-width:min(480px,65vw);font:16px Sans}
+body:not(.play) #sdTalk,body.dialog #sdTalk,#sdTalk[hidden]{display:none}
+#sdTalk small{display:block;text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:#ffc377;font-weight:700;margin-bottom:4px}
+#sdTalk[data-radio=yes] small{color:#85dbff}
+#sdTalk[data-radio=yes]{border-left:3px solid #5dabfc;border-right:3px solid #ff6c65}
+#sdLoot:not([hidden]){animation:sdGrab .6s ease-out;display:flex;align-items:center;justify-content:center;gap:10px;color:#67fbd8;font-weight:bold;margin-top:6px}
+#sdLoot:before{content:'';display:block;width:11px;height:19px;border:2px solid currentColor;border-radius:3px;background:linear-gradient(160deg,#a7f7ff,#568dcc 80%,transparent 81%);transform:rotate(18deg)}
+@keyframes sdGrab{from{transform:translateY(19px) scale(.74);opacity:0}}
+@media(max-width:740px),(orientation:portrait){#hud #leg{max-width:23vw;font-size:9px;letter-spacing:0}#sdTalk{bottom:31%;font-size:14px;padding:8px;width:58vw}#sdTalk small{font-size:10px}#sdTabs button{padding:8px}#sdTabs{gap:4px}}
+#sdTaxi:not([hidden]){position:absolute;bottom:max(17.5%,112px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#ffce59;color:#291c2d;z-index:6;padding:10px 17px;border-radius:30px;font:bold 14px Sans;box-shadow:0 5px 15px #12102060}
+body:not(.play) #sdTaxi,body.dialog #sdTaxi,body.shot #sdTaxi{display:none!important}
+@media(max-height:520px){#sdTaxi:not([hidden]){bottom:8%;font-size:12px}}
+@media(max-width:395px){#sdTabs{font-size:12px}#sdTabs button{padding:6px}#sdTabs span{font-size:11px}}
+#sdAddress{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;background:#211d32;position:sticky;top:0;z-index:2;border-radius:11px;padding:12px}
+#sdAddress label{font:bold 12px Sans;color:#ffe3b5}
+#sdAddress strong{margin-bottom:13px;color:#72f0d7}
+#sdAddress .sdHint{grid-column:1/-1;font:13px/1.35 Sans;color:#ded9eb}
+#sdAddress input,#sdList input[type=search]{-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#sdAddress input{display:block;background:#ffffff0c;color:white;border:1px solid #ffffff35;padding:11px 9px;width:100%;font:16px Sans;border-radius:8px;margin-top:6px}
+#sdAddress input:focus{outline:2px solid #7ff6d7}
+#sdAddress input::placeholder{color:#c5bed4;font-size:14px}
+#sdAddress input:disabled{opacity:.55}
+@media(max-width:460px){#sdAddress{gap:6px;padding:10px 6px}#sdAddress input{padding:10px 6px}#sdAddress input::placeholder{font-size:12px}}
 
 </style>
 </head>
@@ -327,7 +352,7 @@ body.shot:after{content:"";position:absolute;inset:0;pointer-events:none;box-sha
 <h1 aria-label="Rambla al ocaso"><svg class="word" viewBox="0 0 510 124"><g transform="translate(23 0) skewX(-10)" fill-rule="evenodd"><path d="M0 122V2h64l12 12v48L64 73l12 49H47L37 77h-9v45Zm28-69h20V26H28ZM77 122 96 2h48l17 120h-30l-2-22h-19l-3 22Zm35-45h15l-6-51h-2ZM166 122V2h36l12 58h1l12-58h36v120h-27V66h-1l-12 56h-18l-12-56h-1v56ZM272 122V2h63l12 12v39l-9 8 10 9v40l-12 12Zm28-23h20V72h-20Zm0-49h19V25h-19ZM356 122V2h29v95h34l-4 25ZM419 122 438 2h48l17 120h-30l-2-22h-19l-3 22Zm35-45h15l-6-51h-2Z"/></g></svg>
 <span class="sign">al ocaso</span><svg class="underline" viewBox="0 0 220 26" preserveAspectRatio="none"><path d="M1 22Q93 2 219 3Q102 9 18 26L29 22Z"/></svg></h1>
 <div id="event" role="group" aria-label="Modo de juego">
-<button id="openMode" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>Mundo libre · Misiones</button>
+<button id="openMode" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>Mundo libre · 43 misiones</button>
 <button id="raceMode" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m7-1 2 2m-9 7 4-4"/></svg>Contrarreloj</button></div>
 <button id="start" class="action"><span id="playLabel">Explorar</span> <svg><use href="#go"/></svg></button>
 </div>
@@ -368,6 +393,8 @@ body.shot:after{content:"";position:absolute;inset:0;pointer-events:none;box-sha
  <div id="sdTabs"></div><div id="sdScroll"><div id="sdList"></div><div id="sdCredits"></div></div></div>
 </section>
 <div id="sdArrival"><small id="sdSub"></small><b id="sdCity"></b></div>
+<div id="sdTalk" aria-live="polite" hidden><small id="sdWho"></small><b id="sdWords"></b><span id="sdLoot" hidden></span></div>
+<button id="sdTaxi" hidden aria-label="Llevarme en taxi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6V3h6v3M3 12l3-6h12l3 6v6H3zM2 12h20M5 18v3m14-3v3M6 15h3m6 0h3"/></svg>Llevarme</button>
 
 <nav id="tools">
 <button id="sound" class="round" aria-label="Silenciar" title="Sonido"><svg><use href="#volume"/></svg></button>
@@ -526,11 +553,15 @@ void hit(double otherSpeed) {
 }
 </script>
 <script src="three.js"></script>
-<script src="city.js?v=3"></script>
-<script src="venues.js?v=3"></script>
-<script src="coast.js?v=3"></script>
-<script src="story.js?v=3"></script>
-<script src="rambla.js?v=3"></script>
+<script src="city.js?v=4"></script>
+<script src="landmarks.js?v=4"></script>
+<script src="venues.js?v=4"></script>
+<script src="coast.js?v=4"></script>
+<script src="transit.js?v=4"></script>
+<script src="shore.js?v=4"></script>
+<script src="atlas.js?v=4"></script>
+<script src="story.js?v=4"></script>
+<script src="rambla.js?v=4"></script>
 <script type="text/plain" id="licenses">Three.js | Copyright 2010-2023 Three.js Authors. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
