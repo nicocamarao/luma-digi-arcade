@@ -1,6 +1,7 @@
 import {placementFor,h5Document} from './ads.js?v=arc3'
 import {arcadeDocument,focusMode} from './embed.js?v=arc3'
-import {games,clips} from './catalog.js?v=stairs1'
+import {games,clips} from './catalog.js?v=tv1'
+import {renderSeries,searchSeries} from './series.js?v=tv1'
 import {icon} from './icons.js'
 import {social} from './social.js?v=stairs1'
 import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=stairs1'
@@ -12,15 +13,23 @@ const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'<':'&lt;','>':'&gt;','&':
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem('luma.'+k))??f}catch{return f}}
 const save=(k,v)=>{try{localStorage.setItem('luma.'+k,JSON.stringify(v))}catch{}}
 const time=t=>new Date(t).toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})
-const nav=[['discover','discover','Discover'],['library','bookmark','My games'],['videos','video','Videos'],['community','chat','Community']]
-const visible=games.filter(g=>!g.legacyOf)
+const nav=[['discover','game','Juegos'],['series','film','Series'],['library','bookmark','Mis juegos'],['videos','video','Videos'],['community','chat','Comunidad']]
+const rank={online:0,local:1,solo:2}
+const modes={online:'Multiplayer · En vivo',local:'Multiplayer · Local',solo:'Single player'}
+const modeText={online:'Multijugador en línea en tiempo real',local:'Multijugador en el mismo dispositivo',solo:'Un jugador'}
+const newest=(a,b)=>(b.updated||'').localeCompare(a.updated||'')
+const byMode=(a,b)=>(rank[a.mode]??2)-(rank[b.mode]??2)||newest(a,b)
+const visible=games.filter(g=>!g.legacyOf).sort(byMode)
+const gameMeta=g=>'<span class="mode '+g.mode+'" title="'+modeText[g.mode]+'">'+icon(g.mode==='solo'?'user':'users')+modes[g.mode]+'</span>'+(g.updated?'<time datetime="'+g.updated+'">Actualizado '+g.updated.split('-').reverse().join('/')+'</time>':'')
+const genreName=['Todos','Aventura','Acción','Arcade','Carreras','Puzles','Multijugador','Explorar','Estrategia','Ritmo','Creatividad','Aprender','RA y apps','En línea','En el mismo dispositivo','Un jugador']
+
 const featured=['kiri-friends','canta','mago-del-valle','goku-sellos','montevideo-kiri'].map(i=>byID.get(i))
 const quick=['canta','mago-del-valle','goku-sellos','infinity']
 const quickLinks=()=>'<div class="shortcuts">'+quick.map((id,i)=>'<a href="'+link(byID.get(id))+'"><img src="media/'+byID.get(id).media+'.webp" alt=""><span>'+['Canta','Goku • Mage of the Valley','Goku • Eleven Seals','Goku • Infinity Seals'][i]+'</span>'+icon('right')+'</a>').join('')+'</div>'
-const gameNames=g=>[g.title,g.aliases||'',g.id,g.media,g.category,g.tag,g.desc,g.sub,(g.id?.startsWith('digi-')||g.id?.startsWith('gh-'))?'Digimon':'',g.n===4?'Montevideo con Kiri':''].join(' ')
+const gameNames=g=>[g.title,g.aliases||'',g.id,g.media,g.category,g.tag,genreName[genres.indexOf(g.category)],modes[g.mode],modeText[g.mode],g.mode==='online'?'realtime online real time':'',g.desc,g.sub,(g.id?.startsWith('digi-')||g.id?.startsWith('gh-'))?'Digimon':'',g.n===4?'Montevideo con Kiri':''].join(' ')
 const nameMatch=(g,q)=>{const title=normalize(gameNames(g)).replace(/[^a-z0-9]+/g,' ');return q.split(/[^a-z0-9]+/).every(w=>title.includes(w))}
 
-const genres=['All games','Adventure','Action','Arcade','Racing','Puzzle','Multiplayer','Explore','Strategy','Rhythm','Creative','Learn','AR & Apps']
+const genres=['All games','Adventure','Action','Arcade','Racing','Puzzle','Multiplayer','Explore','Strategy','Rhythm','Creative','Learn','AR & Apps','Online','Local','Solo']
 const glyphs=['grid','adventure','bolt','game','racing','puzzle','users','discover','star','note','film','book','video']
 const boards={lounge:['Luma Lounge','Meet other players and share your favorite games.','chat'],tips:['Tips & secrets','Trade strategies, routes and hidden discoveries.','bolt'],team:['Find a teammate','Set up a multiplayer session.','users'],ideas:['Ideas & feedback','Suggest a game or report an issue.','game']}
 let section='',current='',slide=0,filter=0,sort='featured',shelf='Saved',dispose=null,preview=null,previewToken=0,hoverTimer,enabled=read('sound',true),blocked=false,view='games',motion=read('motion',true),histY=0
@@ -38,39 +47,40 @@ function openModal(s,cls=''){endPreview();modal.removeAttribute('aria-labelledby
 modal.addEventListener('cancel',e=>{if(resetting)e.preventDefault()})
 modal.onclose=()=>{if(modal.open)return;modal.querySelectorAll('video').forEach(v=>v.pause());modal.replaceChildren()}
 modal.addEventListener('click',e=>{if(!resetting&&e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}})
-$('nav').innerHTML=nav.map(([id,ic,n])=>'<a href="#'+id+'">'+icon(ic)+n+'</a>').join('')
+const navLinks=list=>list.map(([id,ic,n])=>'<a href="#'+id+'">'+icon(ic)+n+'</a>').join('')
+$('nav').innerHTML='<div class="platform">'+navLinks(nav.slice(0,2))+'</div><div class="more-nav">'+navLinks(nav.slice(2))+'</div>' 
 $$('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon))
 function header(){
  const p=state.rewards.reduce((n,r)=>n+r.points,0)
  $('.prizes b').textContent=p.toLocaleString('en')
- $('.prizes').title='Prize tray · '+p+' points'
+ $('.prizes').title='Premios · '+p+' puntos'
  $('.accountname').textContent=state.name
  $('.avatar').innerHTML=initial(state.name)
  $('.profile').title=state.name+' · My profile'
- $('[data-action="motion"]').textContent=motion?'Motion on':'Motion off'
+ $('[data-action="motion"]').textContent=motion?'Animación activa':'Animación desactivada'
 }
 function hero(){
  let g=featured[slide],name=slide===0?'Kiri &amp; the <br><em>20 Moons</em>':escape(g.title).replace(' • ','<br>')
- return '<section class="hero s'+slide+'" aria-label="Featured games"><img class="keyart" src="'+(!slide?'hero.webp':'media/'+g.media+'.webp')+'" alt="" fetchpriority="high"><div class="shade"></div><div class="copy"><div class="eyebrow">'+icon('star')+' Featured game</div><h1>'+name+'</h1><p>'+g.desc+'</p><div class="actions"><a class="primary" href="'+link(g)+'">'+icon('play')+'Play now</a><button class="glass" data-video="'+g.media+'">'+icon('video')+'Watch trailer</button></div></div><div class="slidebar"><div class="dots">'+featured.map((v,i)=>'<button data-slide="'+i+'" aria-label="Show '+escape(v.title)+'" class="'+(i===slide?'selected':'')+'"></button>').join('')+'</div><button class="circle" data-action="prev" aria-label="Previous game">'+icon('left')+'</button><button class="circle" data-action="next" aria-label="Next game">'+icon('right')+'</button></div></section>'
+ return '<section class="hero s'+slide+'" aria-label="Featured games"><img class="keyart" src="'+(!slide?'hero.webp':'media/'+g.media+'.webp')+'" alt="" fetchpriority="high"><div class="shade"></div><div class="copy"><div class="eyebrow">'+icon('star')+' Juego destacado</div><h1>'+name+'</h1><p>'+g.desc+'</p><div class="actions"><a class="primary" href="'+link(g)+'">'+icon('play')+'Jugar</a><button class="glass" data-video="'+g.media+'">'+icon('video')+'Ver tráiler</button></div></div><div class="slidebar"><div class="dots">'+featured.map((v,i)=>'<button data-slide="'+i+'" aria-label="Show '+escape(v.title)+'" class="'+(i===slide?'selected':'')+'"></button>').join('')+'</div><button class="circle" data-action="prev" aria-label="Previous game">'+icon('left')+'</button><button class="circle" data-action="next" aria-label="Next game">'+icon('right')+'</button></div></section>'
 }
 function setSlide(i){slide=(i+featured.length)%featured.length;const h=$('.hero');if(h)h.outerHTML=hero()}
 function audioButton(){
  const on=enabled&&!blocked
- return button('sound',on?'volume':'mute',on?'Sound on':'Sound off','sound'+(on?' audible':''))
+ return button('sound',on?'volume':'mute',on?'Con sonido':'Sin sonido','sound'+(on?' audible':''))
 }
 function card(g,i,watch=false){
  const media=g.media,id=watch?g.game:g.id
  const to=watch?'data-video="'+media+'"':'href="'+link(g)+'"'
- const tags=watch?(id?'Game trailer':'From the original reel'):g.category+(g.tag?' <span>·</span> '+g.tag:'')
- return '<article class="tile" data-media="'+media+'"><a '+to+' '+(watch?'role="button" tabindex="0"':'')+'><div class="cover"><img loading="'+(i<10?'eager':'lazy')+'" decoding="async" src="media/'+media+'.webp" alt=""><div class="preview"></div></div><div class="info"><h3>'+escape(g.title)+'</h3><small>'+tags+'</small></div></a>'+(watch?'':heart(id))+'<button data-video="'+media+'" class="previewBtn" aria-label="Watch '+escape(g.title)+' trailer">'+icon('play')+'</button></article>'
+ const tags=watch?(id?'Tráiler del juego':'Del video original'):gameMeta(g)
+ return '<article class="tile'+(watch?'':' gametile')+'" data-media="'+media+'"><a '+to+' '+(watch?'role="button" tabindex="0"':'')+'><div class="cover"><img loading="'+(i<10?'eager':'lazy')+'" decoding="async" src="media/'+media+'.webp" alt=""><div class="preview"></div></div><div class="info"><h3>'+escape(g.title)+'</h3><small>'+tags+'</small></div></a>'+(watch?'':heart(id))+'<button data-video="'+media+'" class="previewBtn" aria-label="Watch '+escape(g.title)+' trailer">'+icon('play')+'</button></article>'
 }
 function filters(){
  const all=section==='discover'
- return '<div class="toolbar"><div class="filters">'+(all?genres.slice(0,8):['Saved','Recently played']).map((cat,i)=>'<button class="category '+((all?filter===i:shelf===cat)?'active':'')+'" data-filter="'+i+'">'+icon(all?glyphs[i]:(i?'time':'bookmark'))+cat+'</button>').join('')+'</div>'+(all?'<label class="category extra '+(filter>=8?'active':'')+'">'+(filter>=8?genres[filter]:'More')+icon('down')+'<select aria-label="More game categories" id="extra"><option value="">More categories</option>'+genres.slice(8).map((name,k)=>'<option value="'+(k+8)+'">'+name+'</option>').join('')+'</select></label><label class="order">'+icon('filter')+'<select aria-label="Sort games"><option value="featured">Newest first</option><option value="az">A to Z</option><option value="recent">Recently played</option><option value="points">Points earned</option></select></label>':'')+'</div>'
+ return '<div class="toolbar"><div class="filters">'+(all?genres.slice(0,8):['Saved','Recently played']).map((cat,i)=>'<button class="category '+((all?filter===i:shelf===cat)?'active':'')+'" data-filter="'+i+'">'+icon(all?glyphs[i]:(i?'time':'bookmark'))+(all?genreName[i]:i?'Recientes':'Guardados')+'</button>').join('')+'</div>'+(all?'<label class="category extra '+(filter>=8?'active':'')+'">'+(filter>=8?genreName[filter]:'Más')+icon('down')+'<select aria-label="Más categorías de juegos" id="extra"><option value="">Más categorías</option>'+genres.slice(8).map((name,k)=>'<option value="'+(k+8)+'">'+genreName[k+8]+'</option>').join('')+'</select></label><label class="order">'+icon('filter')+'<select aria-label="Ordenar juegos"><option value="featured">Multijugador primero</option><option value="updated">Última actualización</option><option value="az">De la A a la Z</option><option value="recent">Jugados recientemente</option><option value="points">Puntos ganados</option></select></label>':'')+'</div>'
 }
 function discover(){
  const home=section==='discover',watch=section==='videos'
- main.innerHTML=(home?hero()+quickLinks():'')+(watch?'<div class="filmhero"><div><div class="eyebrow">'+icon('film')+' Original reel · 7 min</div><h1>Luma in motion</h1><p>Watch the full collection with its original soundtrack.</p><button class="primary" data-video="luma">'+icon('play')+'Watch the reel</button></div></div>':'')+'<section id="list"><div class="heading"><h2>'+(home?'Explore games':watch?'All videos':'My games')+'</h2><span id="count"></span>'+audioButton()+'</div>'+(watch?'':filters())+'<div class="tiles"></div></section>'
+ main.innerHTML=(home?hero()+quickLinks():'')+(watch?'<div class="filmhero"><div><div class="eyebrow">'+icon('film')+' Original reel · 7 min</div><h1>Luma in motion</h1><p>Watch the full collection with its original soundtrack.</p><button class="primary" data-video="luma">'+icon('play')+'Watch the reel</button></div></div>':'')+'<section id="list"><div class="heading"><h2>'+(home?'Explorá los juegos':watch?'Todos los videos':'Mis juegos')+'</h2><span id="count"></span>'+audioButton()+'</div>'+(watch?'':filters())+'<div class="tiles"></div></section>'
  if($('.order select'))$('.order select').value=sort
  grid()
 }
@@ -80,7 +90,11 @@ function grid(){
  const q=norm(search.value.trim()), watch=section==='videos'
  let arr=watch?[...clips]:[...visible]
  if(section==='library')arr=[...new Set((shelf==='Saved'?saved():recent()).map(id=>byID.get(id)?.legacyOf||id))].map(id=>byID.get(id)).filter(Boolean)
- if(section==='discover'&&filter)arr=arr.filter(g=>[g.category,g.tag].includes(genres[filter]))
+ if(section==='discover'&&filter){
+   const category=genres[filter]
+   arr=arr.filter(g=>category==='Multiplayer'?g.mode!=='solo':filter>=13?g.mode===category.toLowerCase():[g.category,g.tag].includes(category))
+ }
+ if(section==='discover'&&sort==='updated')arr.sort(newest)
  if(q)arr=arr.filter(g=>nameMatch(g,q)||(watch&&byID.has(g.game)&&nameMatch(byID.get(g.game),q)))
  if($('.shortcuts'))$('.shortcuts').hidden=!!q
  if(section==='discover'&&sort==='az')arr.sort((a,b)=>a.title.localeCompare(b.title))
@@ -88,7 +102,7 @@ function grid(){
  if(section==='discover'&&sort==='points')arr.sort((a,b)=>subtotal(b.id)-subtotal(a.id))
  if($('.hero'))$('.hero').hidden=!!q
  $('#count').textContent=arr.length
- $('.tiles').innerHTML=arr.length?arr.map((g,i)=>card(g,i,watch)).join(''):'<section class="empty">'+icon(q?'search':'bookmark')+'<h3>'+(q?'No matches found':section==='library'?(shelf==='Saved'?'Save your first game':'No games played yet'):'No games here yet')+'</h3><p>'+(q?'Try another title or category.':'Browse the collection and tap a bookmark to keep a game here.')+'</p><a class="primary" data-action="reset" href="#discover">Explore all games</a></section>'
+ $('.tiles').innerHTML=arr.length?arr.map((g,i)=>card(g,i,watch)).join(''):'<section class="empty">'+icon(q?'search':'bookmark')+'<h3>'+(q?'Sin coincidencias':section==='library'?(shelf==='Saved'?'Save your first game':'No games played yet'):'No games here yet')+'</h3><p>'+(q?'Probá con otro título o categoría.':'Browse the collection and tap a bookmark to keep a game here.')+'</p><a class="primary" data-action="reset" href="#discover">Explorar todos los juegos</a></section>'
 }
 function startPreview(el){
  endPreview()
@@ -116,7 +130,7 @@ function updateSound(){const b=$('button.sound');if(b)b.outerHTML=audioButton()}
 function playerVideo(m){
  const full=m==='luma',clip=byClip.get(m),g=byID.get(clip?.game)
  if(!full&&!clip)return
- openModal('<div class="cinema"><video controls playsinline preload="auto" class="'+(full?'vertical':'')+'"></video></div><div class="moviecopy"><h2>'+escape(full?'Luma • Original reel':clip.title)+'</h2>'+(g?'<a href="'+link(g)+'" class="primary">'+icon('play')+'Play now</a>':full?'':'<button class="soft" data-video="luma">'+icon('film')+'Full reel</button>')+'</div>','movie')
+ openModal('<div class="cinema"><video controls playsinline preload="auto" class="'+(full?'vertical':'')+'"></video></div><div class="moviecopy"><h2>'+escape(full?'Luma • Original reel':clip.title)+'</h2>'+(g?'<a href="'+link(g)+'" class="primary">'+icon('play')+'Jugar</a>':full?'':'<button class="soft" data-video="luma">'+icon('film')+'Full reel</button>')+'</div>','movie')
  const v=$('video',modal);v.muted=!enabled;v.src='media/'+(full?'luma':'intro')+'.mp4';v.play().catch(()=>{})
  if(!full)v.onended=()=>{v.onended=null;v.src='media/'+m+'.mp4';v.play().catch(()=>{})}
 }
@@ -260,7 +274,7 @@ function play(g){
  }
  title(g.title);const from=g.original?'Original URL':'Open in tab'
  const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97,102].includes(g.n)?'; camera; microphone':g.id==='amor'?'; camera':'')+(g.id==='canta'?'; clipboard-write':'')
- main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small>'+g.category+(g.tag?' · '+g.tag:'')+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
+ main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small class="game-byline">'+gameMeta(g)+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
  if(g.id==='canta')$('#framing').classList.add('sing')
  if(g.legacyOf)$('.description').insertAdjacentHTML('beforebegin','<a class="edition" href="'+link(byID.get(g.legacyOf))+'">Open the complete edition '+icon('right')+'</a>')
  if(g.id==='chronicles-ds')$('.description').insertAdjacentHTML('afterend','<a class="edition" href="#play/chronicles-ds-2">Try DS 2 · alternative visuals, 26 chapters '+icon('right')+'</a>')
@@ -415,17 +429,25 @@ function route(){
  dispose?.();dispose=null;endPreview()
  section=hash[0]||'discover';current=hash[1]||''
  if(section==='play'&&!byID.has(current))section='discover'
- if(!['community','discover','play','videos','prizes','library'].includes(section))section='discover'
+ if(!['community','discover','play','videos','prizes','library','series'].includes(section))section='discover'
  if(section!=='play')social.join(null).catch(fail)
  document.body.className='page-'+section
  document.body.classList.remove('immersive')
  if(section!=='discover'&&section!=='library'&&section!=='videos')search.value=''
  else if(old&&old!=='play'&&old!==section&&!search.matches(':focus'))search.value=''
- if(!['discover','library','videos'].includes(section))search.blur()
- $$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+section))
- title(section[0].toUpperCase()+section.slice(1))
+ if(!['discover','library','videos','series'].includes(section))search.blur()
+ search.placeholder=section==='series'?'Buscar series…':section==='videos'?'Buscar videos…':'Buscar juegos…'
+ search.setAttribute('aria-label',search.placeholder.slice(0,-1))
+ $$('nav a').forEach(a=>{
+   const active=a.hash==='#'+(section==='play'?'discover':section)
+   a.classList.toggle('active',active)
+   if(active)a.setAttribute('aria-current','page')
+   else a.removeAttribute('aria-current')
+ })
+ title(nav.find(([id])=>id===section)?.[2]||section)
  main.replaceChildren()
  if(section==='play')play(byID.get(current))
+ else if(section==='series')dispose=renderSeries({hash,main,modal,openModal,search,title,read,save,escape,normalize})
  else if(section==='prizes')prizes()
  else if(section==='community')forum()
  else discover()
@@ -452,7 +474,7 @@ document.addEventListener('click',async e=>{
  if(i!=null){
  if(section==='discover'){
  filter=Number(i)
- if($('.extra.active')){$('.extra').classList.remove('active');$('.extra').firstChild.textContent='More'}
+ if($('.extra.active')){$('.extra').classList.remove('active');$('.extra').firstChild.textContent='Más'}
  }else shelf=i==='1'?'Recently played':'Saved'
  $$('.category').forEach(v=>v.classList.toggle('active',v===target))
  grid();return
@@ -500,7 +522,7 @@ document.addEventListener('submit',async e=>{
 })
 document.addEventListener('change',e=>{if(e.target.id==='extra'&&e.target.value){filter=Number(e.target.value);$('.toolbar').outerHTML=filters();$('.order select').value=sort;grid();return}
  if(e.target.matches('.order select')){sort=e.target.value;grid()}})
-search.addEventListener('input',()=>{if(filter && search.value.trim() && section==='discover'){filter=0;$('.toolbar').outerHTML=filters();$('.order select').value=sort}if(!$('.tiles')||section==='play'){location.hash='#discover';return}grid();scrollTo(0,0)})
+search.addEventListener('input',()=>{if(section==='series'){searchSeries();scrollTo(0,0);return}if(filter && search.value.trim() && section==='discover'){filter=0;$('.toolbar').outerHTML=filters();$('.order select').value=sort}if(!$('.tiles')||section==='play'){location.hash='#discover';return}grid();scrollTo(0,0)})
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.body.classList.remove('immersive')
  if(e.key==='/'&&!modal.open&&!e.target.matches('input,textarea,select')){e.preventDefault();search.focus()}
@@ -522,6 +544,6 @@ window.addEventListener('hashchange',route)
 route()
 if(!state.persisted)toast(playerStatus())
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- setTimeout(()=>{import('./visitors.js').then(({visit})=>visit(()=>section!=='play'&&motion&&!document.hidden&&!modal.open)).catch(()=>{})},7000)
+ setTimeout(()=>{import('./visitors.js').then(({visit})=>visit(()=>section!=='play'&&section!=='series'&&motion&&!document.hidden&&!modal.open)).catch(()=>{})},7000)
 }
 

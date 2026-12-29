@@ -2,6 +2,8 @@ export const games=[
  {
   "n": 133,
   "id": "goku-escaleras",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "title": "Goku • Sky Stairs",
   "url": "../goku-escaleras/",
   "media": "goku-escaleras",
@@ -15,6 +17,8 @@ export const games=[
  {
   "n": 102,
   "id": "canta",
+  "mode": "online",
+  "updated": "2026-12-28",
   "title": "Canta • Karaoke",
   "url": "../../canta/",
   "media": "canta",
@@ -28,6 +32,8 @@ export const games=[
  {
   "n": 4,
   "id": "montevideo-kiri",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "../montevideo-kiri/",
   "media": "montevideo",
   "title": "Montevideo with Kiri",
@@ -40,6 +46,8 @@ export const games=[
  {
   "n": 0,
   "id": "kiri-feria",
+  "mode": "online",
+  "updated": "2026-12-27",
   "url": "../kiri-feria/",
   "media": "polis",
   "title": "Kiri Cops & Robbers",
@@ -52,6 +60,8 @@ export const games=[
  {
   "n": 1,
   "id": "bar-tv",
+  "mode": "solo",
+  "updated": "2026-12-27",
   "url": "../bar-tv/",
   "media": "01",
   "title": "Bar TV with Kiri",
@@ -64,6 +74,8 @@ export const games=[
  {
   "n": 2,
   "id": "salus-abolla",
+  "mode": "solo",
+  "updated": "2026-12-27",
   "url": "../salus-abolla/",
   "media": "02",
   "title": "Salus Smash",
@@ -76,6 +88,8 @@ export const games=[
  {
   "n": 3,
   "id": "tamers",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/tamers/",
   "media": "03",
   "title": "Digimon Tamers",
@@ -88,6 +102,8 @@ export const games=[
  {
   "n": 9,
   "id": "mago-del-valle",
+  "mode": "online",
+  "updated": "2026-12-26",
   "url": "../mago-del-valle/",
   "media": "09",
   "title": "Goku • Mage of the Valley",
@@ -101,6 +117,8 @@ export const games=[
  {
   "n": 11,
   "id": "infinity",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/infinity/",
   "media": "11",
   "title": "Goku • Infinity Seals",
@@ -114,6 +132,8 @@ export const games=[
  {
   "n": 6,
   "id": "paper-party",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/paper-party/",
   "media": "06",
   "title": "Paper Party",
@@ -126,6 +146,8 @@ export const games=[
  {
   "n": 8,
   "id": "copos",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/copos/",
   "media": "08",
   "title": "Copos at Jardín 213",
@@ -138,6 +160,8 @@ export const games=[
  {
   "n": 10,
   "id": "digivolution",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/digivolution/",
   "media": "10",
   "title": "Digivolution School",
@@ -150,6 +174,8 @@ export const games=[
  {
   "n": 5,
   "id": "telecasa-ar",
+  "mode": "solo",
+  "updated": "2026-12-26",
   "url": "../telecasa-ar/",
   "media": "05",
   "title": "Telecasa AR",
@@ -162,6 +188,8 @@ export const games=[
  {
   "n": 7,
   "id": "muta",
+  "mode": "solo",
+  "updated": "2026-12-26",
   "url": "../muta/",
   "media": "07",
   "title": "Muta Camera",
@@ -174,6 +202,8 @@ export const games=[
  {
   "n": 12,
   "id": "flying-friends",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/flying-friends/",
   "media": "12",
   "title": "Four Flying Friends",
@@ -186,6 +216,8 @@ export const games=[
  {
   "n": 13,
   "id": "prado",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/prado/",
   "media": "13",
   "title": "Tarará Prado",
@@ -198,6 +230,8 @@ export const games=[
  {
   "n": 14,
   "id": "danza-arte",
+  "mode": "online",
+  "updated": "2026-12-29",
   "url": "../danza-arte/",
   "media": "danza",
   "title": "Danza Arte",
@@ -210,6 +244,8 @@ export const games=[
  {
   "n": 20,
   "id": "jardin-213",
+  "mode": "online",
+  "updated": "2026-12-22",
   "url": "../jardin-213/",
   "media": "jardin",
   "title": "Kiri’s Kindergarten",
@@ -222,6 +258,8 @@ export const games=[
  {
   "n": 21,
   "id": "kiri-friends",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/kiri-friends/",
   "media": "21",
   "title": "Kiri & the 20 Moons",
@@ -235,6 +273,8 @@ export const games=[
  {
   "n": 22,
   "id": "kiri",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/kiri/",
   "media": "kiri",
   "title": "Kiri & the 12 Moons",
@@ -248,6 +288,8 @@ export const games=[
  {
   "n": 26,
   "id": "echoes",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/echoes/",
   "media": "ecos",
   "title": "Goku • Echoes of Time",
@@ -260,6 +302,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-platform",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=platform",
   "media": "salto",
   "title": "Digital Jump",
@@ -272,6 +316,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-sky",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=sky",
   "media": "vuelo",
   "title": "Patamon Flight",
@@ -284,6 +330,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-orders",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=orders",
   "media": "pedidos",
   "title": "Digi Orders",
@@ -296,6 +344,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-maze",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=maze",
   "media": "laberinto",
   "title": "Neon Maze",
@@ -308,6 +358,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-gems",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=gems",
   "media": "cadena",
   "title": "Gem Chains",
@@ -320,6 +372,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-memory",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=memory",
   "media": "memodigi",
   "title": "Digi Pairs",
@@ -332,6 +386,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-defense",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=defense",
   "media": "orbital",
   "title": "Orbital Attack",
@@ -344,6 +400,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-duel",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=duel",
   "media": "cartas",
   "title": "Card Duel",
@@ -356,6 +414,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-snake",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=snake",
   "media": "gusano",
   "title": "Data Worm",
@@ -368,6 +428,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-circuit",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=circuit",
   "media": "circuito",
   "title": "Digi Circuit",
@@ -380,6 +442,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-tower",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=tower",
   "media": "portal",
   "title": "Portal Defense",
@@ -392,6 +456,8 @@ export const games=[
  {
   "n": 27,
   "id": "digi-fishing",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/digimon-arcade/?game=fishing",
   "media": "pesca",
   "title": "Digital Fishing",
@@ -404,6 +470,8 @@ export const games=[
  {
   "n": 28,
   "id": "fruit-rush",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/fruit-rush/",
   "media": "fruta",
   "title": "Fruit Rush 3D",
@@ -416,6 +484,8 @@ export const games=[
  {
   "n": 29,
   "id": "routes",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/routes/",
   "media": "rutas",
   "title": "Digital World Routes",
@@ -428,6 +498,8 @@ export const games=[
  {
   "n": 30,
   "id": "chronicles-ds-2",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/chronicles-ds-2/",
   "media": "30",
   "title": "Digital Chronicles DS 2",
@@ -441,6 +513,8 @@ export const games=[
  {
   "n": 31,
   "id": "chronicles-ds",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/chronicles-ds/",
   "media": "31",
   "title": "Digital Chronicles DS",
@@ -454,6 +528,8 @@ export const games=[
  {
   "n": 32,
   "id": "chronicles",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/chronicles/",
   "media": "cronicas-digi",
   "title": "Digital Chronicles",
@@ -467,6 +543,8 @@ export const games=[
  {
   "n": 33,
   "id": "ciberbit",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/ciberbit/",
   "media": "ciberbit",
   "title": "CiberBit",
@@ -479,6 +557,8 @@ export const games=[
  {
   "n": 34,
   "id": "gem-duel",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/gem-duel/",
   "media": "gemas",
   "title": "Digimon • Gem Duel",
@@ -491,6 +571,8 @@ export const games=[
  {
   "n": 35,
   "id": "magic-blanket",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/magic-blanket/",
   "media": "pororo",
   "title": "Pororo’s Magic Blanket",
@@ -503,6 +585,8 @@ export const games=[
  {
   "n": 36,
   "id": "luna-friends",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/luna-friends/",
   "media": "36",
   "title": "Luna Park Friends",
@@ -516,6 +600,8 @@ export const games=[
  {
   "n": 37,
   "id": "luna-portal",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/luna-portal/",
   "media": "37",
   "title": "Luna Park Portal",
@@ -529,6 +615,8 @@ export const games=[
  {
   "n": 38,
   "id": "parque-luna",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/parque-luna/",
   "media": "luna",
   "title": "Luna Park",
@@ -542,6 +630,8 @@ export const games=[
  {
   "n": 39,
   "id": "valley",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/valley/",
   "media": "lazos",
   "title": "Valley Bonds",
@@ -554,6 +644,8 @@ export const games=[
  {
   "n": 40,
   "id": "colors",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/colors/",
   "media": "rambla",
   "title": "Color Coast",
@@ -567,6 +659,8 @@ export const games=[
  {
   "n": 41,
   "id": "monse",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/monse/",
   "media": "monse",
   "title": "A Walk with Monse",
@@ -579,6 +673,8 @@ export const games=[
  {
   "n": 42,
   "id": "sunset",
+  "mode": "online",
+  "updated": "2026-12-29",
   "url": "play/sunset/",
   "media": "ocaso",
   "title": "Sunset Drive",
@@ -591,6 +687,8 @@ export const games=[
  {
   "n": 43,
   "id": "sun",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/sun/",
   "media": "bajo-el-sol",
   "title": "Montevideo Under the Sun",
@@ -603,6 +701,8 @@ export const games=[
  {
   "n": 44,
   "id": "snake-way",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/snake-way/",
   "media": "asedio",
   "title": "Siege of Snake Way",
@@ -615,6 +715,8 @@ export const games=[
  {
   "n": 45,
   "id": "tower",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/tower/",
   "media": "guerreros",
   "title": "Warriors Z • The Tower",
@@ -628,6 +730,8 @@ export const games=[
  {
   "n": 46,
   "id": "tower-classic",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/tower-classic/",
   "media": "46",
   "title": "Warriors Z Classic",
@@ -641,6 +745,8 @@ export const games=[
  {
   "n": 47,
   "id": "dragon-trail",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/dragon-trail/",
   "media": "cronicas-z",
   "title": "Goku • Chronicles Z",
@@ -654,6 +760,8 @@ export const games=[
  {
   "n": 48,
   "id": "heather",
+  "mode": "online",
+  "updated": "2026-12-28",
   "url": "play/heather/",
   "media": "brezo",
   "title": "Heather Valley",
@@ -666,6 +774,8 @@ export const games=[
  {
   "n": 50,
   "id": "rally",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/rally/",
   "media": "rally-mvd",
   "title": "Rally Montevideo",
@@ -678,6 +788,8 @@ export const games=[
  {
   "n": 51,
   "id": "bamboo",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/bamboo/",
   "media": "bamboo",
   "title": "Bamboo Rally",
@@ -690,6 +802,8 @@ export const games=[
  {
   "n": 52,
   "id": "bonds",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/bonds/",
   "media": "lazos-digi",
   "title": "Digimon 02 • Bonds",
@@ -702,6 +816,8 @@ export const games=[
  {
   "n": 53,
   "id": "namek",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/namek/",
   "media": "53",
   "title": "The Legend of Namek",
@@ -714,6 +830,8 @@ export const games=[
  {
   "n": 54,
   "id": "studio",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/studio/",
   "media": "54",
   "title": "Dragon Ball Z Scene Studio",
@@ -726,6 +844,8 @@ export const games=[
  {
   "n": 101,
   "id": "goku-sellos",
+  "mode": "online",
+  "updated": "2026-12-02",
   "title": "Goku • Eleven Seals",
   "url": "../../goku-sellos/",
   "media": "once-sellos",
@@ -739,6 +859,8 @@ export const games=[
  {
   "n": 57,
   "id": "cinelab",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/cinelab/",
   "media": "cinelab",
   "title": "CineLab",
@@ -751,6 +873,8 @@ export const games=[
  {
   "n": 59,
   "id": "film-theory",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/film-theory/",
   "media": "59",
   "title": "Film Theory",
@@ -763,6 +887,8 @@ export const games=[
  {
   "n": 60,
   "id": "burger",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/burger/",
   "media": "60",
   "title": "Burger Studio",
@@ -775,6 +901,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-fusion",
+  "mode": "solo",
+  "updated": "2026-11-11",
   "url": "../fusion/index.html",
   "media": "gh-fusion",
   "title": "Fusion Grid",
@@ -787,6 +915,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-ludo",
+  "mode": "local",
+  "updated": "2026-11-11",
   "url": "../ludo/index.html",
   "media": "gh-ludo",
   "title": "Digi Ludo",
@@ -799,6 +929,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-salta",
+  "mode": "solo",
+  "updated": "2026-11-11",
   "url": "../salta/index.html",
   "media": "gh-salta",
   "title": "Jump & Merge",
@@ -811,6 +943,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-lucha",
+  "mode": "local",
+  "updated": "2026-11-11",
   "url": "../lucha/index.html",
   "media": "gh-lucha",
   "title": "Digi Fight",
@@ -823,6 +957,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-tateti",
+  "mode": "local",
+  "updated": "2026-11-11",
   "url": "../tateti/index.html",
   "media": "gh-tateti",
   "title": "Tic-Tac-Toe 4×4",
@@ -835,6 +971,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-aventura",
+  "mode": "solo",
+  "updated": "2026-11-11",
   "url": "../aventura/index.html",
   "media": "gh-aventura",
   "title": "Digital Adventure",
@@ -847,6 +985,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-memoria",
+  "mode": "solo",
+  "updated": "2026-11-11",
   "url": "../memoria/index.html",
   "media": "gh-memoria",
   "title": "Digi Memory",
@@ -859,6 +999,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-quien",
+  "mode": "solo",
+  "updated": "2026-11-11",
   "url": "../quien/index.html",
   "media": "gh-quien",
   "title": "Who’s That Digimon?",
@@ -871,6 +1013,8 @@ export const games=[
  {
   "n": 100,
   "id": "gh-snake",
+  "mode": "solo",
+  "updated": "2026-11-11",
   "url": "../snake/index.html",
   "media": "gh-snake",
   "title": "Digi Snake",
@@ -883,6 +1027,8 @@ export const games=[
  {
   "n": 62,
   "id": "helmet",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/helmet/",
   "media": "62",
   "title": "Helmet Viewer",
@@ -895,6 +1041,8 @@ export const games=[
  {
   "n": 63,
   "id": "kindness",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/kindness/",
   "media": "63",
   "title": "Values Library",
@@ -908,6 +1056,8 @@ export const games=[
  {
   "n": 64,
   "id": "values",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/values/",
   "media": "valores",
   "title": "Learning Values",
@@ -921,6 +1071,8 @@ export const games=[
  {
   "n": 65,
   "id": "palmon",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/palmon/",
   "media": "palmon",
   "title": "Palmon Farm",
@@ -933,6 +1085,8 @@ export const games=[
  {
   "n": 103,
   "id": "amor-rpg",
+  "mode": "solo",
+  "updated": "2026-10-28",
   "title": "AMOR RPG • Lion Valley",
   "url": "../../amor-rpg/",
   "media": "amor-rpg",
@@ -946,6 +1100,8 @@ export const games=[
  {
   "n": 104,
   "id": "amor-fantasia",
+  "mode": "solo",
+  "updated": "2026-10-28",
   "brandDemo": true,
   "title": "AMOR • Garden of Eight",
   "url": "../../amor-fantasia/",
@@ -960,6 +1116,8 @@ export const games=[
  {
   "n": 74,
   "id": "monster-hunt",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/monster-hunt/",
   "media": "monster",
   "title": "Monster Hunt",
@@ -972,6 +1130,8 @@ export const games=[
  {
   "n": 75,
   "id": "monster-mini",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/monster-mini/",
   "media": "75",
   "title": "Monster Hunt Mini",
@@ -985,6 +1145,8 @@ export const games=[
  {
   "n": 76,
   "id": "monster-ar",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/monster-ar/",
   "media": "76",
   "title": "Monster Hunt AR",
@@ -998,6 +1160,8 @@ export const games=[
  {
   "n": 77,
   "id": "monster-logo",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/monster-logo/",
   "media": "77",
   "title": "Logo Hunters",
@@ -1010,6 +1174,8 @@ export const games=[
  {
   "n": 80,
   "id": "animal-run",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/animal-run/",
   "media": "animal-run",
   "title": "Animal Run",
@@ -1022,6 +1188,8 @@ export const games=[
  {
   "n": 97,
   "id": "kingjr",
+  "mode": "solo",
+  "updated": "2026-12-28",
   "url": "play/kingjr/",
   "media": "king",
   "title": "King Jr. Monster Hunter",
@@ -1034,6 +1202,8 @@ export const games=[
  {
   "n": 105,
   "id": "amor",
+  "mode": "solo",
+  "updated": "2026-09-18",
   "brandDemo": true,
   "title": "AMOR • Encounters",
   "url": "../../bloques/amor/index.html",
@@ -1047,6 +1217,8 @@ export const games=[
  {
   "n": 106,
   "id": "huntrix",
+  "mode": "online",
+  "updated": "2026-07-14",
   "title": "Huntrix • Story Mode",
   "url": "../../bloques/hola-platform/games/huntrix-modo-historia/index.html",
   "media": "huntrix",
@@ -1061,6 +1233,8 @@ export const games=[
  {
   "n": 107,
   "id": "nb3",
+  "mode": "online",
+  "updated": "2026-07-14",
   "title": "Numberblocks World 3",
   "url": "../../bloques/hola-platform/games/mundo-numberblocks-3/index.html",
   "media": "nb3",
@@ -1075,6 +1249,8 @@ export const games=[
  {
   "n": 108,
   "id": "nb2",
+  "mode": "online",
+  "updated": "2026-07-13",
   "title": "Numberblocks World 2",
   "url": "../../bloques/hola-platform/games/mundo-numberblocks-2/index.html",
   "media": "nb2",
@@ -1089,6 +1265,8 @@ export const games=[
  {
   "n": 109,
   "id": "fiuma",
+  "mode": "online",
+  "updated": "2026-06-07",
   "title": "Mundo Fiuma",
   "url": "../../bloques/hola-platform/games/mundo-fiuma/index.html",
   "media": "fiuma",
@@ -1103,6 +1281,8 @@ export const games=[
  {
   "n": 110,
   "id": "fiuma2",
+  "mode": "online",
+  "updated": "2026-06-08",
   "title": "Mundo Fiuma 2",
   "url": "../../bloques/hola-platform/games/mundo-fiuma-2/index.html",
   "media": "fiuma2",
@@ -1117,6 +1297,8 @@ export const games=[
  {
   "n": 111,
   "id": "fiuma3",
+  "mode": "online",
+  "updated": "2026-07-12",
   "title": "Mundo Fiuma 3",
   "url": "../../bloques/hola-platform/games/mundo-fiuma-3/index.html",
   "media": "fiuma3",
@@ -1131,6 +1313,8 @@ export const games=[
  {
   "n": 112,
   "id": "sumquest",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Sum Quest",
   "url": "../../bloques/hola-platform/games/mundo-numberblocks/index.html",
   "media": "sumquest",
@@ -1145,6 +1329,8 @@ export const games=[
  {
   "n": 113,
   "id": "territorio",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Mini Territory",
   "url": "../../bloques/hola-platform/games/mini-territorio/index.html",
   "media": "territorio",
@@ -1159,6 +1345,8 @@ export const games=[
  {
   "n": 114,
   "id": "eco",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Echo",
   "url": "../../bloques/hola-platform/games/eco-numberblocks/index.html",
   "media": "eco",
@@ -1173,6 +1361,8 @@ export const games=[
  {
   "n": 115,
   "id": "tateti",
+  "mode": "local",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Tic-Tac-Toe",
   "url": "../../bloques/hola-platform/games/tateti/index.html",
   "media": "tateti",
@@ -1187,6 +1377,8 @@ export const games=[
  {
   "n": 116,
   "id": "copica",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Copycat",
   "url": "../../bloques/hola-platform/games/copica-numberblocks/index.html",
   "media": "copica",
@@ -1201,6 +1393,8 @@ export const games=[
  {
   "n": 117,
   "id": "pianito",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Pocket Piano",
   "url": "../../bloques/hola-platform/games/pianito-online/index.html",
   "media": "pianito",
@@ -1215,6 +1409,8 @@ export const games=[
  {
   "n": 118,
   "id": "subida",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Climb",
   "url": "../../bloques/hola-platform/games/numberblocks-subida/index.html",
   "media": "subida",
@@ -1229,6 +1425,8 @@ export const games=[
  {
   "n": 119,
   "id": "carrera",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Addition Race",
   "url": "../../bloques/hola-platform/games/carrera-sumas/index.html",
   "media": "carrera",
@@ -1243,6 +1441,8 @@ export const games=[
  {
   "n": 120,
   "id": "clasifica",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Sort",
   "url": "../../bloques/hola-platform/games/clasifica-numberblocks/index.html",
   "media": "clasifica",
@@ -1257,6 +1457,8 @@ export const games=[
  {
   "n": 121,
   "id": "nbmemory",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Memory",
   "url": "../../bloques/hola-platform/games/memory-numberblocks/index.html",
   "media": "nbmemory",
@@ -1271,6 +1473,8 @@ export const games=[
  {
   "n": 122,
   "id": "lombriz",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Snake",
   "url": "../../bloques/hola-platform/games/lombriz-numberblocks/index.html",
   "media": "lombriz",
@@ -1285,6 +1489,8 @@ export const games=[
  {
   "n": 123,
   "id": "torre",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Towers",
   "url": "../../bloques/hola-platform/games/torre-numberblocks/index.html",
   "media": "torre",
@@ -1299,6 +1505,8 @@ export const games=[
  {
   "n": 124,
   "id": "neon",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Neon Jump",
   "url": "../../bloques/hola-platform/games/jump-neon/index.html",
   "media": "neon",
@@ -1313,6 +1521,8 @@ export const games=[
  {
   "n": 125,
   "id": "puentes",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Bridges",
   "url": "../../bloques/hola-platform/games/puentes-numberblocks/index.html",
   "media": "puentes",
@@ -1327,6 +1537,8 @@ export const games=[
  {
   "n": 126,
   "id": "dificil",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Numberblocks • Memory Expert",
   "url": "../../bloques/hola-platform/games/memory-numberblocks-dificil/index.html",
   "media": "dificil",
@@ -1341,6 +1553,8 @@ export const games=[
  {
   "n": 127,
   "id": "memory",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Classic Memory",
   "url": "../../bloques/games/memory-clasico/index.html",
   "media": "memory",
@@ -1355,6 +1569,8 @@ export const games=[
  {
   "n": 128,
   "id": "flash",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Lightning Memory",
   "url": "../../bloques/games/memory-relampago/index.html",
   "media": "flash",
@@ -1369,6 +1585,8 @@ export const games=[
  {
   "n": 129,
   "id": "atelier",
+  "mode": "solo",
+  "updated": "2026-06-07",
   "title": "Jump Atelier",
   "url": "../../bloques/games/jump-atelier/index.html",
   "media": "atelier",
@@ -1383,6 +1601,8 @@ export const games=[
  {
   "n": 130,
   "id": "nbjump",
+  "mode": "solo",
+  "updated": "2026-07-12",
   "title": "Numberblock Jump",
   "url": "../../bloques/games/bloques/index.html#jump",
   "media": "nbjump",
@@ -1397,6 +1617,8 @@ export const games=[
  {
   "n": 131,
   "id": "hallownest",
+  "mode": "solo",
+  "updated": "2026-07-12",
   "title": "Hallownest Mini",
   "url": "../../bloques/games/bloques/index.html#hollow",
   "media": "hallownest",
@@ -1411,6 +1633,8 @@ export const games=[
  {
   "n": 132,
   "id": "bloques",
+  "mode": "solo",
+  "updated": "2026-07-12",
   "title": "Bloques",
   "url": "../../bloques/games/bloques/index.html#blocks",
   "media": "bloques",

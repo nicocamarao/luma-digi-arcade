@@ -1,33 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1e">
-<meta name="description" content="Play Luma games in your browser. Discover new adventures, hang out in game rooms and collect prizes.">
+<meta name="description" content="Jugá con amigos, mirá series y descubrí nuevas aventuras en Luma.">
 <meta property="og:title" content="Luma — Play together">
 <meta property="og:image" content="https://nicocamarao.github.io/luma-digi-arcade/luma/hero.webp">
 <link rel="icon" href="media/icon.png">
 <link rel="preload" as="font" href="fonts/outfit.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="fonts/nunito.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="hero.webp">
-<title>Luma • Discover</title>
+<title>Luma • Juegos y series</title>
 <link rel="stylesheet" href="luma.css?v=arc4">
-<script src="app.js?v=stairs1" type="module"></script>
+<link rel="stylesheet" href="series.css?v=tv1">
+<script src="app.js?v=tv1" type="module"></script>
 </head>
 <body>
 <header class="top"><div class="container bar">
 <a class="logo" href="#discover" aria-label="Luma home"><img src="media/logo.png" width="140" height="47" alt="Luma"></a>
-<nav aria-label="Main"></nav>
-<label class="search"><i data-icon="search"></i><input type="search" autocomplete="off" aria-label="Search games" placeholder="Search games…"><kbd>/</kbd></label>
+<nav aria-label="Principal"></nav>
+<label class="search"><i data-icon="search"></i><input type="search" autocomplete="off" aria-label="Buscar juegos" placeholder="Buscar juegos…"><kbd>/</kbd></label>
 <a class="prizes" href="#prizes" aria-label="Prize tray" title="Prize tray"><i data-icon="cup"></i><b>0</b></a>
 <button class="profile" data-action="account" title="My profile" aria-label="My profile" aria-haspopup="dialog"><span class="avatar"></span><span class="accountname">My profile</span><i data-icon="down"></i></button>
 </div></header>
-<main class="container" id="content"><div class="loading">Loading Luma…</div></main>
-<footer class="container"><a href="#discover"><img src="media/logo.png" width="83" alt="Luma"></a><span>Made in Montevideo</span><a href="#videos">Watch Luma</a><a href="#community">Community</a><button data-action="motion">Motion on</button></footer>
+<main class="container" id="content"><div class="loading">Cargando Luma…</div></main>
+<footer class="container"><a href="#discover"><img src="media/logo.png" width="83" alt="Luma"></a><span>Hecho en Montevideo</span><a href="#videos">Videos</a><a href="#community">Comunidad</a><button data-action="motion">Motion on</button></footer>
 <div id="mascot" aria-hidden="true"></div>
 <dialog id="modal"></dialog>
 <div class="notices" aria-live="polite"></div>
-<noscript>Enable JavaScript to play on Luma.</noscript>
+<noscript>Activá JavaScript para disfrutar de Luma.</noscript>
 </body></html>
