@@ -965,9 +965,21 @@ function buildTransit(A){
    }
    for(let v of active)follow(v,p,dt,all,walking)
    for(let v of objects)if(!active.includes(v))recycle(v)
-   for(let v of active)pointAt(assigned(v),v,city?.038:.021)
+   for(let v of active){const g=assigned(v);g.visible=true;pointAt(g,v,city?.038:.021)}
    active.sort((a,b)=>distance(a,p)-distance(b,p))
    objects.length=0;objects.push(...active);nearby=active
  }
- return {update,hail,take,release,hide,meeting,clearCall,syncPeer,vehicles:()=>nearby}
+ function mirrorTraffic(rows,x,z){
+   for(let v of nearby){
+     if(!v.obj)continue
+     const a=rows.find(a=>a[0]&&a[1]===v.id)
+     if(!a){if(Math.hypot(v.x-x,v.z-z)<38)v.obj.visible=false;continue}
+     pointAt(v.obj,{x:a[2],z:a[3],yaw:a[4]},city?.038:.021)
+   }
+   for(let a of rows)if(a[0]&&!nearby.some(v=>v.id===a[1])){
+     const v=fleet.find(v=>v.id===a[1])
+     if(v&&!v.taken&&!v.rider)pointAt(assigned(v),{x:a[2],z:a[3],yaw:a[4]},city?.038:.021)
+   }
+ }
+ return {mirrorTraffic,update,hail,take,release,hide,meeting,clearCall,syncPeer,vehicles:()=>nearby}
 }

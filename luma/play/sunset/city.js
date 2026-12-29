@@ -1971,5 +1971,5 @@ function makeAnnexFacade(){
   visible.forEach((d,i)=>sign(i,d))
  }
  update(spawn.x,spawn.z,0);
- return {spawn,exit,doors,pads,spots,stalls,garages,npcs,cars,plazas8,antel,update,zone,resolve,path,drawRoads,nearDoors,landmarks,streets,districts,streetAt,intersections,drivePath}
+ return {spawn,exit,doors,pads,spots,stalls,garages,npcs,cars,nearestRoad:nearest,plazas8,antel,update,zone,resolve,path,drawRoads,nearDoors,landmarks,streets,districts,streetAt,intersections,drivePath}
 }

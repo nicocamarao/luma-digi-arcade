@@ -314,6 +314,11 @@ body:not(.play) #sdTalk,body.dialog #sdTalk,#sdTalk[hidden]{display:none}
 #sdLoot:before{content:'';display:block;width:11px;height:19px;border:2px solid currentColor;border-radius:3px;background:linear-gradient(160deg,#a7f7ff,#568dcc 80%,transparent 81%);transform:rotate(18deg)}
 @keyframes sdGrab{from{transform:translateY(19px) scale(.74);opacity:0}}
 @media(max-width:740px),(orientation:portrait){#hud #leg{max-width:23vw;font-size:9px;letter-spacing:0}#sdTalk{bottom:31%;font-size:14px;padding:8px;width:58vw}#sdTalk small{font-size:10px}#sdTabs button{padding:8px}#sdTabs{gap:4px}}
+#sdDive:not([hidden]){position:absolute;bottom:max(17.5%,112px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:linear-gradient(130deg,#9cfde1,#68dee9);color:#0e3144;z-index:6;padding:11px 17px;border-radius:30px;font:bold 14px Sans;box-shadow:0 5px 15px #12102060;border:1px solid #dbfff1a6;white-space:nowrap}
+body.sdAtSea #strike{display:none!important}
+body:not(.play) #sdDive,body.dialog #sdDive,body.shot #sdDive,body:has(#sdSheet:not([hidden])) #sdDive{display:none!important}
+@media(max-height:520px){#sdDive:not([hidden]){bottom:8%;font-size:12px;padding:9px 12px}}
+@media(pointer:coarse){#sdDive b{display:none}}
 #sdTaxi:not([hidden]){position:absolute;bottom:max(17.5%,112px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;background:#ffce59;color:#291c2d;z-index:6;padding:10px 17px;border-radius:30px;font:bold 14px Sans;box-shadow:0 5px 15px #12102060}
 body:not(.play) #sdTaxi,body.dialog #sdTaxi,body.shot #sdTaxi{display:none!important}
 @media(max-height:520px){#sdTaxi:not([hidden]){bottom:8%;font-size:12px}}
@@ -455,6 +460,19 @@ body:not(.play) :is(#sdMatrix,#sdMatrixFx),body.dialog :is(#sdMatrix,#sdMatrixFx
 @media(max-aspect-ratio:4/5){#sdMatrix{bottom:calc(clamp(137px,40vmin,185px) + 20px)}}
 @media(max-height:460px){#sdMatrix{padding:6px;bottom:max(2%,env(safe-area-inset-bottom))}#sdMatrix button{height:38px;min-width:38px}#sdMxBar{margin:2px 4px 5px}}
 </style>
+<style>
+#sdDuo{position:absolute;left:50%;top:calc(var(--gap) + env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:8;display:flex;align-items:center;overflow:hidden;background:#111529f5;color:#fff8ed;border:1px solid #86e5d480;border-radius:20px;box-shadow:0 4px 16px #0003;font:bold 12px/1.2 system-ui,sans-serif;white-space:nowrap}
+#sdDuo span{padding:7px 12px;font-variant-numeric:tabular-nums}
+#sdDuo button{padding:9px 13px;color:#15293c;background:#79f5d7;font:inherit;cursor:pointer;border-radius:18px}
+#sdDuo[data-live="1"] button{color:#ffd4ac;background:#ffffff12}
+#sdDuo i{transform-origin:left;position:absolute;bottom:0;height:2px;width:100%;background:#73ffdf}
+#sdDuo[data-live] #sdCoFly{background:#7beade;color:#15273b}
+#sdDuo button[hidden]{display:none!important}
+body:not(.play) #sdDuo,body.dialog #sdDuo,body.shot #sdDuo,#sdDuo[hidden]{display:none!important}
+@media(max-width:740px),(orientation:portrait){#sdDuo{top:calc(var(--gap) + env(safe-area-inset-top) + 148px);font-size:11px}}
+@media(max-height:520px) and (orientation:landscape){#sdDuo{top:calc(var(--gap) + env(safe-area-inset-top) + 48px);font-size:11px}}
+@media(max-width:580px) and (orientation:landscape){#sdDuo{top:121px}}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -500,14 +518,19 @@ body:not(.play) :is(#sdMatrix,#sdMatrixFx),body.dialog :is(#sdMatrix,#sdMatrixFx
  <div id="keys"><kbd>W A S D</kbd> Manejar <kbd>Espacio</kbd> Freno de mano <kbd>C</kbd> Cámara</div>
  <div id="interact">
   <div class="joystick" id="stick" aria-label="Dirección, aceleración y marcha atrás"><div id="knob"><svg id="walkIcon"><use href="#icoRun"/></svg><svg id="wheelIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M3 10h18M4 11l6 4 2 7 2-7 6-4"/><circle cx="12" cy="12" r="2"/></svg></div></div>
-  <button id="run" aria-label="Correr"><svg><use href="#icoRun"/></svg>Correr</button>
+  <button id="run" aria-label="Correr"><svg><use href="#icoRun"/></svg><span id="sdRun9">Correr</span></button>
   <button id="strike" aria-label="Golpear"><svg viewBox="0 0 28 28"><path d="M5 15V8a2 2 0 0 1 4 0v4-7a2 2 0 0 1 4 0v7-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v9l2-3q3-2 3 1l-2 6-4 4v3H9v-4l-4-7Z"/><path d="M21 15h-5l-1 2 3 2M9 22h11"/></svg>Golpe</button>
   <button id="hand" aria-label="Freno de mano"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="8"/><path d="M4 5a12 12 0 0 0 0 16M22 5a12 12 0 0 1 0 16M11 17V9h3a2.5 2.5 0 0 1 0 5h-3"/></svg></button>
   <button id="brake"><svg viewBox="0 0 24 24" style="transform:rotate(90deg)"><use href="#go"/></svg>FRENO</button>
   <button id="gas"><svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><use href="#go"/></svg>GAS</button>
  </div>
 </div>
+<style>
+#sdNav #sdFlyCar{position:absolute;right:0;top:calc(100% + 7px);min-height:37px;padding:7px 12px;background:linear-gradient(145deg,#132539fa,#182035f5);border:1px solid #88f9e69e;box-shadow:0 3px 13px #08131e30;color:#94ffe9;border-radius:13px;font-size:12px;font-weight:750;letter-spacing:.01em;white-space:nowrap}
+#sdNav #sdFlyCar[hidden]{display:none!important}#sdNav #sdFlyCar:hover{background:#114150}
+</style>
 <div id="sdNav" hidden>
+ <button id="sdFlyCar" hidden type="button" aria-keyshortcuts="V" title="Despegar o aterrizar (V)">✈ Volar · V</button>
  <button id="sdOpen" title="Misiones (M)" aria-label="Misiones y destinos">
  <svg viewBox="0 0 24 24"><path d="M8 4H4v16h16V4h-4M8 3h8v4H8Z M8 12l1.5 1.5L12 11M15 12h2M8 17h9"/></svg><b id="sdCount"></b></button>
  <button id="sdGo" title="Ruta automática (Q)"><small id="sdGoal"></small><span id="sdNext"></span></button>
@@ -536,6 +559,7 @@ body:not(.play) :is(#sdMatrix,#sdMatrixFx),body.dialog :is(#sdMatrix,#sdMatrixFx
 </div>
 <div id="sdArrival"><small id="sdSub"></small><b id="sdCity"></b></div>
 <div id="sdTalk" aria-live="polite" hidden><small id="sdWho"></small><b id="sdWords"></b><span id="sdLoot" hidden></span></div>
+<button id="sdDive" hidden type="button" title="Tirarse al agua (J)" aria-keyshortcuts="J"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="9" r="2.3"/><path d="M4 14 10 8 7 5 12 3m-2 5 4 5M2 17q2 2 5 0t5 0 5 0 5 0M2 21q2 2 5 0t5 0 5 0 5 0"/></svg>Tirarse al agua <b>· J</b></button>
 <button id="sdTaxi" hidden aria-label="Llevarme en taxi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6V3h6v3M3 12l3-6h12l3 6v6H3zM2 12h20M5 18v3m14-3v3M6 15h3m6 0h3"/></svg>Llevarme</button>
 
 <button id="sdPeople" aria-label="Hablar con la persona" hidden>Hablar</button>
@@ -550,6 +574,7 @@ body:not(.play) :is(#sdMatrix,#sdMatrixFx),body.dialog :is(#sdMatrix,#sdMatrixFx
   <button id="sdCopy" hidden>Copiar enlace de invitación</button>
   <button id="sdCreate">Crear sala</button>
   <div id="sdEnter"><input type="text" inputmode="text" autocomplete="off" id="sdCode" aria-label="Código de sala" placeholder="Código de sala" maxlength="16"><button id="sdJoin">Unirme</button></div>
+  <small>Acercate a tu amigo para llevarlo a caballito o subir a su auto. Cambian de turno cada 20 s.</small>
   <button id="sdMeet" hidden>Ir con mi amigo</button>
   <button id="sdDisconnect" hidden>Salir de la sala</button>
   <p>Solo compartí el código con tu amigo. Entren a Mundo libre para verse. Desde Misiones → Amigos podés ir a su encuentro o subirte a su ómnibus. Cada uno conserva su partida.</p>
@@ -559,6 +584,7 @@ body:not(.play) :is(#sdMatrix,#sdMatrixFx),body.dialog :is(#sdMatrix,#sdMatrixFx
 <div id="sdCoin" hidden><b>¿Una moneda?</b><div><button id="sdCoinGive">E · Dar $1</button><button id="sdCoinNo">Seguir</button></div></div>
 <div id="sdFiesta" hidden></div>
 
+<div id="sdDuo" hidden><span id="sdTurn"></span><button id="sdCoFly" type="button" hidden></button><button id="sdShare" type="button"></button><i id="sdTime"></i></div>
 <nav id="tools">
 <button id="sound" class="round" aria-label="Silenciar" title="Sonido"><svg><use href="#volume"/></svg></button>
 <button id="cam" class="round playOnly" aria-label="Cambiar cámara" title="Cámara"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -716,21 +742,21 @@ void hit(double otherSpeed) {
 }
 </script>
 <script src="three.js"></script>
-<script src="city.js?v=8"></script>
-<script src="landmarks.js?v=8"></script>
-<script src="venues.js?v=8"></script>
-<script src="coast.js?v=8"></script>
-<script src="transit.js?v=8"></script>
-<script src="driver.js?v=8"></script>
-<script src="shore.js?v=8"></script>
-<script src="atlas.js?v=8"></script>
-<script src="ayudas.js?v=8"></script>
-<script src="feria.js?v=8"></script>
-<script src="buses.js?v=8"></script>
-<script src="danza.js?v=8"></script>
-<script src="amigos.js?v=8"></script>
-<script src="story.js?v=8"></script>
-<script src="rambla.js?v=8"></script>
+<script src="city.js?v=9"></script>
+<script src="landmarks.js?v=9"></script>
+<script src="venues.js?v=9"></script>
+<script src="coast.js?v=9"></script>
+<script src="transit.js?v=9"></script>
+<script src="driver.js?v=9"></script>
+<script src="shore.js?v=9"></script>
+<script src="atlas.js?v=9"></script>
+<script src="ayudas.js?v=9"></script>
+<script src="feria.js?v=9"></script>
+<script src="buses.js?v=9"></script>
+<script src="danza.js?v=9"></script>
+<script src="amigos.js?v=9"></script>
+<script src="story.js?v=9"></script>
+<script src="rambla.js?v=9"></script>
 <script type="text/plain" id="licenses">Three.js | Copyright 2010-2023 Three.js Authors. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

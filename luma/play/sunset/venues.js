@@ -395,34 +395,291 @@ function buildVenue(A,kind){
    neon(warm,bx,1.046,bz+.434,3.68,.03,.02)
    block(bx,bz-.91,3.93,2.71)
    waiter=person('clerk',2);pose(waiter,1.05,.31,P)
+   // Per order, build only the selected dish or glass. Everything is owned by
+   // one disposable group and shared by the villa and the yacht service.
+   const dishes=[
+     ['Chivito canadiense','Lomo, jamón, huevo y tomate','chivito',0x88442a,.117],
+     ['Pizza margarita','Tomate, muzzarella y albahaca','pizza',0xe64428,.038],
+     ['Sushi de salmón','Tres nigiris con sésamo','sushi',0xfa8555,.059],
+     ['Milanesa napolitana','Salsa, muzzarella y papas fritas','milanesa',0xf5b541,.053],
+     ['Empanadas criollas','Carne a cuchillo y cebolla','empanada',0xd98a39,.06],
+     ['Choripán','Pan de campo y chimichurri','chori',0xa54425,.087],
+     ['Asado de tira','A las brasas con morrones','asado',0x763926,.047],
+     ['Hamburguesa doble','Doble cheddar y pepinillos','burger',0xd67228,.131],
+     ['Ravioles de ricota','Tuco casero y parmesano','pasta',0xee994a,.045],
+     ['Ensalada caprese','Tomate fresco, albahaca y oliva','caprese',0xd63127,.05],
+     ['Brochetas de pollo','Morrón, cebolla y limón','brocheta',0xd9913a,.05],
+     ['Pescado a la plancha','Corvina, limón y perejil','pescado',0xefd29b,.051],
+     ['Fainá de orillo','De garbanzos con pimienta negra','faina',0xe4ae4a,.04],
+     ['Torta frita','Recién hecha, con azúcar','torta',0xd8994c,.038],
+     ['Alfajores de maicena','Dulce de leche y coco','alfajor',0xc87b3f,.066],
+     ['Flan casero','Con caramelo y crema','flan',0xfac66e,.09],
+     ['Helado artesanal','Frutilla, chocolate y crema','helado',0xf69d9d,.095],
+     ['Panqueques','Miel, manteca y arándanos','panqueque',0xdf9950,.084],
+     ['Brownie tibio','Chocolate amargo y nueces','brownie',0x663224,.067],
+     ['Ensalada de frutas','Sandía, naranja, kiwi y uvas','fruta',0xe04235,.07]
+   ]
+   const bar=[
+     ['Limonada con menta','Limón, hojas frescas y hielo','alto',0xcce760,'menta'],
+     ['Daiquiri de frutilla','Frutilla, lima y hielo picado','copa',0xeb3f63,'frutilla'],
+     ['Jugo de naranja','Exprimido en el momento','alto',0xff9115,'naranja'],
+     ['Mate amargo','Calabaza con virola y bombilla','mate',0x829242,'yerba'],
+     ['Espresso doble','Café intenso con crema dorada','taza',0x713d21,'crema'],
+     ['Café con leche','Leche espumada y canela','taza',0xc88a53,'canela'],
+     ['Chocolate caliente','Cacao con malvaviscos','taza',0x592819,'nube'],
+     ['Té negro con limón','En taza de porcelana','taza',0xab5423,'limón'],
+     ['Licuado de banana','Banana, vainilla y leche','alto',0xffdf93,'banana'],
+     ['Batido de frutilla','Leche, crema y frutilla','alto',0xf195a9,'frutilla'],
+     ['Agua con gas','Rodaja de lima y hielo','bajo',0xabe6ee,'lima'],
+     ['Jugo de sandía','Sandía y menta fresca','bajo',0xf03d49,'menta'],
+     ['Pomelada','Pomelo rosado y jengibre','alto',0xff887b,'pomelo'],
+     ['Té helado','Té verde, durazno y hielo','alto',0xd68234,'durazno'],
+     ['Piña colada','Ananá, coco y cereza','copa',0xffedbb,'cereza'],
+     ['Mojito','Lima, hierbabuena y soda','alto',0xb6dd76,'lima'],
+     ['Aperitivo al atardecer','Naranja amarga y soda','copa',0xf5611b,'naranja'],
+     ['Cóctel de arándanos','Arándanos y jugo de uva','copa',0x86488c,'arándano'],
+     ['Licuado verde','Manzana, apio y kiwi','bajo',0x73b04f,'kiwi'],
+     ['Refresco de cola','Con hielo y limón','alto',0x673121,'limón']
+   ]
    function order(food){
-     const options=food?['Chivito canadiense','Pizza margarita','Sushi de salmón']:['Limonada con menta','Daiquiri de frutilla','Jugo de naranja']
-     A.choose(food?'Comidas · menú de la casa':'Barra · elegí un trago',options.map((label,i)=>({label,action(){
-       meal={food,i,label};play('serve');A.toast(label)
-       if(tablet){release(tablet);scene.remove(tablet)}
-       tablet=new T.Group();scene.add(tablet)
-       const item=(g,c,x,y,z)=>mesh(g,c,x,y,z,tablet)
-       function roll(c,r,h,y,top=r,x=0,z=0){return item(new T.CylinderGeometry(top,r,h,24),c,x,y,z)}
-       if(!food){
-         const c=[0xc6dc48,0xf44665,0xff8817][i]
-         roll(0xebf5ee,.047,.023,.011);roll(c,.048,.155,.094,.069)
-         roll(white,.071,.009,.173)
-         roll(0xf7dcc3,.006,.142,.19,.006,.021).rotation.z=-.22
-         roll(0xffd543,.037,.01,.17,.037,-.056).rotation.x=P/2
-       }else if(!i){
-         roll(0xc76c2c,.132,.044,.023);roll(0x698734,.145,.018,.052)
-         roll(0x602620,.138,.044,.078);roll(0xf8bf47,.14,.02,.11)
-         roll(0xb53223,.131,.023,.13);roll(0xe49b4e,.143,.054,.164,.115)
-       }else if(i===1){
-         roll(0xcd702a,.174,.026,.018);roll(0xffca6b,.15,.021,.033)
-         for(let j=0;j<5;j++)roll(0xb7352a,.027,.008,.046,.027,.096*sin(j*1.26),.096*cos(j*1.26))
-       }else{
-         for(let j=-1;j<2;j++){
-           item(new T.BoxGeometry(.07,.055,.123),white,j*.083,.04,0)
-           item(new T.BoxGeometry(.078,.022,.125),0xfb8061,j*.083,.073,0)
-         }
+     const options=food?dishes:bar
+     A.choose(food?'Comidas · '+options.length+' platos':'Barra · '+options.length+' bebidas',options.map(([label,hint,model,color,detail])=>({
+       label,hint,color:food?0xffce83:0x8beee0,
+       action(){
+         if(film)return
+         if(tablet){release(tablet);scene.remove(tablet)}
+         tablet=new T.Group();tablet.name=label;scene.add(tablet)
+         meal={food};makeOrder(model,color,detail)
+         play('serve');A.toast(label)
        }
-     }})))
+     })))
+   }
+   function makeOrder(model,c,detail){
+     const v=(...args)=>new T.Vector3(...args)
+     function part(name,parent=tablet){
+       const g=new T.Group();g.name=name;parent.add(g);return g
+     }
+     const plate=meal.plate=part(meal.food?'Vajilla':'Vaso')
+     let owner=plate
+     const item=(g,col,x,y,z)=>mesh(g,col,x,y,z,owner)
+     const disc=(col,r,h,x,y,z,rt=r)=>item(new T.CylinderGeometry(rt,r,h,28),col,x,y,z)
+     const slab=(col,w,h,d,x,y,z)=>item(new T.BoxGeometry(w,h,d),col,x,y,z)
+     function oval(col,w,h,d,x,y,z){
+       const a=item(new T.SphereGeometry(1,16,10),col,x,y,z);a.scale.set(w,h,d);return a
+     }
+     function rim(col,r,w,y,x=0,z=0){
+       const a=item(new T.TorusGeometry(r,w,8,32),col,x,y,z);a.rotation.x=P/2;return a
+     }
+     function rod(col,r,a,b){
+       const n=a.distanceTo(b),m=a.clone().lerp(b,.5)
+       const o=disc(col,r,n,m.x,m.y,m.z)
+       o.quaternion.setFromUnitVectors(v(0,1,0),b.clone().sub(a).normalize())
+     }
+     function steel(col=0xe2eef4){return new T.MeshStandardMaterial({color:col,roughness:.19,metalness:.53})}
+     const toast=0xb55e29,bun=0xe6a458,red=0xdd3124,gold=0xffbe40,green=0x5c982c,cream=0xffeacd
+     const ring=(n,fn)=>{for(let i=0;i<n;i++)fn(sin(2*P*i/n),cos(2*P*i/n),i)}
+     const leaf=(x,y,z,r=0)=>{oval(green,.019,.004,.009,x,y,z).rotation.y=r}
+     if(!meal.food){
+       const cup=model==='taza',mate=model==='mate',stem=model==='copa',tall=model==='alto'
+       const r=stem?.06:mate?.032:.042,h=stem?.077:tall?.151:mate?.087:.091
+       const rb=stem?.016:tall?.033:mate?.038:.039
+       if(mate){
+         oval(0x8b4924,.052,.057,.052,0,-.049,0)
+         disc(steel(),.034,.021,0,-.009,0,.036)
+         rim(steel(),.048,.003,-.067)
+         disc(c,.032,.012,0,-.006,0)
+         ring(12,(a,b,i)=>oval(i%2?0x64702b:0xa2ad4f,.008,.004,.007,.021*a,.001,.021*b))
+       }else{
+         if(stem){
+           disc(steel(),.043,.006,0,-.158,0,.039)
+           disc(steel(),.005,.083,0,-.116,0,.006)
+         }
+         const porcelain=cup?({crema:ink,canela:teal,nube:0xc24930,'limón':white}[detail]):0
+         const wall=cup?porcelain:new T.MeshStandardMaterial({color:0xf5ffff,roughness:.08,opacity:.21,transparent:true,depthWrite:false})
+         item(new T.CylinderGeometry(r,rb,h,32,1,true),wall,0,-h/2,0)
+         disc(cup?porcelain:0xdbe7e8,rb,.006,0,-h,0)
+         if(cup){
+           const handle=rim(porcelain,.026,.006,-.047,.044,0)
+           handle.rotation.x=0
+         }
+         const liquid=meal.liquid=part('Bebida',plate)
+         liquid.position.y=-h+.004
+         owner=liquid
+         const level=h-.014
+         disc(c,rb-.003,level,0,level/2,0,r-.005)
+         if(cup){
+           if(detail==='crema'||detail==='canela'){
+             disc(detail==='crema'?0xc58242:cream,r-.006,.002,0,level,0)
+             rim(c,.017,.002,level+.001)
+           }else if(detail==='nube')for(let j=-1;j<=1;j++)disc(cream,.009,.014,j*.018,level+.002,j?-.009:.014)
+         }else if(tall||model==='bajo'){
+           for(let j=-1;j<=1;j++)slab(0xd8f7fc,.019,.015,.021,.021*j,level-.003,j?-.008:.02).rotation.set(.4,j*.64,.2)
+         }
+         owner=plate
+       }
+       rim(steel(cup?0xe0ae65:0xe2f3f5),r,.0025,0)
+       const side=-r+.004
+       if(detail==='menta'){
+         for(let j=-1;j<2;j++)leaf(side+.013,.012-.003*j,-.012,j*1.1)
+       }else if(['frutilla','cereza','arándano'].includes(detail)){
+         const hue=detail==='arándano'?0x483864:0xd42032
+         oval(hue,.014,.017,.014,side,.007,-.004)
+         leaf(side,.024,-.004,.8)
+       }else if(!mate&&!cup||detail==='limón'){
+         const hue=({lima:0x84be34,kiwi:0x90ad34,pomelo:0xf86946,naranja:0xff9822,durazno:0xf39a46})[detail]||0xffdc45
+         disc(hue,.026,.006,side,.005,-.006).rotation.x=P/2
+         disc(cream,.021,.007,side,.005,-.006).rotation.x=P/2
+         disc(hue,.019,.008,side,.005,-.006).rotation.x=P/2
+       }
+       // Exact drinking point relative to each vessel. Cups meet the lips
+       // at the near rim, a mate at the end of its own metal straw.
+       meal.cup=cup;meal.foot=stem?.161:mate?.106:h+.003
+       meal.tip=cup?v(0,.0025,r):v(.002,mate?.111:.091,.034)
+       if(!cup){
+         const base=v(.008,-h*.56,-.015),tip=meal.tip
+         rod(mate?steel():cream,.0039,base,tip)
+         rod(mate?steel(0xf6c772):rose,.0043,base.clone().lerp(tip,.85),base.clone().lerp(tip,.93))
+       }
+       meal.grip=v(stem?.015:r+.016,stem?-.111:-.052,.003)
+       meal.tool=plate
+     }else{
+       disc(0xf5eedc,.126,.012,0,.004,0,.15)
+       rim(0xfff6ed,.139,.012,.009)
+       rim(steel(brass),.148,.0018,.016)
+       rim(0x1d8981,.122,.002,.011)
+       if(model==='chivito'||model==='burger'){
+         const burger=model==='burger'
+         disc(toast,.081,.023,0,.022,0,.088)
+         disc(green,.094,.011,0,.037,0)
+         disc(0x642817,.084,.023,0,.052,0)
+         slab(gold,.138,.009,.138,0,.066,0).rotation.y=.31
+         disc(burger?0x682d1e:0xe68b74,.085,burger?.02:.012,0,.078,0)
+         for(let j=-1;j<=1;j++)disc(burger?green:red,.031,.007,j*.045,burger?.091:.086,j?-.022:.031)
+         if(!burger){disc(cream,.048,.009,0,.091,0);disc(gold,.022,.012,0,.095,0)}
+         oval(bun,.089,.031,.089,0,.103,0)
+         ring(10,(a,b)=>oval(cream,.005,.0018,.002,.048*a,.129,.048*b))
+       }else if(model==='pizza'||model==='faina'){
+         disc(bun,.118,.024,0,.022,0)
+         if(model==='pizza'){
+           rim(toast,.113,.01,.031)
+           disc(red,.105,.007,0,.035,0)
+           disc(0xffdb85,.1,.006,0,.039,0)
+           ring(6,(a,b,i)=>{disc(c,.023,.005,.066*a,.043,.066*b);leaf(a*.038,.046,b*.038,i)})
+         }else ring(16,(a,b,i)=>oval(i%2?0x643221:toast,.004,.002,.003,a*(.037+i*.005),.034,b*(.037+i*.005)))
+         for(let j=0;j<3;j++)slab(toast,.233,.002,.0014,0,model==='pizza'?.042:.034,0).rotation.y=j*P/3
+       }else if(model==='sushi'){
+         for(let j=-1;j<=1;j++){
+           oval(white,.031,.022,.057,j*.07,.032,0)
+           slab(c,.063,.014,.108,j*.07,.054,0)
+           for(let i=-1;i<=1;i++)slab(cream,.054,.002,.003,j*.07,.062,i*.028).rotation.y=.45
+           slab(0x213b28,.064,.016,.017,j*.07,.055,0)
+         }
+       }else if(model==='milanesa'){
+         oval(0xbb6925,.108,.019,.068,0,.031,-.019)
+         oval(red,.096,.009,.057,0,.046,-.019)
+         oval(cream,.091,.007,.052,0,.052,-.019)
+         leaf(0,.059,-.015,.5)
+         for(let j=0;j<10;j++)slab(j%2?gold:bun,.066,.009,.011,.012*j-.055,.018+.004*j,.06).rotation.y=sin(j)*.99
+       }else if(model==='empanada'){
+         for(let j=-1;j<=1;j++){
+           oval(c,.033,.029,.066,j*.072,.031,0)
+           for(let k=-3;k<=3;k++)oval(bun,.011,.007,.01,j*.072+.012,.058-.002*k*k,.017*k).rotation.z=.4*k
+         }
+       }else if(model==='chori'){
+         for(let j of [-1,1])oval(bun,.104,.035,.036,0,.046,.027*j)
+         oval(c,.122,.027,.027,0,.068,0)
+         for(let j=-3;j<=3;j++)leaf(j*.026,.092,.007*sin(j),j)
+       }else if(model==='asado'){
+         for(let j=-1;j<=1;j++){
+           slab(c,.175,.035,.051,0,.028,j*.059)
+           disc(cream,.016,.003,.061,.046,j*.059)
+           for(let i=-2;i<=2;i++)slab(0x431f1a,.006,.003,.042,i*.024-.021,.046,j*.059).rotation.y=-.23
+           slab(j?red:green,.021,.022,.042,-.104,.021,j*.044).rotation.y=j*.45
+         }
+       }else if(model==='pasta'||model==='caprese'){
+         const pasta=model==='pasta'
+         if(pasta)disc(red,.108,.009,0,.015,0)
+         ring(8,(a,b,i)=>{
+           if(pasta){
+             slab(0xffdc96,.047,.017,.047,.077*a,.031,.077*b).rotation.y=i*P/4
+             oval(0xf5c26e,.021,.012,.021,.077*a,.039,.077*b)
+           }else{
+             disc(red,.038,.012,.077*a,.017,.077*b)
+             disc(cream,.032,.014,.073*a,.03,.073*b)
+             leaf(.077*a,.04,.077*b,i)
+           }
+         })
+         disc(pasta?cream:red,.03,.014,0,.023,0)
+         leaf(0,.033,0,.5)
+       }else if(model==='brocheta'){
+         for(let j=-1;j<=1;j++){
+           slab(oak,.228,.006,.006,0,.03,j*.057)
+           for(let i=-2;i<=2;i++)slab(i%2?(i<0?red:green):c,.033,.04,.043,i*.035,.031,j*.057).rotation.x=i*.31
+         }
+       }else if(model==='pescado'){
+         oval(c,.116,.022,.054,0,.032,0)
+         for(let j=-2;j<=2;j++)slab(toast,.005,.003,.059,j*.027,.054-.001*j*j,0).rotation.y=.38
+         for(let j of [-1,1]){
+           disc(0xffd339,.031,.009,.008,.018,j*.081)
+           disc(cream,.026,.004,.008,.023,j*.081)
+           leaf(-.045,.025,j*.063,j)
+         }
+       }else if(model==='torta'){
+         rim(c,.063,.046,.032).scale.z=.44
+         ring(14,(a,b)=>oval(white,.004,.002,.003,a*.063,.052,b*.063))
+       }else if(model==='alfajor'){
+         for(let j=-1;j<=1;j++){
+           disc(c,.036,.016,j*.078,.038,0)
+           for(let k of [-1,1])disc(0xf5c77d,.038,.019,j*.078,.038+k*.017,0)
+           ring(6,(a,b)=>oval(white,.004,.006,.004,j*.078+.035*a,.038,.035*b))
+         }
+       }else if(model==='flan'){
+         disc(0xb4551b,.096,.005,0,.013,0)
+         disc(c,.076,.072,0,.051,0,.055)
+         disc(0xad4319,.054,.008,0,.091,0)
+         for(let i=0;i<3;i++)disc(white,.026-i*.007,.012,0,.099+i*.012,0)
+       }else if(model==='helado'){
+         disc(toast,.059,.039,0,.031,0,.096)
+         ring(3,(a,b,i)=>oval([c,white,0x723424][i],.045,.044,.045,.045*a,.062,.045*b))
+         slab(bun,.04,.09,.012,.043,.094,.006).rotation.z=-.31
+         oval(red,.014,.014,.014,0,.102,.028)
+       }else if(model==='panqueque'){
+         for(let i=0;i<4;i++){
+           disc(bun,.097,.015,0,.017+i*.017,0)
+           disc(toast,.094,.004,0,.025+i*.017,0)
+         }
+         disc(c,.081,.003,0,.079,0)
+         slab(0xffdb71,.042,.012,.04,0,.086,0).rotation.y=.45
+         ring(7,(a,b)=>oval(0x41385f,.011,.011,.011,a*.054,.091,b*.054))
+       }else if(model==='brownie'){
+         for(let j of [-1,1]){
+           slab(c,.074,.045,.122,j*.041,.033,0)
+           slab(0x49211b,.074,.009,.122,j*.041,.06,0)
+           for(let k=-1;k<=1;k++)oval(bun,.012,.005,.009,j*.041,.067,k*.034)
+         }
+       }else{
+         ring(18,(a,b,i)=>oval([c,green,0x653356,0xff9931][i%4],.022,.021,.022,a*(.025+i*.004),.057-.0014*i,b*(.025+i*.004)))
+         leaf(0,.081,0,.9)
+       }
+       // The plate stays in the left hand. The right hand lifts just one
+       // bite, not the entire dish. Local origin = front of the bite.
+       const spoon=['flan','helado','fruta'].includes(model)
+       meal.lift=detail
+       owner=meal.tool=part(spoon?'Cuchara':'Tenedor')
+       const silver=steel()
+       slab(silver,.012,.005,.155,0,-.012,-.12)
+       if(spoon)oval(steel(),.018,.005,.029,0,-.012,-.032)
+       else{
+         slab(steel(),.026,.004,.015,0,-.012,-.048)
+         for(let j=-1;j<=1;j++)slab(steel(),.004,.004,.035,.01*j,-.012,-.026)
+       }
+       owner=meal.bite=part('Bocado',meal.tool)
+       oval(c,.016,.012,.017,0,0,-.017)
+       oval(['asado','chori','caprese'].includes(model)?green:cream,.01,.004,.01,0,.01,-.02)
+       meal.tip=v(0,0,0);meal.grip=v(.012,-.014,-.15)
+     }
+     const marker=part('Contacto',meal.tool)
+     marker.position.copy(meal.tip);meal.tip=marker.position
    }
    spot('drink','Pedir un trago',2.14,1.13,()=>order(false))
    spot('food','Pedir comida',5.02,1.15,()=>order(true))
@@ -469,23 +726,67 @@ function buildVenue(A,kind){
      b[j+4].rotation.set(.98+.42*cos(q*2),.05,-s*.26)
    }
  }
+ // Solve in the chest's coordinates so the same reach works with the
+ // different builds of the waiter and player. The wrist is offset to hit
+ // the middle of the skinned palm instead of the wrist joint.
+ function serveReach(rig,arm,point,rotation,weight=1){
+   if(weight<=0)return
+   const upper=rig[arm],fore=rig[arm+1],hand=rig[arm+2],chest=upper.parent,side=arm===8?-1:1
+   const q=chest.getWorldQuaternion(new T.Quaternion()).invert().multiply(rotation)
+   const wrist=chest.worldToLocal(point.clone()).sub(new T.Vector3(side*.003,-.058,-.006).applyQuaternion(q))
+   const axis=wrist.sub(upper.position),a=fore.position.length(),b=hand.position.length()
+   const d=clamp(axis.length(),abs(a-b)+.001,a+b-.001)
+   axis.normalize()
+   const pole=new T.Vector3(side*.56,-.85,.18)
+   pole.addScaledVector(axis,-pole.dot(axis)).normalize()
+   const along=(d*d+a*a-b*b)/(2*d)
+   const elbow=axis.clone().multiplyScalar(along).addScaledVector(pole,Math.sqrt(max(0,a*a-along*along)))
+   const u=new T.Quaternion().setFromUnitVectors(fore.position.clone().normalize(),elbow.clone().normalize())
+   const inv=u.clone().invert()
+   const f=new T.Quaternion().setFromUnitVectors(hand.position.clone().normalize(),axis.multiplyScalar(d).sub(elbow).normalize().applyQuaternion(inv))
+   upper.quaternion.slerp(u,weight);fore.quaternion.slerp(f,weight)
+   hand.quaternion.slerp(q.premultiply(inv).premultiply(f.invert()),weight)
+ }
  function service(x,z){
-   let a=ease(elapsed/1.74),b=ease((elapsed-1.6)/.55),c=ease((elapsed-2.52)/1.02)-ease((elapsed-4)/.84)
-   const retreat=ease((elapsed-2.15)/1.03),wx=1.05+(x-.91-1.05)*a-.21*retreat,wz=.31+(z-.11-.31)*ease(elapsed/.61)+.79*retreat
-   pose(waiter,wx,wz,Math.atan2(x-wx,wz-z),0,elapsed<1.6?1.25:(retreat>0&&retreat<1?.73:0),t*8)
-   pose(hero,x,z,-.14*P)
+   const v=(...p)=>new T.Vector3(...p),at=(o,...p)=>o.localToWorld(v(...p))
+   const {plate,tool,food,cup,liquid,bite,tip,grip}=meal
+   const a=ease(elapsed/1.59),pass=ease((elapsed-1.44)/.77),retreat=ease((elapsed-2.15)/1.16)
+   const lift=ease((elapsed-2.51)/.95)-ease((elapsed-4.05)/.86),taste=ease((elapsed-3.62)/.33)
+   const wx=x-.89-max(0,x-1.94)*(1-a)-.86*retreat
+   const wz=.36+(max(.36,z)-.36)*ease(elapsed/.68)-min(.66,max(0,z-.36))*retreat
+   pose(waiter,wx,wz,Math.atan2(x-wx,wz-z),0,a<1?1.36:(retreat>0&&retreat<1?.72:0),t*8)
+   pose(hero,x,z,-1.39)
    const wb=bones(waiter),hb=bones(hero)
    if(!wb||!hb)return
-   wb[8].rotation.x=.26;wb[9].rotation.x=1.26-.97*b
-   wb[14].rotation.x=.28;wb[15].rotation.x=1.21-.91*b
-   hb[8].rotation.set(.51*b+.16*c,-.44*c,-.05*(1-c),'YXZ');hb[9].rotation.set(1.16*b+1.04*c,0,0)
-   hb[4].rotation.x=.17*b+(meal.food?.11:-.23)*c
-   const from=wb[10].getWorldPosition(new T.Vector3()),to=hb[10].getWorldPosition(new T.Vector3())
-   from.lerp(to,b);tablet.position.copy(from);tablet.position.y+=.015
-   const mouth=hb[4].getWorldPosition(new T.Vector3())
-   mouth.x-=.119;mouth.y-=meal.food?.079:.088;mouth.z-=.135
-   tablet.position.lerp(mouth,c*.77);tablet.rotation.x=c*(meal.food?.185:.58)
-   tablet.scale.setScalar((meal.food?.67:.90)*(1-.52*ease((elapsed-3.8)/.3)));tablet.visible=true
+   hb[4].rotation.x+=-.16*pass+(food?.065:cup?.36:.17)*lift-.032*taste*sin(14*elapsed)
+   hb[4].rotation.y*=.54
+   // Bind-space lips at (0,1.585,-.107), head pivot at (0,1.567,-.004).
+   // localToWorld samples the actual animated head, including breathing.
+   const mouth=at(hb[4],0,.018,-.103)
+   tablet.visible=true
+   plate.position.copy(at(waiter,food?.101:-.124,food?1.197:1.265,-.4))
+     .lerp(at(hero,food?-.124:.127,food?1.197:1.27,-.352),pass)
+   plate.rotation.set(0,hero.rotation.y,0)
+   if(food){
+     const pick=ease((elapsed-1.55)/.90)
+     tool.position.copy(at(hero,.192,1.14,-.23)).lerp(at(hero,-.037,1.201+meal.lift,-.326),pick)
+     tool.rotation.set(.46-.84*lift,hero.rotation.y-.75+.17*lift,.06*lift,'YXZ')
+     bite.scale.setScalar(ease((elapsed-2.39)/.15)*(1-taste))
+     bite.visible=bite.scale.x>.001
+   }else{
+     tool.rotation.set((cup?.36:.086)*lift,hero.rotation.y-.13*lift,0,'YXZ')
+     if(liquid)liquid.scale.y=1-.19*taste
+   }
+   // Keep the end of the straw, cup rim or bite exactly at the lips
+   // for the whole contact phase, even as the head tilts.
+   tool.position.lerp(mouth.sub(tip.clone().applyQuaternion(tool.quaternion)),lift)
+   const turn=(actor,angles)=>actor.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(...angles,'YXZ')))
+   const deliver=at(plate,0,food?-.041:-meal.foot-.04,-.009)
+   serveReach(wb,food?14:8,deliver,turn(waiter,[0,food?-.6:.6,food?-P/2:P/2]),1-ease((elapsed-1.84)/.39))
+   const ready=ease((elapsed-1.06)/.75)
+   if(food)serveReach(hb,8,at(plate,-.035,-.041,.024),turn(hero,[0,.77,P/2]),ready)
+   const palm=tool.localToWorld(grip.clone())
+   serveReach(hb,14,palm,turn(hero,[1.78+.44*lift,.75+.12*lift,-.18]),food?1:ready)
  }
  const foam=[]
  if(club)for(let i=0;i<6;i++){
@@ -612,8 +913,13 @@ function buildVenue(A,kind){
      return eye(4.53+3*a,6.7+3*a,2.53+2*a,-.93,.23,-2.01,59)
    }
    if(film==='serve'){
-     let q=ease((elapsed-1.77)/1.11)
-     return eye(x-.84-q*.97,1.83-.22*q,z-2.88+q*2.12,x-.53+.46*q,1.19+.22*q,z,50-q*7)
+     // Open on the waiter and dolly to an unobstructed three-quarter view.
+     const q=ease((elapsed-1.53)/1.33),gap=x-waiter.position.x
+     const wide=max(2.55,(gap+.89)/max(.47,cam.aspect*(p?1.24:.95)))
+     const close=1+max(0,.55-cam.aspect)
+     const mid=gap*.5*(1-q)+.133*q
+     return eye(x-mid-q*.986*close,1.9-.19*q,z+wide*(1-q)+.83*q*close,
+       x-mid,1.17+.26*q,z+.042*q,51-q*10)
    }
    if(film==='dance')return eye(x+2.26*sin(.77*elapsed),1.75,z+2.57*cos(.77*elapsed),x,1.15,z,52)
    if(film==='swim'){

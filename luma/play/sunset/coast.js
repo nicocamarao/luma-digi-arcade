@@ -97,6 +97,14 @@ function craft(A,kind){
    quad(glass,[s*2.65,2.26,-3.7],[s*2.65,2.21,-1.22],[s*2.26,4.52,-.3],[s*2.12,4.52,-2.35],4)
    lamp(s===-1?red:green,s*2.61,4.77,-1)
    loop(0xf96126,s*3.65,2.93,5.46,.38,.089,0,P/2)
+   // Twin swim ladders. Sol always drops the ladder on the open-water side.
+   for(let z of [1.59,2.31]){
+     rod(chrome,[s*4.01,-.61,z],[s*4.01,2.94,z],.043)
+     rod(chrome,[s*3.52,2.94,z],[s*4.01,2.94,z],.044)
+     rod(chrome,[s*3.52,2.94,z],[s*3.52,2.17,z],.041)
+   }
+   for(let j=0;j<9;j++)box(j===8?0xff7729:teak,s*4.01,-.459+.32*j,1.95,.185,.067,.73)
+   box(0x11b2aa,s*3.13,2.166,1.95,.78,.023,.77)
   }
   box(navy,0,.63,9.83,6.45,1.38,.4,1);box(white,0,1.72,9.84,6.88,.84,.39,1)
   label('L U M A    /    P U N T A   D E L   E S T E',0,1.68,10.05,4,.47,0,'#edece3','#183653')
@@ -252,6 +260,10 @@ function buildCoast(A){
   const [d,nx,nz]=shore(p.x,p.z,-r)
   if(d>0){p.x-=d*nx;p.z-=d*nz}
   return p
+ }
+ function wet9(x,z,r=.74){
+   if(shore(x,z,r)[0]<0)return false
+   return !waterObstacles.some(([a,b,c,d])=>x>a-r&&x<b+r&&z>c-r&&z<d+r)
  }
  function resolveWater(x,z,r=10){
   r=clamp(r,5,10)
@@ -508,5 +520,5 @@ function buildCoast(A){
   g.strokeStyle='rgba(255,225,195,.6)';g.lineWidth=5;g.stroke()
  }
  const zone=(x,z)=>z>65?'Faro de Punta del Este':x>47?'Playa Brava':x< -46?z< -50?'Playa Mansa':'Puerto de Punta del Este':'La Península'
- return {spawn:{x:-55,z:-84,yaw:P},dock:{x:-91,z:0},boat:{x:-103,z:0,yaw:-P/2},jet:{x:-55,z:-100,yaw:0},npcs,spots,stalls:[],garages:[],pads:[],doors:[],cars:[],path,drawRoads,zone,resolve,resolveWater,update(x,z,dt){clock.value+=dt}}
+ return {wet9,spawn:{x:-55,z:-84,yaw:P},dock:{x:-91,z:0},boat:{x:-103,z:0,yaw:-P/2},jet:{x:-55,z:-100,yaw:0},npcs,spots,stalls:[],garages:[],pads:[],doors:[],cars:[],path,drawRoads,zone,resolve,resolveWater,update(x,z,dt){clock.value+=dt}}
 }

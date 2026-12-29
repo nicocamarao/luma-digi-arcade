@@ -184,9 +184,9 @@ function crearAyudas({T,G,scene,local,block,sign,offer,award,done,effect,say,toa
      leg.scale.y=1;leg.rotation.set((i===1||i===2?1:-1)*stride+(i%2?trapped*(1.51+.28*sin(time*10+i)):0),0,0)
    }
  }
- dog.userData.pose();return {dog,legs,torso}
+ dog.userData.pose();return {dog,legs,torso,tail,head}
  }
- const {dog,legs,torso}=makeDog(),companion=makeDog().dog
+ const {dog,legs,torso}=makeDog(),{dog:companion,legs:petPaws,torso:petBody,tail:petTail,head:petHead}=makeDog()
  const project=(p,f,r=0,a=p.yaw??turn)=>({x:p.x+f*sin(a)+r*cos(a),z:p.z-f*cos(a)+r*sin(a)})
  const map=(p,a=turn)=>({...p,yaw:a})
  const islandStops={abuela:[],perro:[],pelota:[]}
@@ -298,11 +298,101 @@ function crearAyudas({T,G,scene,local,block,sign,offer,award,done,effect,say,toa
  const stripes=group()
  for(let i=0;i<14;i++)block(stripes,0,0,-(i+.5)/14,2.65,.008,.033,0xe7decd)
  bake(stripes)
+ // Toto lleva el salvavidas plegado sobre el lomo. En el agua se despliega
+ // a nivel de la superficie, independientemente de la profundidad del jugador.
+ const aro=group(companion),arcos=[new T.TorusGeometry(.29,.075,10,9,PI/3),new T.TorusGeometry(.29,.076,10,5,PI/6)]
+ for(let i=0;i<8;i++){
+   const piece=block(aro,0,0,0,1,1,1,i%2?0xfff6dc:0xff5519,false,arcos[i%2])
+   piece.rotation.set(-PI/2,0,Math.floor(i/2)*PI/2+(i%2?PI/3:0))
+ }
+ // Grab tabs at either side of the ring.
+ for(let k of [-1,1])pebble(aro,0x11637b,k*.346,0,-.045,.055,.025,.084)
+ bake(aro);arcos.forEach(g=>g.dispose())
+ const poseToto=companion.userData.pose
+ companion.userData.pose=p=>{
+   poseToto(p)
+   aro.position.set(0,.494,.035)
+   aro.rotation.set(-.04,0,0);aro.scale.set(.42,.51,.46)
+ }
+ companion.userData.swim9=(time,speed=0)=>{
+   const t=time*7
+   companion.children[0].visible=false
+   petBody.position.y=.394+.011*sin(t)
+   petBody.rotation.x=.071
+   aro.position.set(0,.352,.005);aro.rotation.set(.065*cos(t),0,.051*sin(t))
+   aro.scale.set(.97,1,1.24)
+   for(const [i,o] of petPaws.entries()){
+     const a=t+(i===1||i===2?PI:0)
+     o.rotation.x=(i%2?.29:-.64)+(.39+.058*speed)*sin(a)
+     o.scale.y=.85+.14*cos(a)
+   }
+ }
+ // A small, fixed pool keeps the street clear over long sessions. Hidden
+ // companions (e.g. in a car) can have only one pending stop, never a burst.
+ const poopModel=group(),poo=[]
+ shade(poopModel,.32)
+ pebble(poopModel,0x573128,0,.053,0,.157,.066,.128)
+ pebble(poopModel,0x764230,-.014,.11,0,.108,.053,.097)
+ pebble(poopModel,0x955030,.012,.158,0,.07,.042,.058)
+ pebble(poopModel,0x955030,0,.19,0,.028,.054,.03).rotation.z=.54
+ bake(poopModel)
+ let elapsed9=0,spot9=null,index9=0
+ function clean9(){
+   elapsed9=index9=0;spot9=null
+   for(const o of poo)o.removeFromParent()
+ }
+ function pause9(){
+   if(spot9?.placed)elapsed9=max(0,elapsed9-20)
+   spot9=null;elapsed9=min(elapsed9,19.01)
+ }
+ function tick9(dt,hidden){
+   if(!done('perro'))return
+   elapsed9+=dt
+   if(hidden)pause9()
+   for(const o of poo)if(o.parent){
+     const a=o.userData.age+=dt
+     if(a>132)o.removeFromParent()
+     else o.scale.setScalar((.38+.62*ease(a/.22))*ease((132-a)/6))
+   }
+ }
+ function follow9(stage,q,water){
+   const {w}=estado()
+   if(water||w.helping||w.inside||w.boarding||w.car||w.bus||w.kissTime){
+     pause9();return q
+   }
+   if(spot9&&(stage!==spot9.stage||dist(point(),spot9)>12))pause9()
+   if(!spot9&&elapsed9>=19.01)spot9={...q,stage,start:max(19.01,elapsed9-.16),placed:false}
+   if(!spot9)return q
+   const age=elapsed9-spot9.start
+   if(!spot9.placed&&age>=.989){
+     spot9.placed=true
+     const i=index9++%8,obj=poo[i]??=poopModel.clone()
+     local(stage,obj,project(spot9,-.338),spot9.y+.004,spot9.yaw)
+     obj.userData.age=0;obj.scale.setScalar(.38)
+   }
+   if(age>=1.41){
+     elapsed9=max(0,elapsed9-20);spot9=null
+     return q
+   }
+   return {...spot9,speed:0}
+ }
+ function crouch9(q){
+   if(!q.stage)return
+   const age=elapsed9-q.start,s=ease(age/.37)*ease((1.41-age)/.36)
+   petBody.position.y-=.072*s
+   petBody.rotation.x+=.336*s;petTail.rotation.x+=.83*s
+   aro.position.y-=.092*s;aro.rotation.x+=.336*s
+   petHead.rotation.y+=.86*s
+   for(const [i,o] of petPaws.entries()){
+     o.scale.y-=s*(i%2?.064:.42)
+     o.rotation.x+=s*(i%2?-.21:.48)
+   }
+ }
  const all=[woman,boy,dog,companion,hole,ball,ballShade,stripes,...names]
  function reset(){
    const {w}=estado()
    for(let o of all)o.visible=false
-   task=null;said={};recent.clear();lastPlayer=navigation=activeArea=null
+   clean9();task=null;said={};recent.clear();lastPlayer=navigation=activeArea=null
    if(w){w.helping=null;delete w.crossing;delete w.traffic.crossing}
  }
  function sayOnce(key,who,what){
@@ -606,5 +696,5 @@ function crearAyudas({T,G,scene,local,block,sign,offer,award,done,effect,say,toa
    if(w.race||!locate())return
    walkGranny(w);pet(w);soccer(w,d);camera(w)
  }
- return {dog:companion,reset,step,draw,offer:help,route}
+ return {dog:companion,reset,step,draw,offer:help,route,tick9,follow9,crouch9}
 }

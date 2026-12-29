@@ -123,6 +123,8 @@ function clearPolice(){
 }
 function stop(){pilot=null;drop();pace=1;$('sdFast').hidden=true;autoOn=false;way=[];tag='';moveTime=0;$('sdNav').classList.remove('on')}
 function reset(g){
+ riders.clear()
+ mar9.clear()
  sitios8.close()
  body.classList.remove('enJardin')
  portalStart={x:g.w.x,z:-g.w.s,yaw:g.w.yaw};portalHide()
@@ -130,7 +132,9 @@ function reset(g){
  if(w?.boarding)finishBoard()
  resetGang(true);moneda8.reset(true);carnaval8.reset();clearFavor();feria.cancel()
  if(trip)drop();silence();speechEnd=announce=0;arrestLine=false;phone=null;$('sdTalk').hidden=true;cell.visible=juan.visible=hello.visible=false;R.transit?.hide();city?.transit?.hide()
- game=g;w=g.w;w.laneGuard=islandTraffic;w.startStunt=matrixCrash;clearMatrix();stop();driveBoat=cruising=menuOpen=false;seaPhase=0;zoneStamp='';nearDoors=[];zone='R';area=R;room=back=boat=heli=flight=item=aim=alt=null
+ game=g;w=g.w;$('sdFlyCar').hidden=true
+ if(!w.race)w.traffic.filter(c=>c.parked&&!c.own).forEach((c,i)=>{if(i%11===4)c.wings=true})
+ w.laneGuard=islandTraffic;w.startStunt=matrixCrash;clearMatrix();stop();driveBoat=cruising=menuOpen=false;seaPhase=0;zoneStamp='';nearDoors=[];zone='R';area=R;room=back=boat=heli=flight=item=aim=alt=null
  inviteQueue=[];trail=[];jump=touchdown=upper=delay=combo=prevWanted=airTimer=alarm=coolNotice=devastated=smDir=0;queued=[];lastSave=''
  body.classList.remove('shot');$('sdSheet').hidden=true;$('sdNav').hidden=w.race
  for(const a of [city,coast])if(a){a.npcs.forEach(n=>{n.recruited=false;n.down=n.hurt=0});a.cars=a.origCars.map(v=>({...v}))}
@@ -234,6 +238,8 @@ $('sdClose').onclick=close
 $('sdSheet').onclick=e=>{if(e.target===$('sdSheet'))close()}
 $('sdGo').onclick=$('sdRoute').onclick=auto
 function auto(){
+ if(riders.busy()&&!riders.canGuide())return toast('Esperá tu turno o salí del viaje para activar la ruta')
+ if(w.swimming)return mar9.board()
  if(w.airMove){toast('Aterrizá para activar la ruta',1.1);return}
  if(w.airGrace)clearMatrix()
  if(sitios8.active())return sitios8.close()
@@ -347,7 +353,7 @@ function world(fn){
  s.environment=scene.environment;s.fog=new T.FogExp2(0xe6b2a0,.0036)
  const a=fn({...basics,scene:s})
  for(const [i,n] of a.npcs.entries()){n.index=i;n.homeX=n.x;n.homeZ=n.z;n.yaw=i*7.511}
- a.cars=(a.cars||[]).map((p,i)=>({...p,id:2000+i,color:[0xdc6430,0x316298,0xe5d4b2,0x922e28,0x243238,0xedcb41][i%6],damage:0}))
+ a.cars=(a.cars||[]).map((p,i)=>({...p,id:2000+i,wings:i%8===2,color:[0xdc6430,0x316298,0xe5d4b2,0x922e28,0x243238,0xedcb41][i%6],damage:0}))
  a.origCars=a.cars.map(v=>({...v}))
  return Object.assign(a,{scene:s,sun:altSun})
 }
@@ -553,16 +559,273 @@ const partner=actor('player'),friendTag=new T.Group()
 let friendCar,friendStyle=-1,friendPos=null
 sign(friendTag,'AMIGO',0,0,0,1.16,.32,'#11233d','#80f7de')
 function roomId(){return w.inside?'S':zone}
+// The inviter keeps one physics simulation. The two players trade the controls,
+// never their inventory, police record, progress, or local vehicle ownership.
+const riders=(()=>{
+ const box=$('sdDuo'),title=$('sdTurn'),btn=$('sdShare'),bar=$('sdTime')
+ const flyBtn=$('sdCoFly')
+ flyBtn.onclick=()=>toggleWings()
+ const idle={turn:0,pedal:0,hand:false,run:false,view:0}
+ let link=null,controls=idle,prev=null,shadow=null,twin=null,models=null,banned='',lastText='',lastButton=''
+ const busy=()=>!!link, active=()=>link?.role==='follow'||link?.role==='lead'
+ const lead=()=>link?.role==='lead', myTurn=()=>active()&&(lead()===(link.elapsed%40<20))
+ function ready(){return outside()&&!w.inside&&!w.race&&!w.ended&&!w.arrest&&!w.bus&&!w.inRide&&!trip&&(!flight&&!w.flying||link?.car&&flight?.kind==='wing')&&!w.swimming&&!driveBoat&&!w.helping&&!w.kissTime}
+ function seat(){return !link&&ready()&&!!w.car&&!w.boarding&&!w.airMove&&!w.jumpH&&abs(w.v)<3.8}
+ function near(loc){
+   return !link&&loc&&loc.zona===zone&&ready()&&!w.car&&!w.wanted&&!w.boarding&&!loc.bus&&
+    (loc.seat||loc.kind==='foot'&&(!loc.duo||loc.duo.role==='offer'&&loc.duo.key!==banned))&&dist(point(),loc)<(loc.seat?5.6:3.6)
+ }
+ function make(role,key,car){return {role,key,car,elapsed:0,delay:0,seen:false,pause:false}}
+ function ask(loc){
+   if(!near(loc))return false
+   stop();clearKeys()
+   if(loc.seat)link=make('enter',sunsetPair.newRide(),true)
+   else if(loc.duo?.role==='offer')link=make('follow',loc.duo.key,false)
+   else link=make('offer',sunsetPair.newRide(),false)
+   controls=idle;update(loc);return true
+ }
+ function traffic(){
+   const p=point(),a=[]
+   function add(v,k,q){
+     const r=dist(p,q)
+     if(r<94&&Number.isInteger(v.id))a.push({r,v:[k,v.id,round(q.x*100)/100,round(q.z*100)/100,round(v.yaw*1000)/1000,round((v.speed||v.vel||0)*10)/10]})
+   }
+   if(island())for(let v of w.traffic)add(v,0,XZ(v))
+   for(let v of service()?.vehicles()||[])add(v,v.line?2:1,v)
+   return a.sort((a,b)=>a.r-b.r).slice(0,16).map(a=>a.v)
+ }
+ function send(){
+   if(!link)return null
+   const {role,key,car,elapsed}=link,pause=G.menuState()!=='drive'||!!w.boarding||!!document.hidden
+   const base={role,key,car,elapsed,pause,fly:link.fly||0}
+   if(lead())return {...base,steer:w.steer,brake:w.brake,damage:w.car?.damage,carId:w.car?.id,wings:!!w.car?.wings,
+     pitch:w.pitch,roll:w.roll,spin:w.spin,road:traffic()}
+   return role==='follow'?{...base,...(myTurn()&&!pause?controls:idle)}:base
+ }
+ function status(text,action,live=false){
+   box.hidden=false;btn.hidden=false;box.dataset.live=live?'1':'0'
+   if(text!==lastText){title.textContent=text;lastText=text}
+   if(action!==lastButton){btn.textContent=action;lastButton=action}
+   bar.hidden=!live
+   if(live)bar.style.transform='scaleX('+(1-link.elapsed%20/20)+')'
+ }
+ function label(){return flight?myTurn()?'Aterrizar':'En vuelo':!active()?'Cancelar':link.car?'Bajar del auto':'Separarse'}
+ function wingRequest(){
+   if(!active()||!myTurn()||link.pause){toast('Le toca a tu amigo');return false}
+   if(lead())return true
+   link.fly=(abs(link.fly||0)+1)*(flight?-1:1)
+   return false
+ }
+ function update(loc){
+   flyBtn.hidden=!(myTurn()&&link.car&&w.car?.wings&&!w.airMove&&!w.jumpH&&!w.boarding)
+   if(!flyBtn.hidden)flyBtn.textContent=flight?'Aterrizar':'Volar'
+   if(active()){
+     const mine=myTurn(),remaining=Math.ceil(20-link.elapsed%20)
+     const who=flight?mine?'Pilotás vos':'Pilota tu amigo':link.car?mine?'Manejás vos':'Maneja tu amigo':mine?'Llevás a tu amigo':'Te lleva tu amigo'
+     status((link.pause?'En pausa':who)+'  ·  '+remaining+' s',flight?'En vuelo':link.car?'Bajar':'Separarse',true)
+     btn.hidden=!!flight
+   }else if(link)status(link.car?'Subiendo al auto…':'Esperando a tu amigo…','Cancelar')
+   else if(near(loc))loc.seat?status('Auto de tu amigo','Subir juntos'):loc.duo?status('¿Te lleva a caballito?','Aceptar'):status('Tu amigo','Llevar a caballito')
+   else box.hidden=true
+ }
+ function clear(){
+   if(w)w.sharedCar=false
+   if(models)for(const o of models)o.removeFromParent()
+   if(shadow&&w?.car===shadow){w.car=null;w.featured=prev}
+   if(twin&&!twin.list.includes(twin.f))twin.list.push(twin.f)
+   link=prev=shadow=twin=null;controls=idle;box.hidden=true
+ }
+ function leave(message='Fin del paseo'){
+   if(!link)return
+   const guest=link.role==='follow',riding=!!shadow,joined=link.seen
+   if(guest&&riding&&flight?.kind==='wing')land()
+   banned=link.key;clear()
+   if(joined&&guest){
+     const p=point(),off=riding?2.24:1.24
+     p.x+=off*cos(w.yaw);p.z+=off*sin(w.yaw)
+     const pt=area.resolve?area.resolve(p.x,p.z,.4):{x:clamp(p.x,-111,50),z:p.z}
+     w.v=w.lift=w.jumpH=w.roll=w.pitch=w.spin=w.player.speed=0
+     w.view=w.yaw;w.steer=0;w.brake=false
+     moveTo(pt,w.yaw)
+     if(island()){game.sync();game.context()}
+     if(riding)effect('door')
+   }
+   if(!w.ended)toast(message,1.7)
+ }
+ function act(){
+   if(!link)return false
+   if(active()&&flight?.kind==='wing'){toggleWings();return true}
+   if(active()&&link.car&&(abs(w.v)>4||w.airMove||w.jumpH>.1||w.lift>.1)){toast('Frenen antes de bajar');return true}
+   const parkHere=lead()&&link.car
+   leave()
+   if(parkHere&&w.car)park()
+   refresh();return true
+ }
+ btn.onclick=()=>{if(G.menuState()==='drive'&&!menuOpen&&!w.boarding){if(!act())ask(sunsetPair.get());refresh()}}
+ function attach(loc,D){
+   prev=w.featured
+   const list=island()?w.traffic:area.cars
+   const f=list.find(c=>c.id===D.carId&&dist(island()?XZ(c):c,loc)<4)
+   if(f){twin={list,f};list.splice(list.indexOf(f),1)}
+   shadow={id:D.carId,color:loc.color,damage:D.damage,yaw:loc.yaw,wings:D.wings,own:false,parked:false,vel:0,dx:0,ds:0,twist:0,cruise:0}
+   w.car=w.featured=shadow;w.view=w.tilt=w.mode=0;w.impact=null
+   effect('door')
+ }
+ // Send a filtered pose to the second renderer. Only one player simulates
+ // collisions and traffic. Interpolation follows the shortest yaw and road arc.
+ function mirror(dt,loc,D){
+   if(!['R','C','P'].includes(loc.zona)||loc.zona==='P'&&zone!=='P'||zone==='P'&&loc.zona!=='P'||
+       loc.zona==='C'&&(loc.x< -1500||loc.x>2550||loc.z< -1090||loc.z>3960)||loc.zona==='R'&&(loc.x< -125||loc.x>60)){
+     leave('Terminó el recorrido');return w
+   }
+   if(loc.zona!==zone)sceneTo(loc.zona,loc)
+   if(D.car&&!shadow)attach(loc,D)
+   if(shadow){
+     const air=loc.kind==='wing'&&D.wings
+     flight=air?{kind:'wing',h:loc.height,origin:zone}:null
+     w.flying=air;shadow.altitude=air?loc.height:0
+   }
+   const p=point(),catchup=dist(p,loc)>10?1:1-Math.exp(-dt*14)
+   const yaw=w.yaw+wrap(loc.yaw-w.yaw)*catchup
+   moveTo({x:p.x+(loc.x-p.x)*catchup,z:p.z+dz(p,loc)*catchup},yaw,shadow?loc.speed:0)
+   w.t+=dt;w.dt=dt;w.ttl=max(0,w.ttl-dt);w.shake=0;w.flash=0
+   if(shadow){
+     shadow.color=loc.color;shadow.damage=D.damage;shadow.wings=D.wings
+     w.color=loc.color;w.damage=D.damage;w.steer=D.steer;w.brake=D.brake
+     w.lift=loc.height;w.roll=D.roll;w.spin=D.spin;w.pitch=D.pitch
+   }else{w.player.speed=loc.speed;w.player.phase+=dt*loc.speed*3}
+   w.jumpH=flight||shadow&&island()?0:loc.height
+   if(island()){
+     game.sync()
+     const map=new Map(D.road.filter(a=>!a[0]).map(a=>[a[1],a]))
+     for(let f of w.traffic){
+       const a=map.get(f.id)
+       if(!a){if(f.vel)f.s+=dt*f.vel;continue}
+       const dif=nearS(-a[3]-f.s),k=abs(dif)>7||abs(a[2]-f.x)>3?1:catchup
+       f.x+=(a[2]-f.x)*k;f.s+=dif*k;f.yaw+=wrap(a[4]-f.yaw)*k
+     }
+   }else if(zone==='C')w.zone=city.zone(w.x,-w.s)
+   const t=service()
+   t?.update(w.x,-w.s,dt,w.t,false,false,island()?w.traffic:null,{x:w.x,z:-w.s,yaw,width:2,length:4.7,speed:abs(w.v)})
+   t?.mirrorTraffic(D.road,w.x,-w.s)
+   refresh()
+   return w
+ }
+ function step(dt,u){
+   const loc=sunsetPair.get(),D=loc?.duo
+   if(!link&&D?.role==='enter'&&D.key!==banned&&seat()&&zone===loc.zona&&dist(point(),loc)<8){
+     stop();link=make('lead',D.key,true);w.sharedCar=true
+   }
+   if(!link){
+     const result=soloStep(dt,u)
+     if(loc||!box.hidden)update(loc)
+     return result
+   }
+   const end=msg=>{leave(msg);return soloStep(dt,idle)}
+   if(!loc||!ready()||sunsetPair.age()>3500)return end('Se interrumpió el paseo')
+   w.romanceDelay=max(w.romanceDelay||0,1.75)
+   link.delay+=dt
+   if(link.role==='offer'&&D?.role==='offer'&&D.key<link.key){
+     link=make('follow',D.key,false)
+   }
+   if(link.role==='offer'||link.role==='enter'){
+     if(loc.zona!==zone||dist(point(),loc)>8||link.delay>10)return end('Volvé a acercarte a tu amigo')
+     if(D?.key===link.key&&D.role===(link.car?'lead':'follow')){
+       link.role=link.car?'follow':'lead';link.delay=0
+     }else{update(loc);return soloStep(dt,idle)}
+   }
+   if(!D||D.key!==link.key||D.role!==(lead()?'follow':'lead')){
+     if(link.seen||link.delay>4)return end('Tu amigo terminó el paseo')
+     update(loc);return soloStep(dt,idle)
+   }
+   if(!link.seen){effect('chime');link.seen=true}
+   const hadTurn=myTurn()
+   link.pause=D.pause||sunsetPair.age()>720
+   if(lead()){
+     if(link.car!==!!w.car)return end('Fin del paseo')
+     if(!link.pause&&!w.boarding)link.elapsed+=dt
+   }else{
+     if(link.car!==D.car||D.car!==(loc.kind==='car'||loc.kind==='wing'))return end('Fin del paseo')
+     link.elapsed=D.elapsed
+   }
+   w.sharedCar=!!link.car
+   if(hadTurn!==myTurn()){
+     if(autoOn)stop()
+     effect('chime')
+   }
+   update(loc)
+   if(!lead()){
+     controls={turn:u.turn,pedal:u.pedal,hand:!!u.hand,run:!!u.run,view:wrap(w.view)}
+     return mirror(dt,loc,D)
+   }
+   if(D.fly&&D.fly!==link.lastFly){
+     link.lastFly=D.fly
+     if(!myTurn()&&!link.pause&&w.car?.wings&&!!flight!==(D.fly>0))toggleWings(riders)
+   }
+   let command=u
+   if(link.pause){if(autoOn)stop();command=idle}
+   else if(!myTurn()){
+     const a=D.view-w.view
+     command=link.car?{turn:D.turn,pedal:D.pedal,hand:D.hand,run:false}:
+       {turn:D.turn*cos(a)+D.pedal*sin(a),pedal:D.pedal*cos(a)-D.turn*sin(a),run:D.run,hand:false}
+   }
+   const result=soloStep(dt,command)
+   if(link&&(!ready()||link.car!==!!w.car))leave('Fin del paseo')
+   return result
+ }
+ function draw(s,loc){
+   if(models)for(const o of models)o.visible=false
+   if(!active()||!link.seen||!loc||loc.zona!==zone)return false
+   if(!models)models=[actor('player'),actor('player')]
+   const [mine,other]=models
+   mine.children[0].geometry=avatar.children[0].geometry
+   other.children[0].geometry=partner.children[0].geometry
+   const [driver,passenger]=myTurn()?[mine,other]:[other,mine]
+   const p=point(),yaw=w.yaw
+   if(w.car){
+     const car=island()?G.islandHero:extraCars[0]
+     for(const o of models){
+       o.scale.setScalar(.795)
+       actorPose(car,o,{x:o===driver?-.365:.365,y:-.276,z:.07,yaw:0})
+       o.children[1].visible=false
+       const b=o.children[0].skeleton.bones
+       for(let j of [5,11]){
+         b[j].rotation.x=1.35;b[j+1].rotation.x=-.8
+         b[j+3].rotation.x=o===driver?1.02:.28;b[j+4].rotation.x=.48
+       }
+     }
+   }else{
+     avatar.visible=G.islandWalker.visible=false
+     driver.scale.setScalar(1);passenger.scale.setScalar(1);driver.children[1].visible=true;passenger.children[1].visible=false
+     actorPose(s,driver,{...p,yaw,y:w.jumpH||0,phase:w.player.phase,speed:w.player.speed})
+     const q={x:p.x-.338*sin(yaw),z:p.z+.338*cos(yaw)}
+     actorPose(s,passenger,{...q,yaw,y:(w.jumpH||0)+.334+.019*sin(w.player.phase*2)})
+     for(let j of [5,11]){
+       const b=passenger.children[0].skeleton.bones
+       b[j].rotation.x=1.32;b[j].rotation.z=j===5?-.395:.395;b[j+1].rotation.x=-1.45;b[j+2].rotation.x=.085
+       b[j+3].rotation.x=.25;b[j+4].rotation.x=1.23
+     }
+     const base=driver.children[0].skeleton.bones
+     base[1].rotation.x-=.14
+     for(let j of [8,14]){base[j].rotation.x=-.22;base[j+1].rotation.x=1.89}
+   }
+   return true
+ }
+ return {wingRequest,near,seat,send,busy,ask,act,label,clear,step,draw,canGuide:()=>lead()&&myTurn(),info:()=>link}
+})()
+
 function syncMe(){
  if(!w||w.race||w.ended||!['drive','journal','pause'].includes(G.menuState()))return null
  const pos=point()
- return {...pos,yaw:w.yaw,style:d.style||0,zona:roomId(),place:room?.key||'',speed:w.car?w.v:w.player.speed||0,punch:w.player.punch||0,
-    height:flight?.h||w.jumpH||0,kind:flight?.kind||(driveBoat?'yacht':trip?'taxi':w.car?'car':'foot'),color:w.car?.color||0,bus:busRide.snapshot()}
+ return {...pos,duo:riders.send(),seat:riders.seat(),swim:['return','swim'].includes(w.swimming?.mode),wings:!!w.car?.wings,yaw:w.yaw,style:d.style||0,zona:roomId(),place:room?.key||'',speed:w.car?w.v:w.player.speed||0,punch:w.player.punch||0,
+    height:w.swimming?.y??(flight?.h||w.car?.altitude||w.jumpH||w.lift||0),kind:flight?.kind||(driveBoat?'yacht':trip?'taxi':w.car?'car':'foot'),color:w.car?.color||0,bus:busRide.snapshot()}
 }
 function meetFriend(loc){
  close()
+ if(riders.busy())return toast('Ya están juntos')
+ if(loc.kind==='car'&&!loc.seat)return toast('Pedile que frene para poder subir')
  if(!outside()||w.wanted||w.inRide||w.car||w.bus||w.taxi||w.boarding||w.helping||w.arrest||flight)return toast('Buscá a tu amigo a pie y sin persecución')
- if(!['R','C','P'].includes(loc.zona)||loc.kind==='jet'||loc.kind==='heli'||loc.kind==='yacht')return toast('Coordiná un encuentro en la calle')
+ if(!['R','C','P'].includes(loc.zona)||loc.kind==='jet'||loc.kind==='wing'||loc.kind==='heli'||loc.kind==='yacht')return toast('Coordiná un encuentro en la calle')
  if(loc.zona==='P'&&!done('punta'))return toast('Primero desbloqueá Punta del Este')
  if(loc.zona!==zone&&zone==='P')return toast('Volvé a Montevideo en el jet')
  const dest=loc.bus||loc
@@ -576,6 +839,7 @@ function meetFriend(loc){
  else moveTo(p,loc.yaw)
  w.view=loc.yaw
  if(loc.bus&&busRide.join(loc.bus)){refresh();return}
+ if(loc.seat&&riders.ask(loc)){refresh();return}
  toast('¡Llegaste junto a tu amigo!');refresh()
 }
 sunsetPair.bind(syncMe,meetFriend)
@@ -587,21 +851,23 @@ function friendDraw(s){
    partner.children[0].geometry=createActor('player',0,true,(barberLooks[friendStyle]||barberLooks[0])[3]).children[0].geometry
  }
  busRide.peer(same?loc.bus:null,partner)
- if(!same||loc.bus){friendPos=null;return}
+ if(riders.draw(s,loc)||!same||loc.bus){friendPos=null;return}
+ if(zone==='D')s=deckModel
  if(!friendPos||dist(friendPos,loc)>19)friendPos={...loc}
  const p=friendPos,t=1-Math.exp(-max(.005,w.dt)*14)
  p.x+=(loc.x-p.x)*t;p.z+=dz(p,loc)*t;p.yaw+=wrap(loc.yaw-p.yaw)*t
  if(dist(point(),p)>205)return
- if(loc.kind==='car'||loc.kind==='taxi'){
+ if(loc.kind==='car'||loc.kind==='wing'||loc.kind==='taxi'){
    if(!friendCar){friendCar=createCar(loc.color,false);contact(friendCar)}
    friendCar.userData.paint.color.setHex(loc.color)
-   local(s,friendCar,p,.05,p.yaw)
+   local(s,friendCar,p,.05+loc.height,p.yaw);show9(friendCar,!!loc.wings,false,loc.kind==='wing')
    for(let a of friendCar.userData.wheels)a.rotation.x-=loc.speed*(w.dt||0)/.345
  }else{
    partner.children[1].visible=true
-   actorPose(s,partner,{...p,y:loc.height+(room?.height?.(p.x,p.z)||0),phase:w.t*min(14,loc.speed*2.7),speed:loc.speed,punch:loc.punch})
+   actorPose(s,partner,{...p,y:loc.height+(zone==='D'&&!loc.swim&&loc.height===0?2.15:room?.height?.(p.x,p.z)||0),phase:w.t*min(14,loc.speed*2.7),speed:loc.speed,punch:loc.punch})
  }
- local(s,friendTag,p,2.43+loc.height);friendTag.quaternion.copy(camera.quaternion)
+ if(loc.swim&&typeof mar9!=='undefined')mar9.stroke(partner,w.t*4)
+ local(s,friendTag,p,2.43+loc.height+(zone==='D'&&!loc.swim&&loc.height===0?2.15:0));friendTag.quaternion.copy(camera.quaternion)
 }
 
 
@@ -619,6 +885,8 @@ function portalBalance(now=Date.now()){
  }catch{return {day,time,left:0,error:true}}
 }
 function portalLock(){
+ if(riders.busy())return 'Terminá el turno compartido antes de viajar'
+ if(w?.swimming)return 'Volvé al yate para viajar' 
  if(!w||w.ended||w.race||w.arrest)return 'Teletransporte no disponible'
  if(w.inRide)return 'Terminá el paseo antes de viajar'
  if(w.wanted)return 'Perdé a la Policía de Montevideo para usar el teletransporte'
@@ -3897,6 +4165,7 @@ function moveTo(p,yaw=p.yaw??w.yaw,v=0){
  if(w.car&&zone==='R')m.place(w.x,w.s,v,yaw)
 }
 function sceneTo(k,p,keep=false){
+ mar9.clear()
  clearMatrix()
  sitios8.close()
  body.classList.toggle('enJardin',k==='V'&&room?.kind==='jardin')
@@ -4034,8 +4303,208 @@ function helm(){
  choose('A bordo',[
  {label:'Entrar al salón',action:()=>visit('yacht',coast.dock)},
  {label:'Tomar el timón',action(){sceneTo('P',boat);sail()}},
- {label:'Volver al puerto',action:moor}])
+ {label:'Volver al puerto',action:moor},
+ {label:'Tirarse al agua',hint:'Sol detiene el yate para que puedas nadar',action:mar9.dive}])
 }
+
+// A short swim off either side of the club yacht. Coordinates remain local to
+// the deck, including the two ladders. The hull and the route wait for us.
+const mar9=(()=>{
+ const smooth=a=>{a=clamp(a,0,1);return a*a*(3-2*a)}
+ const mix=(a,b,t)=>a+(b-a)*t,water=()=>-.27-deckModel.position.y
+ const fx=new T.Group(),rings=[],burst=[]
+ fx.visible=false;deckModel.add(fx)
+ const ringGeo=new T.RingGeometry(.95,1,42),frost=new T.MeshBasicMaterial({color:0xe5ffff,transparent:true,opacity:.7,depthWrite:false})
+ for(let i=0;i<10;i++){
+   const o=new T.Mesh(ringGeo,frost.clone());o.rotation.x=-PI/2;fx.add(o);rings.push(o)
+ }
+ const dots=new T.InstancedMesh(sphere,frost,32),matrix=new T.Matrix4()
+ dots.frustumCulled=false;fx.add(dots)
+ for(let i=0;i<32;i++){
+   const r=.43+.78*((i*31%19)/19),angle=i*2.39996
+   burst.push([r*cos(angle),r*sin(angle),.29+.71*((i*37%23)/23)])
+ }
+ function ready(){return !!(w&&!w.race&&!w.swimming&&!w.ended&&!w.arrest&&!room?.cinematic()&&(zone==='D'||room?.kind==='yacht'))}
+ function clear(){
+   if(w)w.swimming=null
+   fx.visible=false
+   $('sdDive').hidden=true
+   if(avatar.children[1])avatar.children[1].visible=true
+   if(girl.children[1])girl.children[1].visible=true
+ }
+ // Use the side facing open water, including when moored beside the pier.
+ function wet(x,z,r=.72){
+   const c=cos(boat.yaw),s=sin(boat.yaw)
+   return coast.wet9(boat.x+x*c-z*s,boat.z+x*s+z*c,r)
+ }
+ function score(side){
+   let n=0
+   for(let z of [1.95,-2,5,-6,9])for(let x of [6,9,14,19]){
+     if(wet(x*side,z,1.35))n+=1
+   }
+   return n
+ }
+ function dive(){
+   if(!ready()||G.menuState()!=='drive'||menuOpen)return
+   const k=score(1)>=score(-1)?1:-1,ladder={x:4.55*k,z:1.95}
+   const cabin=room,entry={...point(),yaw:w.yaw}
+   room=null;clearKeys()
+   sceneTo('D',{x:2.86*k,z:1.95,yaw:PI*.5*k})
+   w.swimming={mode:'jump',t:0,age:0,k,y:2.15,ladder,cabin,entry}
+   w.view=-k*1.02
+   effect('swish')
+   refresh()
+ }
+ $('sdDive').onclick=dive
+ addEventListener('keydown',e=>{
+   if(e.code==='KeyJ'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&ready()&&!menuOpen&&G.menuState()==='drive'){
+     e.preventDefault();dive()
+   }
+ })
+ function board(){
+   const a=w.swimming
+   if(a&&a.mode==='swim'){
+     a.mode='return';a.t=0
+     clearKeys();refresh()
+   }
+ }
+ function step(dt,u){
+   const a=w.swimming,k=a.k,sea=-.27-.06*sin(w.t*1.32),swimY=sea-1.062+.034*sin(w.t*4)
+   a.t+=dt;a.age+=dt
+   if(a.mode==='jump'){
+     const f=min(1,a.t/1.21)
+     a.y=mix(2.15,swimY,f*f)+1.59*sin(PI*f)
+     moveTo({x:k*mix(2.86,6.68,f),z:1.95},k*PI/2)
+     if(f===1){
+       a.mode='swim';a.t=0
+       effect('splash9')
+       toast('Nadá con los controles · E o Q para volver al yate',3)
+     }
+     return
+   }
+   if(a.mode==='climb'){
+     const f=min(1,a.t/1.87)
+     moveTo({x:k*mix(4.47,2.69,smooth((f-.58)/.42)),z:1.95},-k*PI/2)
+     a.y=mix(swimY,2.15,smooth(f/.86))+.89*sin(PI*smooth((f-.51)/.49))
+     if(f===1){
+       if(a.cabin){room=a.cabin;sceneTo('V',a.entry)}
+       else sceneTo('D',{x:2.62*k,z:1.95,yaw:-.76*k})
+       effect('step')
+     }
+     return
+   }
+   a.y=swimY
+   const home=a.mode==='return',p=point(),d=dist(p,a.ladder)
+   if(home&&d<.09){
+     a.mode='climb';a.t=0;w.player.speed=0
+     return
+   }
+   const v=home?min(4.63,d/dt):min(1,hypot(u.turn,u.pedal))*(u.run?4.43:2.85)
+   if(v<.04)return
+   const yaw=home?atan2(a.ladder.x-p.x,p.z-a.ladder.z):w.view+atan2(u.turn,u.pedal)
+   let x=k*clamp(k*(p.x+v*dt*sin(yaw)),4.53,21),z=clamp(p.z-v*dt*cos(yaw),-10,11)
+   // Swimmers stay clear of piers and moored craft. Preserve a clear path
+   // back to the ladder at all times, even against the outer harbor walls.
+   if(!home){
+     for(let j=1;j<=12;j++){
+       if(!wet(mix(a.ladder.x,x,j/12),mix(1.95,z,j/12),1.2)){x=p.x;z=p.z;break}
+     }
+   }
+   w.player.speed=hypot(x-p.x,z-p.z)/max(dt,.001)
+   w.player.phase+=dt*v*2.2
+   moveTo({x,z},yaw)
+ }
+ function stroke(a,q){
+   const b=a.children[0].skeleton.bones
+   b[0].rotation.x=-1.03;b[2].rotation.x=.16;b[4].rotation.x=.62
+   for(let j of [5,11]){
+     const k=j===5?-1:1
+     b[j].rotation.x=.24*sin(q*2)*k;b[j+1].rotation.x=-.21*(1+k*cos(q*2))
+     b[j+3].rotation.set(2.16+.74*cos(q),0,k*(.4+.68*(1+sin(q))))
+     b[j+4].rotation.x=.3+.36*(1+cos(q))
+   }
+ }
+ function ripple(i,x,z,a,r=1){
+   const o=rings[i],q=a%1
+   o.visible=true;o.material.opacity=.64*(1-q)
+   o.scale.set((.24+.59*q)*r,(.21+.45*q)*r,1)
+   o.position.set(x,water()+.014,z)
+ }
+ function draw(){
+   const a=w.swimming,t=w.t,p=point(),dog=ayudas.dog
+   if(!a){
+     fx.visible=false
+     if(done('perro')){
+       const q=ayudas.follow9(deckModel,{x:clamp(p.x-.82,-2.48,2.48),y:2.15,z:clamp(p.z+.48,1.4,9.08),yaw:w.yaw,speed:w.player.speed,phase:w.player.phase},false)
+       actorPose(deckModel,dog,q);ayudas.crouch9(q)
+     }
+     return
+   }
+   fx.visible=true;dots.visible=false
+   for(let o of rings)o.visible=false
+   const k=a.k,bob=water(),b=avatar.children[0].skeleton.bones,diving=a.mode==='jump',climbing=a.mode==='climb'
+   actorPose(deckModel,avatar,{...p,y:a.y,yaw:w.yaw})
+   avatar.children[1].visible=false
+   if(diving||climbing){
+     const f=climbing?a.t/1.87:a.t/1.21,pose=sin(PI*f)
+     b[0].rotation.x=-pose*(climbing?.29:.58)
+     b[4].rotation.x=.18*pose
+     for(let j of [5,11]){
+       const s=j===5?1:-1,pedal=climbing?sin(f*PI*6)*s:0
+       b[j].rotation.x=pose*(.69+.47*pedal)
+       b[j+1].rotation.x=-pose*(1.02+.53*pedal)
+       b[j+3].rotation.set(pose*(2.4+.47*pedal),0,-s*pose*(climbing?.13:.72))
+       b[j+4].rotation.x=pose*(climbing?.8:.18)
+     }
+   }else{
+     stroke(avatar,t*3.9)
+     ripple(0,p.x,p.z,t*1.28);ripple(1,p.x,p.z,t*1.28+.48)
+   }
+   const f=(a.age-1.13)/.85
+   if(f>0&&f<1){
+     dots.visible=true
+     burst.forEach(([x,z,l],i)=>{
+       const r=(.016+.044*l)*(1-.48*f)
+       matrix.makeScale(r,r*(1.49+2*l*(1-f)),r)
+       matrix.setPosition(k*6.68+x*(.25+f),bob+.022+4*f*(1-f)*l,1.95+z*(.25+f));dots.setMatrixAt(i,matrix)
+     })
+     dots.instanceMatrix.needsUpdate=true
+     ripple(6,k*6.68,1.95,f,2.31);ripple(7,k*6.68,1.95,f,1.61)
+   }
+   // Sol and Toto swim to either side, with the boat at anchor between turns.
+   const companions=!(diving||climbing)
+   if(blonde()&&companions){
+     const x=p.x+k*.67,z=p.z-1.34
+     actorPose(deckModel,girl,{x,z,y:a.y+.06+.018*sin(t*4+1),yaw:w.yaw})
+     girl.children[1].visible=false
+     stroke(girl,t*3.92+.97);ripple(2,x,z,t*1.18)
+   }else{
+     actorPose(deckModel,girl,{x:0,z:.4,y:2.15,yaw:0})
+     girl.children[1].visible=true
+   }
+   if(done('perro')){
+     if(companions){
+       const x=p.x+k*.52,z=p.z+1.21
+       actorPose(deckModel,dog,{x,z,y:bob-.352+.017*sin(t*3.2),yaw:w.yaw})
+       dog.userData.swim9(t,w.player.speed)
+       ripple(4,x,z,t*1.63+.37,.83)
+     }else actorPose(deckModel,dog,{x:k*2.11,z:2.88,y:2.15,yaw:k*1.38})
+   }
+ }
+ function view(){
+   const a=w.swimming,k=a.k,p=point(),start=1-smooth((a.age-.82)/1.2),end=a.mode==='climb'?smooth(a.t/.88):0
+   const cut=max(start,end),h=max(water(),a.y+.84)
+   let x=p.x-5.24*sin(w.view),z=p.z+5.24*cos(w.view)
+   const tight=clamp((4.6-x*k)/4.3,0,1)
+   if(k*x<4.07)x=k*4.07
+   const eye=deckModel.localToWorld(new T.Vector3(mix(x,k*9.43,cut),mix(h+2.17+tight*4.19,h+1.94,cut),mix(z,6.57,cut)))
+   const target=deckModel.localToWorld(new T.Vector3(p.x,h+.09,p.z))
+   camera.position.copy(eye);camera.lookAt(target)
+   camera.fov=53+(camera.aspect<1?19:0);camera.rotateX((w.tilt||0)*(1-cut))
+   camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ }
+ return {ready,clear,dive,step,board,draw,stroke,camera:view}
+})()
 function launch(kind){
  if(w.car)park()
  let p=kind==='jet'?hangar:heli
@@ -4043,15 +4512,24 @@ function launch(kind){
  flight={kind,h:kind==='jet'?0:5,origin:zone};heli=null
  w.car={id:4000,damage:0,air:true};w.flying=true;w.view=0;moveTo(p,p.yaw||0);smDir=w.yaw;clearPolice()
  if(kind==='heli')award('heli')
- toast('Acelerá para subir  ·  Frená para bajar  ·  E aterriza',3)
+ toast(kind==='jet'?'Q · Volá a tu misión    /    E · Aterrizá':'Acelerá para subir  ·  Frená para bajar  ·  E aterriza',3)
 }
-function land(east=false){
+function land(east=false,keep=false){
+ if(flight.kind==='wing'){
+   const pad=landingSite9(point())
+   w.flying=false;flight=null;w.car.altitude=w.lift=w.pitch=w.roll=w.steer=0
+   moveTo(pad,pad.yaw);way=[];tag='';pilot=null
+   if(island())game.sync()
+   touchdown=1;effect('land');toast('En tierra · V para volver a despegar')
+   return
+ }
+ w.steer=w.pitch=0
  const k=flight.kind;w.car=null;flight=null;w.flying=false
  if(east){
-   sceneTo('P',getCoast().spawn);award('punta');transition('Punta del Este','Maldonado   /   La Península');return
+   sceneTo('P',getCoast().spawn,autoOn&&['sail','cruise','yacht','dock','coast'].includes(alt?.id||d.active));award('punta');transition('Punta del Este','Maldonado   /   La Península');return
  }
  const p=area.resolve(w.x,-w.s,.42)
- sceneTo(zone,{...p,yaw:w.yaw})
+ sceneTo(zone,{...p,yaw:w.yaw},keep)
  if(k==='heli')heli={...p,x:p.x+2.9,yaw:w.yaw,h:0,deployed:true,stolen:true}
  toast('Aterrizaje  ·  '+w.zone)
 }
@@ -4070,6 +4548,8 @@ function carSpot(){
  const f=near(area.cars,c=>c.damage<100);return f?{...f,f}:null
 }
 function hit(){
+ if(riders.busy())return
+ if(w.swimming||zone==='D')return
  if(sitios8.active())return
  if(room?.kind==='jardin')return
  if(w.bus)return
@@ -4100,10 +4580,12 @@ function interactions(){
  $('sdTaxi').hidden=true
  const fault=$('sdFault');fault.hidden=w.faults!==1||!!w.wanted
  if(w.arrest||w.ended||w.airMove||room?.cinematic()){w.button='';return}
+ if(riders.busy()){w.button=riders.label();return}
  if(w.bus){w.button='Bajar del '+w.bus.line[0];return}
  if(trip){w.button='Bajar del taxi';return}
  if(flight)item={label:'Aterrizar',fn:()=>land()}
  else if(driveBoat)item={label:'Dejarle el timón a Sol',fn:deck}
+ else if(w.swimming)item=w.swimming.mode==='swim'?{label:'Volver al yate',fn:mar9.board}:null
  else if(zone==='D')item={label:'A bordo',fn:helm}
  else if(room){
    offer(room.exit,1.74,'Salir',()=>leave())
@@ -4132,6 +4614,7 @@ function interactions(){
      if(o)offer(o,3.18,o.id==='juan'?'Hablar con Juan':'Entrar · '+o.name,()=>enterSite(o),m===o.id?10:6)
    }
    const fr=sunsetPair.get()
+   if(fr&&riders.near(fr)&&(fr.seat||fr.duo?.role==='offer'))offer(fr,6,fr.seat?'Subir con mi amigo':'Aceptar paseo',()=>riders.ask(fr),30)
    if(fr?.bus&&fr.zona===zone)offer(fr.bus,14,'Subir con mi amigo',()=>busRide.join(fr.bus),19)
    const bus=busRide.ready()
    if(bus)offer(bus,9.5,'Subir al '+bus.line[0],()=>busRide.board(bus),15)
@@ -4149,14 +4632,16 @@ function interactions(){
    if((done('villa')||P)&&count(nextParty())<10){
      const n=nearestPeople();if(n&&n.n!==encargo?.n)offer(n,2.52,'Invitar  '+count(nextParty())+'/10',()=>invite(n.n),m===nextParty()?17:2)
    }
-   let f=carSpot();if(f)offer(f,island()?4.95:4.25,f.f.own||f.f.stolen?'Subir':'Robar auto',()=>ride(f.f),['paint','garage','wreck','escape'].includes(m)?6:1)
+   let f=carSpot();if(f)offer(f,island()?4.95:4.25,f.f.own||f.f.stolen?(f.f.wings?'Subir · Volador':'Subir'):f.f.wings?'Robar volador':'Robar auto',()=>ride(f.f),['paint','garage','wreck','escape'].includes(m)?6:1)
    socialOffer(m);moneda8.offer()
    if(cab&&item?.label!=='Llevarme'&&!autoOn)$('sdTaxi').hidden=false
   }
  }
+ if(!item&&!w.inside&&riders.near(sunsetPair.get()))item={label:'Llevar a mi amigo',fn:()=>riders.ask(sunsetPair.get())}
  if(!w.inside)w.button=item?.label||''
 }
 function use(){
+ if(!menuOpen&&!w.boarding&&riders.act())return
  if(w.airMove)return
  if(sitios8.active())return sitios8.act()
  if(w.helping||w.boarding)return
@@ -4170,7 +4655,142 @@ function use(){
  refresh()
 }
 // Every task supplies the next playable waypoint, including transfers between maps.
+
+// Hélices carenadas extensibles. Las mallas se reutilizan con la flota.
+const avion9=new WeakMap()
+function equip9(car){
+ const group=new T.Group(),fans=[],side=[],accent=0x6cfff4,amber=0xffad42,midnight=0x172537
+ const ring=new T.TorusGeometry(1,.085,6,28)
+ const hub=new T.CylinderGeometry(1,1,1,12)
+ for(const k of [-1,1]){
+   const arm=new T.Group()
+   group.add(arm);side.push(arm);arm.position.set(.87*k,1,.21)
+   block(arm,k*.61,0,.06,1.32,.125,.55,midnight).rotation.y=-.19*k
+   block(arm,k*.54,.044,.39,1.1,.061,.084,accent,true).rotation.y=-.19*k
+   block(arm,k*.32,0,-.22,.63,.1,.28,amber).rotation.y=-.46*k
+   const pivot=new T.Group();pivot.position.set(k*1.43,.06,.23);arm.add(pivot)
+   block(pivot,0,0,0,.67,.67,.94,midnight,false,ring).rotation.x=PI/2
+   block(pivot,0,.058,0,.66,.66,.23,accent,true,ring).rotation.x=PI/2
+   block(pivot,0,.067,0,.139,.18,.139,amber,false,hub)
+   const fan=new T.Group();pivot.add(fan);fans.push(fan)
+   for(let i=0;i<3;i++){
+      const a=i*PI*2/3
+      block(fan,.345*sin(a),.053,.345*cos(a),.108,.038,.473,0xedecec).rotation.set(.20,a,0,'YXZ')
+   }
+   block(arm,1.982*k,.215,.35,.07,.44,.31,midnight).rotation.x=.4
+   block(arm,1.982*k,.433,.43,.085,.061,.33,k<0?0xff664d:accent,true)
+   // Emblema lateral de ala, visible desde atrás incluso con el rotor plegado.
+   for(let i=0;i<3;i++)block(group,k*(.30+i*.069),.90+i*.095,2.155,.33+i*.13,.047,.048,accent,true).rotation.z=.13*k
+ }
+ const label=sign(group,'✈   VOLADOR',0,2.52,0,2.06,.44,'#142737','#8cffec')
+ car.add(group)
+ return {group,fans,side,label,open:0}
+}
+function show9(a,has,active=false,remoteFlight=false){
+ let kit=avion9.get(a)
+ if(!has){if(kit)kit.group.visible=false;return}
+ if(!kit){kit=equip9(a);avion9.set(a,kit)}
+ kit.group.visible=true
+ const flying=remoteFlight||active&&w.flying
+ kit.open+=((flying?1:0)-kit.open)*min(1,w.dt*8)
+ const fold=1-kit.open
+ kit.label.visible=!active&&!remoteFlight&&camera.position.distanceToSquared(a.position)<49*49
+ if(kit.label.visible){
+   kit.label.quaternion.copy(a.quaternion).invert().multiply(camera.quaternion)
+   kit.label.position.y=2.52+sin(w.t*2.4)*.065
+ }
+ for(let i=0;i<2;i++){
+   const arm=kit.side[i]
+   arm.scale.set(.285+.715*kit.open,.65+.35*kit.open,.58+.42*kit.open)
+   arm.rotation.z=(i?1:-1)*fold*.97
+   arm.position.z=.21+fold*.85
+   kit.fans[i].rotation.y+=w.dt*(i?1:-1)*(flying?39:active?3:.72)
+ }
+}
+function flyButton9(){
+ const b=$('sdFlyCar')
+ b.hidden=!w.car?.wings||!!w.boarding||w.race||!!w.airMove||!!w.jumpH||!!jump||!!w.arrest||!!w.ended||!!w.sharedCar
+ if(!b.hidden)b.textContent=flight?'↓ Aterrizar · V':'✈ Volar · V'
+}
+$('sdFlyCar').onclick=toggleWings
+function toggleWings(remote){
+ if(!w.car?.wings||w.race||w.arrest||w.ended||w.boarding||w.airMove||jump||w.lift&&!flight||!outside()||menuOpen)return
+ if(w.sharedCar&&remote!==riders&&!riders.wingRequest())return
+ stop()
+ if(flight){land();refresh();return}
+ clearMatrix()
+ flight={kind:'wing',h:1,origin:zone}
+ w.flying=true;w.car.altitude=1;w.view=w.tilt=w.mode=w.spin=w.roll=w.pitch=0
+ w.v=clamp(w.v,0,16);smDir=w.yaw
+ toast('Hélices activas · Acelerá para subir · Q a tu misión',3.8)
+ refresh()
+}
+// Seleccionar una zona libre sobre la calzada para la aproximación final.
+function landingSite9(target){
+ const road=island()?null:area.nearestRoad(target.x,target.z)
+ const base=road?road.p:{x:target.x< -34?-48:0,z:target.z}
+ const inner=target.x< -34
+ const lanes=inner?[-53.6,-42.45]:[-7.23,7.23]
+ if(target.x>(inner?-48:0))lanes.reverse()
+ const yaw=road?atan2(road.e.u,-road.e.v):lanes[0]<(inner?-48:0)?PI:0
+ const traffic=SunsetDriver.nearby(base,island(),[island()?w.traffic:area.cars],w.car,55)
+ traffic.push(...SunsetDriver.nearby(base,false,[service()?.vehicles()],w.car,55))
+ for(const gap of [0,6,-6,12,-12,18,-18,24,-24]){
+   for(const offset of (road?[3.6,-3.6,1.73,-1.73,0]:lanes)){
+     const n=road?road.e.at(clamp(road.m+gap,0,road.e.L),offset):{x:offset,z:target.z+gap}
+     if(road&&dist(n,area.resolve(n.x,n.z,2.15))>.14)continue
+     const box=SunsetDriver.box(n.x,n.z,yaw)
+     if(traffic.some(v=>SunsetDriver.gap(box,v)<.58))continue
+     return {...n,yaw:road||offset===lanes[0]?yaw:PI-yaw}
+   }
+ }
+ return {...(road?area.resolve(base.x,base.z,2.33):{x:7.23,z:base.z}),yaw}
+}
 function route(){
+ if(!flight)return ground9()
+ if(!autoOn)flight.dest=null
+ const id=alt?.id||d.active
+ const target=(p,hint,cmd,r)=>({...p,hint,cmd,r})
+ if(flight.kind==='heli')return target(id==='reducto'?redPoint():hangar,'E · Aterrizar sobre la ciudad','air',10)
+ if(flight.kind==='jet'&&['fly','punta','sail','cruise','yacht','dock','coast'].includes(id))
+    return target(haloPoint,'Aro dorado · Punta del Este','air',16)
+ const key=zone+'/'+id
+ if(autoOn&&flight.key===key&&flight.dest)return flight.dest
+ const dest=ground9()
+ if(!dest)return null
+ const crossOver=dest.cmd==='cross'
+ const pos=crossOver?dest:landingSite9(dest)
+ const t=target(pos,crossOver?'Sobrevolá el puente':autoOn?'Aterrizaje · '+dest.hint:'Q · Volar a la misión',crossOver?'flyBridge':'flyQuest',1.4)
+ if(autoOn){flight.key=key;flight.dest=t}
+ return t
+}
+function guide9(dt,t){
+ const f=flight,p=point(),length=dist(p,t),gate=t.cmd==='air',crossing=t.cmd==='flyBridge'
+ const wing=f.kind==='wing'
+ const cruise=gate?haloPoint.y:island()?60:160
+ const rolling=crossing&&wing
+ const ceiling=gate||rolling?cruise:min(cruise,max(0,(length-3)*.78))
+ const climb=clamp(ceiling-f.h,-dt*44,dt*41)
+ f.h+=climb
+ const head=length>.1?atan2(t.x-p.x,-dz(p,t)):w.yaw
+ const angle=wrap((length<8&&!gate&&t.yaw!=null?t.yaw:head)-w.yaw)
+ w.steer=clamp(angle,-.53,.53);w.pitch=climb>.001?.13:climb<-.001?-.095:0
+ const top=wing?108:151
+ const speed=min(top,gate?max(12,length*1.45):rolling?top:max(5,length*.96),f.h<44&&climb>0?max(4,1.4*f.h):top)
+ const m=min(length,dt*speed)
+ moveTo({x:p.x+m*sin(head),z:p.z-m*cos(head)},w.yaw+angle*min(1,dt*4.9),m/max(dt,.001))
+ w.distance+=m
+ if(length-m>t.r)return
+ if(gate){if(abs(f.h-haloPoint.y)<15)land(true);return}
+ if(rolling){
+    f.dest=null;cross();return
+ }
+ if(f.h>.16)return
+ if(crossing){land(false,true);cross();return}
+ land(false,true)
+ if(wing&&!['garage','paint','wreck','escape','jump','bridge','rambla','place','reducto'].includes(alt?.id||d.active))park()
+}
+function ground9(){
  const id=alt?.id||d.active,p=point(),C=zone==='C',P=zone==='P'
  const east=['sail','cruise','yacht','dock'].includes(id)
  const funds=['love','villa','jet'].includes(id)&&!done(id)||(['residence','visit','party','food','drink','swim','dance'].includes(id)&&!done('villa'))||((east||['airfield','fly','punta'].includes(id))&&!done('jet'))
@@ -4185,8 +4805,8 @@ function route(){
  const goPier=()=>to(coast.dock,'E · Embarcar','',1.6)
  const getVehicle=()=>to(carSpot(),'E · Subir a un auto','',2.56)
  const chase=()=>to(near(area.stalls),'E · Robá fruta hasta tener ★★','',2.1)
- if(flight)return flight.kind==='jet'?to(haloPoint,'Acelerá hacia el aro dorado','air',16):to(id==='reducto'?redPoint():hangar,'E · Aterrizar sobre la ciudad','air',10)
  if(driveBoat)return to(coast.boat,'E · Sol al timón   /   Q · Puerto','port',5)
+ if(w.swimming)return to(w.swimming.ladder,'E · Volver al yate','',1)
  if(zone==='D')return to({x:0,z:3},'E · Salón o puerto','',1)
  if(w.inside){
   if(id==='shoplift'&&w.items.some(t=>!t.taken)){
@@ -4311,6 +4931,13 @@ function refresh(){
  $('sdFast').hidden=!(autoOn&&!room&&!flight&&!w.inside&&zone!=='D'&&(n>80||pace>1))
  $('sdFast').textContent=pace>1?'×1':'×5'
  $('sdNav').classList.toggle('on',autoOn)
+ flyButton9()
+ $('sdDive').hidden=!mar9.ready()
+ if(w.swimming){
+   const a=w.swimming
+   $('sdGoal').textContent='Punta del Este · Mar'
+   $('sdNext').textContent=a.mode==='swim'?range+'E · Volver al yate':a.mode==='jump'?'¡Al agua!':'Volviendo a bordo'
+ }
 }
 function makeWay(p,t){
  if(driveBoat){
@@ -4407,7 +5034,7 @@ function islandTraffic(list,dt){
    }
    for(let c of list)if(c!==v)follow(c.x,c.s,2.35,abs(c.vel||0))
    for(let c of others)follow(c.x,-c.z,c.length*.5,c.speed)
-   if((w.car||trip)&&abs(v.x-w.x)<5&&abs(nearS(v.s-w.s))<35){
+   if(!flight&&(w.car||trip)&&abs(v.x-w.x)<5&&abs(nearS(v.s-w.s))<35){
      const forward=nearS(w.s-v.s)*dir
      const lateral=abs(pilotCar.i)*pilotCar.l+abs(pilotCar.j)*pilotCar.w
      const length=abs(pilotCar.i)*pilotCar.w+abs(pilotCar.j)*pilotCar.l
@@ -4495,6 +5122,7 @@ function driveGuided(dt,cur,p,t){
 function guided(dt){
  const p=point(),t=aim
  if(!t){stop();return}
+ if(flight&&flight.kind!=='heli'){guide9(dt,t);return}
  const cur=zone+'-'+w.inside+'-'+(alt?.id||d.active)+'-'+t.cmd
  if(motorGuide()){driveGuided(dt,cur,p,t);return}
  if(cur!==tag||!way.length){
@@ -4531,18 +5159,23 @@ function manual(dt,u){
      w.yaw+=dt*w.airMove.yawRate
      w.v*=Math.exp(-dt*.24)
    }else{
-   const top=air?flight.kind==='jet'?135:64:boatNav?23:56-w.car.damage*.23
+   const top=air?flight.kind==='jet'?135:flight.kind==='wing'?108:64:boatNav?23:56-w.car.damage*.23
    w.v=clamp(w.v+dt*(u.pedal>0?u.pedal*(air?37:boatNav?6:11):u.pedal*(w.v>0?29:8)),air?0:-11,top)
    if(abs(u.pedal)<.06||u.hand)w.v*=Math.exp(-(u.hand?5.1:boatNav?.46:.71)*dt)
    w.yaw+=u.turn*dt*(air?1.08:boatNav?.84:1.77)*clamp(abs(w.v)*.28,air?.76:0,1)*(w.v<0?-1:1)
    }
-   if(air)flight.h=clamp(flight.h+dt*(w.v>13?29:u.pedal<0?-22:0),0,112)
+   if(air){
+     const wing=flight.kind==='wing'
+     const a=u.pedal<0?-28:w.v>13||wing&&flight.h<11?35:0
+     flight.h=clamp(flight.h+dt*a,wing?1.3:0,island()?72:112)
+     w.pitch+=((a>0?.096:a<0?-.073:0)-w.pitch)*min(1,dt*4)
+   }
    w.steer=u.turn*.36;w.brake=u.pedal<0||u.hand;w.distance+=abs(w.v)*dt
    const n=Math.ceil(dt*max(abs(w.v),1)/.65)
    const parked=air||boatNav?[]:SunsetDriver.nearby(y,false,[area.cars],w.car,12+abs(w.v)*dt)
    for(let i=0;i<n;i++){
     let a=w.x+sin(w.yaw)*w.v*dt/n,b=-w.s-cos(w.yaw)*w.v*dt/n
-    let dest=air?{x:clamp(a,-1390,2460),z:clamp(b,-990,3900)}:boatNav?coast.resolveWater(a,b,10):area.resolve(a,b,1.5)
+    let dest=air?island()?{x:clamp(a,-110,47),z:b}:{x:clamp(a,-1390,2460),z:clamp(b,-990,3900)}:boatNav?coast.resolveWater(a,b,10):area.resolve(a,b,1.5)
     if(parked.length){
       const prev=SunsetDriver.box(w.x,-w.s,w.yaw),next=SunsetDriver.box(dest.x,dest.z,w.yaw)
       if(parked.some(v=>SunsetDriver.gap(next,v)<.08&&SunsetDriver.gap(next,v)<SunsetDriver.gap(prev,v)))dest=point()
@@ -4736,6 +5369,7 @@ function updateJump(dt){
  }
 }
 function boatCourse(dt){
+ if(w.swimming)return
  if(!cruising)return
  seaPhase+=dt*.14
  const center={x:-145,z:0}
@@ -4750,7 +5384,12 @@ function terminal(){
  if(w.bus)return
  if(flight){
     if(flight.h>10&&flight.kind==='jet')award('fly')
-    if(flight.kind==='jet'&&dist(point(),haloPoint)<21&&abs(flight.h-haloPoint.y)<24)land(true)
+    if(flight.kind==='wing'){
+      if(delay===0&&(island()?w.x< -105&&abs(nearS(w.s-80))<9:dist(point(),city.exit)<10)&&!autoOn)cross()
+      w.car.altitude=flight.h
+      if(island()){w.lift=flight.h;w.roll=-w.steer*.74;w.zone='Auto volador · Rambla'}
+    }
+    if(flight.kind==='jet'&&(!autoOn||aim?.cmd==='air')&&dist(point(),haloPoint)<21&&abs(flight.h-haloPoint.y)<24)land(true)
  }else if(zone==='C'){
     for(let o of city.landmarks)if(o.park&&dist(point(),o)<7)award(o.id)
     if(dist(point(),city.exit)<4&&delay===0)cross()
@@ -4767,7 +5406,8 @@ function terminal(){
    }else if(w.x< -60)w.zone='Puente al Centro'
  }
 }
-function step(dt,u){
+function step(dt,u){return riders.step(dt,u)}
+function soloStep(dt,u){
  dt=matrixTime(dt,u)
  if(sitios8.active())return sitios8.step(dt,u)
  if(w.boarding){
@@ -4792,6 +5432,7 @@ function step(dt,u){
  return w
 }
 function stepWorld(dt,u){
+ ayudas.tick9(dt,w.swimming||w.bus||trip||w.car||w.helping||room?.cinematic()||sitios8.active())
  if(w.arrest&&!island()){w.t+=dt;w.arrest+=dt;if(w.arrest>2.45)w.ended='arrest';report();return w}
  const origin=point(),before=zone
  w.autoDrive=motorGuide()
@@ -4804,17 +5445,19 @@ function stepWorld(dt,u){
  if(island()){
   const steering=autoOn||w.bus||w.helping?{turn:0,pedal:0,run:false,hand:false}:u
   const pre=point(),h=w.yaw
-  if(autoOn&&w.car&&!w.autoDrive)m.place(w.x,w.s,0,w.yaw)
+  if(autoOn&&w.car&&!flight&&!w.autoDrive)m.place(w.x,w.s,0,w.yaw)
   game.advance(dt,steering)
+  if(flight&&!autoOn)manual(dt,u)
   if(autoOn&&!w.arrest&&!w.ended&&!w.kissTime){
     if(!w.inside&&!w.autoDrive)moveTo(pre,h)
     guided(dt)
-    if(island()){game.sync();if(trip&&pilot)w.v=pilot.speed;game.context()}
+    if(island()&&!flight){game.sync();if(trip&&pilot)w.v=pilot.speed;game.context()}
   }
  }else{
   w.t+=dt;w.dt=dt;w.ttl=max(0,w.ttl-dt);w.shake*=Math.exp(-dt*4);w.flash=max(0,w.flash-dt*2)
   w.player.cool=max(0,(w.player.cool||0)-dt);w.player.hurt=max(0,(w.player.hurt||0)-dt*2.5);w.player.punch=max(0,w.player.punch-dt*2.4);w.player.speed=0
-  if(room?.cinematic())stop()
+  if(w.swimming)mar9.step(dt,u)
+  else if(room?.cinematic())stop()
   else if(autoOn)guided(dt)
   else if(!w.bus&&!w.helping)manual(dt,u)
   if(!island()){
@@ -4827,8 +5470,8 @@ function stepWorld(dt,u){
     n.speed=.9*abs(cos(w.t*.53+n.index));n.phase=w.t*4+n.index;n.x=p.x;n.z=p.z
    }
    if(room?.zoneName)w.zone=room.zoneName(w.x,-w.s)
-   if(zone==='C')w.zone=flight?(flight.kind==='jet'?'Jet privado':'Helicóptero'):city.zone(w.x,-w.s)
-   if(zone==='P'||zone==='D')w.zone=driveBoat?'Yate · Puerto':zone==='D'?'Cubierta':coast.zone(w.x,-w.s)
+   if(zone==='C')w.zone=flight?(flight.kind==='jet'?'Jet privado':flight.kind==='wing'?'Auto volador':'Helicóptero'):city.zone(w.x,-w.s)
+   if(zone==='P'||zone==='D')w.zone=driveBoat?'Yate · Puerto':w.swimming?'Nadando · Punta del Este':zone==='D'?'Cubierta': coast.zone(w.x,-w.s)
   }
  }
  if(w.bus)busRide.follow(dt)
@@ -4843,12 +5486,15 @@ function stepWorld(dt,u){
 // Shared lighting, third-person camera and HUD.
 function mini(){
  const g=mapCtx,p=point(),heading=w.view+(w.car?w.yaw:0)
- const scale=room?10:flight?.kind==='jet'?.29:w.car?1.18:zone==='D'?11:2.28
+ const scale=room?10:flight?.kind==='jet'?.29:w.car?1.18:w.swimming?5.1:zone==='D'?11:2.28
  const dot=(q,c,r)=>{if(!q)return;g.beginPath();g.fillStyle=c;g.arc(q.x,q.z,r/scale,0,2*PI);g.fill()}
  if(!island()){
   g.clearRect(0,0,288,288);g.save();g.translate(144,159);g.rotate(-heading);g.scale(scale,scale);g.translate(-p.x,-p.z)
   if(zone==='D'||room){
-    g.fillStyle='#b3918a5c';if(room?.drawMap)room.drawMap(g);else if(room)g.fillRect(-7,-9,14,18);else g.fillRect(-3,1,6,9)
+    g.fillStyle='#b3918a5c';if(room?.drawMap)room.drawMap(g);else if(room)g.fillRect(-7,-9,14,18);else if(w.swimming){
+      g.fillStyle='#bbf8ff90';g.fillRect(-3.68,-10,7.36,20)
+      dot(w.swimming.ladder,'#fe9946',10)
+    }else g.fillRect(-3,1,6,9)
     if(room){for(let o of room.spots)dot(o,'#ffdf9a',6);dot(room.exit,'#57efdd',8)}
   }else{
     area.drawRoads?.(g,p.x,p.z,175/scale)
@@ -4895,11 +5541,17 @@ function mini(){
  }
 }
 function followers(s){
+ if(zone==='D'){mar9.draw();return}
  if(w.bus)return
  if(w.boarding){drawBoard(s,w.boarding);return}
  if(trip)return
  const p=point(),inCar=!!w.car
- if(inCar||zone==='D'||room?.cinematic()){
+ if(inCar||room?.cinematic()){
+   if(room?.cinematic()&&done('perro')&&(room?.height?.(avatar.position.x,avatar.position.z)||0)<-.52){
+     const dog=ayudas.dog
+     actorPose(s,dog,{x:2.36*cos(w.t*1.54),z:-6+1.66*sin(w.t*1.54),yaw:PI+w.t*1.54,y:-.455})
+     dog.userData.swim9(w.t,1.7)
+   }
    trail=[]
    if(inCar&&blonde()&&!driveBoat&&!flight){
     const car=island()?G.islandHero:extraCars[0]
@@ -4921,6 +5573,29 @@ function followers(s){
    const t=trail[11*i]||p;let q=t
    if(room||zone==='C'||zone==='P')q=area.resolve(t.x,t.z,.26)
    if(w.inside)q={x:clamp(t.x,-4.65,4.65),z:clamp(t.z,-10,-.15)}
+   if(a===ayudas.dog){
+     if((room?.height?.(p.x,p.z)||0)<-.33){
+       // Stay in a free lane two paws away from Sol and the player.
+       let best=Infinity
+       const edge=room.kind==='yacht'?2.47:3.67
+       for(let j=0;j<8;j++){
+         const u=w.yaw+j*PI/4
+         const x=clamp(p.x+1.21*sin(u),-edge,edge),z=clamp(p.z-1.21*cos(u),-7.78,-4.22)
+         const cost=max(0,1.09-hypot(x-p.x,z-p.z))*10+
+           (blonde()?max(0,.98-hypot(x-girl.position.x,z-girl.position.z))*9:0)+
+           (a.parent===s?hypot(a.position.x-x,a.position.z-z)*.2:0)+abs(j-6)*.029
+         if(cost<best){best=cost;q={x,z}}
+       }
+     }
+     const pool=(room?.height?.(q.x,q.z)||0)<-.38
+     q=ayudas.follow9(s,{...q,y:zone==='C'?.082:0,yaw:t.yaw||0,phase:w.player.phase-i*.72,speed:w.player.speed},pool)
+     if(pool)q.y=-.455+.013*sin(w.t*4)
+     a.userData.foot={x:q.x,z:q.z}
+     actorPose(s,a,q)
+     if(pool)a.userData.swim9(w.t,q.speed)
+     else ayudas.crouch9(q)
+     return
+   }
    a.userData.foot={...q};actorPose(s,a,{...q,yaw:t.yaw||0,y:room?.height?.(q.x,q.z)||0,phase:w.player.phase-i*.72,speed:w.player.speed})
  }
  if(blonde()&&!room?.handlesPartner?.()&&!(room?.kind==='yacht'&&cruising)){girl.children[1].visible=true;placeFriend(girl,1);room?.onPartner?.(girl)}
@@ -4942,6 +5617,7 @@ function sceneDetails(s){
 
 }
 function islandView(){
+ if(flight)$('condition').textContent=round(flight.h)+' m de altura'
  const t=w.inside?indoor:scene
  if(!w.inside)shore.draw(w)
  liftCell()
@@ -4955,6 +5631,7 @@ function followCamera(p,y,rot){
  let l=flight?30:driveBoat?34:v?(w.mode===1?13:8.2):w.mode===1?2.7:w.mode===2?7.7:5.1
  let h=flight?10:driveBoat?14:v?3.38:w.mode===2?4.7:2.39,lead=flight?28:driveBoat?7:v?4:1.1
  if(w.bus){l=13.8;h=7.9;lead=4.5}
+ if(flight?.kind==='wing'){l=camera.aspect<1?13:10.4;h=5.7;lead=6}
  if(w.airMove){
    const a=w.airMove
    lead*=1-.91*a.zoom;l+=w.jumpH*(a.boost?.38:.08)-1.68*a.zoom
@@ -5001,25 +5678,26 @@ function draw(){
      local(s,jetModel,coast.jet,.12)
      local(s,deckModel,boat,.06*sin(w.t*1.32))
      deckModel.userData.update(w.dt)
-     if(isDeck){
+     if(isDeck&&!w.swimming){
        actorPose(deckModel,avatar,{...w.player,...p,y:2.15,yaw:w.yaw})
        actorPose(deckModel,girl,{x:0,z:.4,y:2.15,yaw:0})
      }
    }
    let cars=area.cars.filter(a=>dist(p,a)<125).sort((a,b)=>dist(p,a)-dist(p,b))
    const carAt=(o,c,loc,y)=>{
-     local(s,o,loc,y,c.yaw);o.userData.paint.color.setHex(c.color).multiplyScalar(1-c.damage*.006)
+     local(s,o,loc,y,c.yaw);show9(o,c.wings,c===w.car);o.userData.paint.color.setHex(c.color).multiplyScalar(1-c.damage*.006)
      o.scale.set(1,1-c.damage*.003,1-c.damage*.002)
    }
    for(let i=0;i<min(cars.length,9);i++)carAt(extraCars[i+1],cars[i],cars[i],.065)
-   let y=(w.jumpH||0)+.063
-   if(flight){
+   let y=(w.jumpH||0)+.063+(flight?.kind==='wing'?flight.h:0)
+   if(flight&&flight.kind!=='wing'){
      let a=flight.kind==='jet'?jetModel:heliModel
-     y=flight.h+.17;local(s,a,p,y,w.yaw);a.rotation.z=-w.steer*.63;a.userData.update(w.dt)
+     y=flight.h+.17;local(s,a,p,y,w.yaw);a.rotation.z=-w.steer*.63;a.rotation.x=w.pitch||0;a.userData.update(w.dt)
    }else if(w.car&&!driveBoat){
      const a=extraCars[0];carAt(a,w.car,p,y)
-     mxUnder.visible=!!w.airMove
-     if(mxContact)mxContact.visible=!w.airMove
+     mxUnder.visible=!!(w.airMove||flight)
+     if(mxContact)mxContact.visible=!w.airMove&&!flight
+     if(flight)a.rotation.set(w.pitch,-w.yaw,-w.steer*.74,'YXZ')
      if(w.airMove){
        a.rotation.set(w.pitch,-w.yaw-w.spin,w.roll,'YXZ')
        a.position.y+=.65;a.translateY(-.65)
@@ -5030,11 +5708,12 @@ function draw(){
    if(isDeck){
      deckModel.updateMatrixWorld()
      const u=deckModel.localToWorld(new T.Vector3(p.x,2.15,p.z))
-     followCamera(u,u.y,boat.yaw)
+     if(w.swimming)mar9.camera()
+     else followCamera(u,u.y,boat.yaw)
    }else followCamera(p,y,0)
  }
  sceneDetails(s);sitios8.draw();renderer.render(s,camera)
  if(flight||driveBoat)$('condition').textContent=flight?round(flight.h)+' m de altura':'Navegación'
 }
-return {reset,step,draw,islandView,hit,use,panel,auto,close,silence,matrixLaunch}
+return {show9,toggleWings,reset,step,draw,islandView,hit,use,panel,auto,close,silence,matrixLaunch}
 }

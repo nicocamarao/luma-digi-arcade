@@ -11,7 +11,7 @@ const sunsetPair=(()=>{
    $('sdLinkBadge').textContent=peer?'●  En pareja':code?'●  Sala abierta':'Jugar con un amigo'
    $('sdLinkBadge').dataset.on=peer?'1':'0'
    $('sdMeet').hidden=!peer||!remote||!join||!state?.()
-   if(!$('sdMeet').hidden)$('sdMeet').textContent=remote.bus?'Subirme a su ómnibus':'Ir con mi amigo'
+   if(!$('sdMeet').hidden)$('sdMeet').textContent=remote.bus?'Subirme a su ómnibus':remote.seat?'Subirme a su auto':'Ir con mi amigo'
  }
  function ui(){
    $('sdCreate').hidden=$('sdJoin').hidden=$('sdCode').hidden=!!code
@@ -31,16 +31,25 @@ const sunsetPair=(()=>{
      return
    }
    const loc=state?.()||null,hash=JSON.stringify(loc)
-   if(hash===lastPacket&&t-lastTime<1200)return
+   if(hash===lastPacket&&t-lastTime<(loc?.duo?320:1200))return
    send({op:'pos',to:peer,loc,num:++seq});lastTime=t;lastPacket=hash
  }
  function parse(o){
    const number=(v,r=10000)=>Number.isFinite(v)&&Math.abs(v)<=r
    if(!o||!['R','C','P','V','D','S'].includes(o.zona)||!number(o.x)||!number(o.z,10000000)||!number(o.yaw,1e6)||!Number.isInteger(o.style)||o.style<0||o.style>16)return null
    const bus=o.bus
-   return {zona:o.zona,place:String(o.place||'').slice(0,88),x:o.x,z:o.z,yaw:o.yaw,style:o.style,
+   const D=o.duo,limit=(v,n)=>number(v,n)?v:0
+   const duo=D&&['offer','enter','lead','follow'].includes(D.role)&&typeof D.key==='string'&&/^[A-Z2-9]{12}$/.test(D.key)?{
+     key:D.key,role:D.role,car:!!D.car,fly:Number.isSafeInteger(D.fly)?D.fly:0,elapsed:Math.max(0,limit(D.elapsed,864000)),pause:!!D.pause,
+     turn:limit(D.turn,1),pedal:limit(D.pedal,1),hand:!!D.hand,run:!!D.run,view:limit(D.view,7),
+     steer:limit(D.steer,1),damage:Math.max(0,limit(D.damage,100)),brake:!!D.brake,wings:!!D.wings,
+     spin:limit(D.spin,160),pitch:limit(D.pitch,160),roll:limit(D.roll,160),carId:limit(D.carId,1e7),
+     // A small visual snapshot around the car. No shared rewards or save data.
+     road:Array.isArray(D.road)?D.road.slice(0,16).filter(a=>Array.isArray(a)&&a.length===6&&a.every(v=>number(v,1e7))).map(a=>a.slice()):[]
+   }:null
+   return {duo,seat:!!o.seat,swim:!!o.swim,wings:!!o.wings,zona:o.zona,place:String(o.place||'').slice(0,88),x:o.x,z:o.z,yaw:o.yaw,style:o.style,
      speed:number(o.speed,160)?o.speed:0,punch:number(o.punch,1)?o.punch:0,height:number(o.height,125)?o.height:0,
-     kind:['car','jet','heli','taxi','yacht'].includes(o.kind)?o.kind:'foot',
+     kind:['car','jet','heli','taxi','yacht','wing'].includes(o.kind)?o.kind:'foot',
      color:Number.isInteger(o.color)?o.color&0xffffff:0xdd4a2c,
      bus:bus&&[bus.x,bus.z,bus.yaw,bus.speed,bus.d,bus.id].every(n=>number(n,1e7))&&Array.isArray(bus.line)?{id:bus.id,x:bus.x,z:bus.z,yaw:bus.yaw,d:bus.d,speed:bus.speed,line:bus.line.slice(0,3).map(n=>String(n).slice(0,55))}:null}
  }
@@ -105,5 +114,5 @@ const sunsetPair=(()=>{
  window.addEventListener('pagehide',()=>{if(code)leave()})
  const hash=location.hash?.match(/^#amigos=([A-Z2-9]{12})$/)
  if(hash){$('sdCode').value=hash[1];show()}
- return {show,get:()=>remote,bind(read,goto){state=read;join=goto},receive,parse}
+ return {newRide:()=>key(12),age:()=>performance.now()-last,show,get:()=>remote,bind(read,goto){state=read;join=goto},receive,parse}
 })()

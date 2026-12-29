@@ -87,7 +87,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
  const pop=(msg,hold=2,icon='')=>{w.notice=msg;w.ttl=hold;w.icon=icon}
  const car=(s,x,vel,yaw,color,own=false)=>({id:nextId++,s,x,vel,yaw,color,own,cruise:vel,damage:0,parked:vel===0,stop:0,dx:0,ds:0,twist:0})
  const mine=car(1.45,-7.27,0,0,paint,true)
- w.featured=mine;w.traffic.push(mine)
+ mine.wings=!race;w.featured=mine;w.traffic.push(mine)
  // Two one-way lanes on each side of the central line, plus the inner avenue.
  for(let i=0;i<16;i++){
    for(let [x,off,vel] of [[-2.04,68,-15.6],[2.04,132,18.7],[4.77,40,14.5],[-4.77,156,-11.4],[-50.1,33,-14],[-45.8,127,17]]){
@@ -596,11 +596,11 @@ function createWorld(paint,race=false,sfx=()=>{}){
   for(let i=0;i<n;i++){
    w.locked=max(0,w.locked-h);doorTime=max(0,doorTime-h);interactLock=max(0,interactLock-h);sick=max(0,sick-h);cooldown=max(0,cooldown-h);noThreat+=h
    if(!race||w.moving)updateTraffic(h,list)
-   if(!w.autoDrive){if(w.car)drive(h,u,list);else if(!w.arrest)walk(h,u,list)}
+   if(!w.autoDrive&&!(w.flying&&w.car?.wings)){if(w.car)drive(h,u,list);else if(!w.arrest)walk(h,u,list)}
    if(w.ended)break
    if(race&&w.s>=L){w.ended='finish';break}
   }
-  if(!w.ended){social(dt);police(dt);sync();context()}
+  if(!w.ended&&!(w.flying&&w.car?.wings)){social(dt);police(dt);sync();context()}
   return w
  }
  m.reset()
@@ -3554,6 +3554,7 @@ function updateCars(st){
  hero.position.set(base.x,h+.014+st.lift,base.z)
  hero.rotation.set(st.pitch+.001*sin(st.t*8)*vel/45,-baseYaw-st.spin,st.roll-st.steer*min(.12,vel*.004),'YXZ')
  if(st.airMove){hero.position.y+=.65;hero.translateY(-.65)}
+ story.show9?.(hero,!!f.wings&&hero.visible,drive)
  carPos.value.copy(hero.position);carRight.value.set(cos(baseYaw),0,sin(baseYaw));braking.value=st.brake?1:0
  dent({t:st.t,dt:st.dt,x:f.x,s:f.s,v:st.v,damage:f.damage,yaw:f.yaw,baseYaw,roll:st.roll,spin:st.spin,lift:st.lift,impact:st.impact,carId:f.id,fx:st.fx})
  const inView=st.traffic.filter(q=>q!==f&&abs(nearS(q.s-st.s))<235&&abs(q.x-st.x)<60)
@@ -3563,7 +3564,7 @@ function updateCars(st){
    if(!car)continue
    obj.userData.paint.color.setHex(car.color).multiplyScalar(1-car.damage*.006)
    place(obj,car.s,car.x,streetH(car.s,car.x)+.012)
-   obj.rotation.y-=car.yaw;obj.scale.set(car.id%2?.98:1.015,car.id%3===1?1.13:1,1-car.damage*.0018)
+   obj.rotation.y-=car.yaw;story.show9?.(obj,!!car.wings);obj.scale.set(car.id%2?.98:1.015,car.id%3===1?1.13:1,1-car.damage*.0018)
  }
  for(let i=0;i<3;i++){
    const {obj,light}=copCars[i],cop=st.police[i];obj.visible=!!cop
@@ -3631,8 +3632,9 @@ function viewCamera(st){
    d=(portrait?8.1:7.4)-1.1*k+(a.boost?.38*st.lift:0)
    field=(portrait?69:54)-3*k
  }
+ if(st.flying&&st.car?.wings){d=portrait?13:10.4;h=st.lift+5.7;y=st.lift+.6;lead=6;field=portrait?76:59}
  const viewYaw=(car&&mode===2?heading:smYaw)+(st.airMove?.orbit||0)
- if(!inside&&d>0){
+ if(!inside&&!(st.flying&&st.car?.wings)&&d>0){
    const gap=wallAvoid(s,x,viewYaw,d)
    if(gap<d-.2){
     if(!car){let pc=1-gap/d;y+=.47*pc;h-=pc*.5;lead*=.5;field+=pc*18;side*=.31;d=gap}
@@ -3800,6 +3802,7 @@ function effect(type,severity){
  switch(type){
   case 'step':noiseFx(434,.2,.19);note(121,38,.115,.101);break
   case 'swish':noiseFx(1133,.28,.33);break
+  case 'splash9':noiseFx(228,.54,.85);noiseFx(903,.68,.32);noiseFx(2165,.48,.18);break
   case 'hit':noiseFx(775,.23,.77);note(205,39,.18,.5);break
   case 'crash':
     impact();noiseFx(560,.6,.92);note(147,22,.57,.88,'triangle')
@@ -3890,6 +3893,7 @@ addEventListener('keydown',e=>{
   else if(['help','error'].includes(state))menu()
  }else if(state==='drive'){
    if(e.code==='KeyC')cycleCam()
+   if(e.code==='KeyV'&&!game.w.race)renderer3D.story.toggleWings()
    if(e.code==='KeyR')reset()
    if(e.code==='KeyE')action()
    if(e.code==='KeyF'||e.code==='Space'&&!game.w.car)strike()
@@ -4049,7 +4053,7 @@ function radar(w){
 }
 function updateHUD(w){
  const drive=!!w.car,kmh=round(abs(w.v)*3.6),gear=max(1,min(6,1+floor(kmh/39))),revs=kmh<3?.043:.27+.68*min(1,(kmh-(gear-1)*39)/39)
- let pose=[drive,w.inside,w.race,w.button].join('/')
+ let pose=[drive,w.inside,w.race,w.button,!!w.swimming].join('/')
  if(lastPose!==pose){
   lastPose=pose
   for(let [el,name,on] of [[$('hud'),'foot',!drive],[$('hud'),'race',w.race],[body,'inShop',w.inside]])el.classList[on?'add':'remove'](name)
@@ -4057,7 +4061,10 @@ function updateHUD(w){
   $('actionText').textContent=w.button
   $('actionIcon').setAttribute('href',w.door||w.inside?'#icoDoor':'#icoCar')
   $('context').dataset.type=w.door||w.inside?'inside':w.button==='Robar auto'?'steal':'car'
-  $('keys').innerHTML=drive?'<kbd>W A S D</kbd> Manejar <kbd>Espacio</kbd> Freno de mano <kbd>C</kbd> Cámara':'<kbd>W A S D</kbd> Caminar <kbd>Shift</kbd> Correr <kbd>F</kbd> Golpear <kbd>E</kbd> Interactuar'
+  body.classList.toggle('sdAtSea',!!w.swimming)
+  $('sdRun9').textContent=w.swimming?'Nadar rápido':'Correr'
+  $('run').setAttribute('aria-label',$('sdRun9').textContent)
+  $('keys').innerHTML=w.swimming?'<kbd>W A S D</kbd> Nadar <kbd>Shift</kbd> Acelerar <kbd>E</kbd> Volver al yate':drive?'<kbd>W A S D</kbd> Manejar <kbd>Espacio</kbd> Freno de mano <kbd>C</kbd> Cámara':'<kbd>W A S D</kbd> Caminar <kbd>Shift</kbd> Correr <kbd>F</kbd> Golpear <kbd>E</kbd> Interactuar'
  }
  $('leg').textContent=w.zone
  $('cash').textContent='$'+w.cash.toLocaleString('es-UY')
