@@ -173,3 +173,20 @@ dialog.tv-player{width:min(96%,1024px,calc((100dvh - 172px)*1.778));min-width:mi
  .tv-player .x{top:4px;width:32px;height:32px}
  .tv-controls{padding:5px 10px}
 }
+/* Visible source and channel for the embedded series */
+.tv-channel,.tv-credit{color:var(--cyan);font-size:14px;font-weight:600}
+.tv-credit{display:block;margin:5px 2px;line-height:1.35}
+.tv-channel{display:inline-flex;align-items:center;gap:5px;text-decoration:underline;text-underline-offset:3px}
+.tv-channel svg{width:14px;height:14px}
+.tv-copy .tv-channel{margin-top:12px}
+.tv-source{display:flex;gap:8px 20px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 14px 14px;font-size:14px}
+.tv-source .tv-youtube{padding:0}
+.tv-source a:hover,.tv-channel:hover{color:white}
+.tv-end{line-height:1.65}
+@media(max-width:680px){
+ .tv-credit{font-size:12px;margin:4px 0}
+ .tv-source span{flex-basis:100%;text-align:center}
+ .tv-source,.tv-source a{font-size:13px}
+ .tv-source{gap:7px 14px}
+ .tv-amigos .eyebrow{letter-spacing:.75px;line-height:1.35}
+}

@@ -1,4 +1,4 @@
-import {shows} from './shows.js?v=tv1'
+import {shows} from './shows.js?v=tv20'
 import {icon} from './icons.js'
 
 const pad = n => String(n).padStart(2,'0')
@@ -8,6 +8,9 @@ const thumb = (show,ep) => ep.id ? 'https://i.ytimg.com/vi/'+ep.id+'/hqdefault.j
 const code = ep => 'T'+ep.season+' · E'+pad(ep.episode)
 const watchKey = (show,ep) => 'series.'+show.slug+'.'+ep.season+'.'+ep.episode
 const updated = show => '<time datetime="'+show.updated+'">Actualizada el '+show.updated.split('-').reverse().join('/')+'</time>'
+const added = show => '<time datetime="'+show.added+'">En Luma desde el '+show.added.split('-').reverse().join('/')+'</time>'
+const credit = s => 'Producción de terceros · '+s.label
+const channel = s => '<a class="tv-channel" href="'+s.channel+'" target="_blank" rel="noopener noreferrer">Canal de '+s.author+' '+icon('open')+'</a>'
 const seasons = show => [...new Set(show.episodes.map(e=>e.season))]
 const count = n => n+(n===1?' temporada':' temporadas')
 const service = show => show.slug==='amigos'?'YouTube':'Luma'
@@ -51,7 +54,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
   function banner(s,home){
     const ep=pick(s,home?s.episodes:s.episodes.filter(e=>e.season===season))
     const resume=where(s,ep)>0&&!progress(s,ep).done
-    const label=home?'Serie destacada':s.label
+    const label=s.channel?credit(s):home?'Serie destacada':s.label
     return `<section class="tv-hero tv-${s.slug}">
       <img class="tv-art" src="${artwork(s,true)}" alt="" fetchpriority="high">
       <div class="tv-copy">
@@ -59,6 +62,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
         <h1>${s.slug==='noel'?'La ruta de <em>Noel</em>':escape(s.title)}</h1>
         <div class="tv-facts">${count(seasons(s).length)}<i></i>${s.episodes.length} episodios<i></i>${service(s)}</div>
         <p>${escape(s.summary)}</p>
+        ${s.channel?channel(s):''}
         <div class="tv-actions"><button class="primary" data-episode="${s.slug}:${s.episodes.indexOf(ep)}">${icon('play')}${resume?'Continuar':ep.episode===1?'Reproducir':'Ver episodio '+ep.episode}</button>
         ${home?'<a class="glass" href="'+details(s)+'">'+icon('grid')+'Episodios</a>':'<a class="glass" href="#series">'+icon('back')+'Series</a>'}</div>
       </div></section>`
@@ -67,6 +71,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     return `<a class="tv-card" href="${details(s)}">
       <div class="tv-thumb"><img src="${artwork(s)}" alt=""><span class="tv-label">${service(s)}</span><span class="tv-arrow">${icon('right')}</span></div>
       <h3>${escape(s.title)}</h3>
+      ${s.channel?'<span class="tv-credit">'+escape(credit(s))+'</span>':''}
       <div class="tv-meta">${s.episodes.length} episodios · ${count(seasons(s).length)}</div>
       ${updated(s)}</a>`
   }
@@ -83,7 +88,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     const q=normalize(search.value.trim())
     if(q){
       const hits=t=>q.split(/\s+/).every(w=>normalize(t).includes(w))
-      const matches=shows.filter(s=>hits(s.title+' '+s.label+' '+s.summary))
+      const matches=shows.filter(s=>hits([s.title,s.label,s.summary,s.author].join(' ')))
       const eps=shows.flatMap(s=>s.episodes.filter(e=>hits(s.title+' '+e.title+' '+code(e))).map(e=>episode(s,e,true)))
       main.innerHTML=heading('Resultados','<button data-clear class="soft">Limpiar</button>')+
         (matches.length?row(matches.map(showCard).join('')):'')+
@@ -103,7 +108,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       const selector=choices.length===1?'<small>Temporada 1</small>':'<div class="tv-seasons">'+choices.map(n=>'<a href="'+details(s,n)+'" '+(season===n?'aria-current="page"':'')+'>Temporada '+n+'</a>').join('')+'</div>'
       const list=s.episodes.filter(e=>e.season===season)
       main.innerHTML=banner(s,false)+heading('Episodios',selector)+row(list.map(e=>episode(s,e)).join(''),'tv-episodes')+
-        '<div class="tv-end">'+updated(s)+' · '+(s.slug==='amigos'?s.label:'Audio y subtítulos en español')+'</div>'
+        '<div class="tv-end">'+added(s)+' · '+updated(s)+' · '+(s.channel?escape(credit(s)):'Audio y subtítulos en español')+'</div>'
     }
     // Keep real episode images on failed remote requests when another size is available.
     main.querySelectorAll('img[src^="https://i.ytimg.com"]').forEach(img=>{
@@ -144,7 +149,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       <div class="tv-screen">${content}</div>
       <div class="tv-controls">${control(-1,'left','Anterior')}${step(-10,'Retroceder')}${step(10,'Avanzar')}${control(1,'right','Siguiente')}</div>
       <div class="tv-status" role="status" hidden></div>
-      ${ep.id?'<a class="tv-youtube" href="'+ext+'" target="_blank" rel="noopener">Ver en YouTube '+icon('open')+'</a>':''}`,'tv-player')
+      ${ep.id?'<div class="tv-source"><span>'+escape(credit(s))+'</span>'+channel(s)+'<a class="tv-youtube" href="'+ext+'" target="_blank" rel="noopener">Ver en YouTube '+icon('open')+'</a></div>':''}`,'tv-player')
     modal.setAttribute('aria-labelledby','episode-title')
     modal.querySelector('.x').setAttribute('aria-label','Cerrar reproductor')
     const v=modal.querySelector('video')
