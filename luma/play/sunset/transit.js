@@ -268,7 +268,7 @@ function buildTransit(A){
    v.x=p.x;v.z=p.z;v.yaw=p.yaw;v.s=-v.z;v.vel=v.speed*cos(v.yaw)
  }
  function vehicle(route,d,speed,line=null){
-   const v={id:nextVehicle++,index:fleet.length,kind:line?'bus':'taxi',route,d,base:speed,speed,wait:0,s:0,x:0,z:0,yaw:0,light:true,length:line?10.35:4.6,width:line?2.51:2,line,stations:[],key:line?line.join(':'):'taxi'}
+   const v={id:nextVehicle++,index:fleet.length,kind:line?'bus':'taxi',route,d,base:speed,speed,wait:0,s:0,x:0,z:0,yaw:0,light:true,length:line?10.64:4.6,width:line?2.66:2,line,stations:[],key:line?line.join(':'):'taxi'}
    if(line)v.stations=route.stops.filter(s=>s.includes(line[0])).sort((a,b)=>a[0]-b[0])
    v.home=route;position(v);fleet.push(v);return v
  }
@@ -330,6 +330,116 @@ function buildTransit(A){
      }
    }
    vehicle({x:-4.77,sign:1,length:3200,stops:[]},-10,11.4)
+ }
+ // The nearest actual service point is used by Q, including streets without a
+ // labelled stop. A requested service keeps its own route and joins from out of view.
+ const lines=[...new Map(fleet.filter(v=>v.line).map(v=>[v.route,v.line])).entries()]
+ let request=null,streetCars=[]
+ function meeting(x,z,call){
+   const user={x,z}
+   if(request&&request.time>0&&!request.v?.rider){
+     request.idle=0
+     if(call&&!request.called)request.called=true
+     if(request.called||distance(request.user,user)<17)return request
+   }
+   let target=null,score=Infinity
+   function test(r,line,d,q){
+     let h=distance(q,user)
+     if(!city){
+       // Don't make a pedestrian stand in a queue that has formed ahead of the bus.
+       for(let c of streetCars)if(abs(c.x-r.x)<2.12){
+         const a=nearS(q.z+c.s)*r.sign
+         if(a>-5&&a<100)h+=a<48?45:19
+       }
+       for(let c of nearby)if(c.kind==='taxi'&&abs(c.x-r.x)<2.87){
+         const a=nearS(q.z-c.z)*r.sign
+         if(a>-2&&a<88)h+=30
+       }
+     }else if(nearby.some(v=>v.stand&&distance(v,q)<15))h+=68
+     if(h>=score||!inBounds(q,.52))return
+     if(city&&city.cars.some(c=>distance(c,q)<2.3))return
+     if(city&&d<24)return
+     score=h;target={x:q.x,z:q.z,d,r,line}
+   }
+   for(let [r,line] of lines){
+     if(!city){
+       for(let step of [0,-15,-24,17,-34,28,-45]){
+         const zz=z+step*r.sign
+         if(nearby.some(v=>v.kind==='taxi'&&abs(v.x-r.x)<2.85&&abs(nearS(zz-v.z))<15))continue
+         const d=mod(zz*r.sign,3200);test(r,line,d,{x:r.x,z:zz})
+       }
+       continue
+     }
+     for(let t of r.steps){
+       let local=clamp((x-t.x)*t.dx+(z-t.z)*t.dz,0,t.len)
+       let d=t.start+local
+       if(d>r.length-19)continue
+       test(r,line,d,{x:t.x+local*t.dx,z:t.z+local*t.dz})
+     }
+   }
+   if(!target)return null
+   request={...target,called:call,time:100,user,v:null,idle:0}
+   return request
+ }
+
+ // Si el amigo ya viaja, reutilizar la unidad exacta de su recorrido en
+ // lugar de dibujar dos ómnibus. El primero en subir conserva el volante.
+ let peerBus=null
+ function syncPeer(data){
+   const ok=data&&Number.isSafeInteger(data.id)&&data.id>=60000&&data.id<1000000&&
+     [data.x,data.z,data.speed,data.yaw,data.d].every(Number.isFinite)&&Array.isArray(data.line)
+   if(peerBus&&(!ok||data.id!==peerBus.sharedId)){
+     const old=peerBus;peerBus=null;old.remote=false;old.sharedId=null
+     old.hold=.68
+     if(old.route.arc||!city)return ok?syncPeer(data):null
+     const q=sample(old.route,old.d)
+     if(distance(q,old)>10)old.hold=6
+   }
+   if(!ok)return null
+   if(!peerBus){
+     const known=fleet.find(v=>v.id===data.id&&v.line?.[0]===data.line[0])
+     if(known?.rider)return known
+     const select=lines.find(([r,l])=>l[0]===data.line[0])
+     if(!known&&!select)return null
+     peerBus=known||vehicle(select[0],0,city?9.3:13.5,select[1])
+     if(!known)peerBus.extraService=true
+     peerBus.sharedId=data.id;peerBus.remote=true;peerBus.reserve=false
+   }
+   const v=peerBus
+   v.x=data.x;v.z=data.z;v.s=-v.z;v.yaw=data.yaw;v.speed=clamp(data.speed,0,25);v.vel=v.speed*cos(v.yaw)
+   v.d=clamp(data.d,0,v.route.length);v.shift=v.steer=0
+   if(v.obj)pointAt(v.obj,v,city?.038:.021)
+   return v
+ }
+ function clearCall(){request=null}
+ function serve(p,all,dt){
+   if(!request)return
+   const a=request
+   a.time-=dt;a.idle+=dt
+   if(a.idle>.38||a.time<=0||a.v?.rider){request=null;return}
+   if(!a.called||distance(p,a)>52)return
+   if(a.v){
+     if(distance(a.v,a)<14&&a.v.speed<.2&&distance(p,a)<5)a.time=max(a.time,5)
+     if(a.v.obj&&a.v.route===a.r)return
+     if(!a.v.obj&&a.v.extraService){
+       const index=fleet.indexOf(a.v)
+       if(index!==-1)fleet.splice(index,1)
+     }
+     a.v=null
+   }
+   const rem=v=>city?a.d-v.d:mod(a.d-v.d,a.r.length)
+   const arriving=nearby.filter(v=>v.route===a.r&&v.line&&rem(v)>4&&rem(v)<103)
+   if(arriving.length){a.v=arriving.sort((v,b)=>rem(v)-rem(b))[0];return}
+   // A short-turn service approaches on the same line when no bus is nearby.
+   for(let gap of [81,95,109,68,58,44,29,20]){
+     const d=city?a.d-gap:mod(a.d-gap,a.r.length)
+     if(d<0)continue
+     const q=city?sample(a.r,d):{x:a.r.x,z:nearS(d*a.r.sign),yaw:a.r.sign<0?0:PI}
+     if(distance(q,p)<17||!inBounds(q,1.38))continue
+     if(all.some(v=>distance(v,q)<10)||nearby.some(v=>distance(v,q)<12))continue
+     let v=vehicle(a.r,d,city?9.3:13.5,a.line)
+     v.extraService=true;a.v=v;return
+   }
  }
  let frozen=false,onFoot=true,nearby=[],pool=new Map(),hired=new Map(),temporaries=[],nextStopId=69000
  function assigned(v){
@@ -403,7 +513,7 @@ function buildTransit(A){
   temporaries.push(v);return v
  }
  function hail(x,z){
-  if(frozen||!onFoot)return null
+  if(frozen||!onFoot||crossing!=null||request?.called&&distance({x,z},request)<12)return null
   const p={x,z}
   let best=null,d=10
   for(let v of nearby){
@@ -431,7 +541,7 @@ function buildTransit(A){
   if(v.stand)temporaries=temporaries.filter(x=>x!==v)
  }
  function hide(){
-   for(let v of objects)recycle(v)
+   syncPeer(null);request=null;for(let v of objects){v.rider=false;v.hailed=v.hold=0;recycle(v)}
    objects.length=0;nearby=[]
    for(let s of stops)if(s.obj)s.obj.visible=false
  }
@@ -573,7 +683,7 @@ function buildTransit(A){
    if(!arc)return false
    const q=sample(arc,arc.length)
    for(let b of others){
-     if(b.fixed||b.pilot||b.stand||cos(b.yaw-q.yaw)<.88)continue
+     if(b.fixed||b.pilot||b.pedestrian||b.stand||cos(b.yaw-q.yaw)<.88)continue
      const dx=q.x-b.x,dz=q.z-b.z,c=cos(b.yaw),s=sin(b.yaw)
      const ahead=dx*s-dz*c,side=abs(dx*c+dz*s)
      if(side>(v.width+b.width)*.45)continue
@@ -621,8 +731,8 @@ function buildTransit(A){
      const dx=b.x-p.x,dz=gap(p,b)
      if(abs(dx)>24||abs(dz)>24)continue
      const c=cos(b.yaw-p.yaw),s=sin(b.yaw-p.yaw)
-     const faceToFace=c<-.8&&city
-     if(!b.fixed&&!faceToFace)continue
+     const faceToFace=c<-.8&&city&&!b.pedestrian
+     if(!b.fixed&&!faceToFace&&!(b.pedestrian&&!v.line&&request?.called))continue
      const f=dx*si-dz*co,right=dx*co+dz*si
      const len=(v.length+b.length*abs(c)+b.width*abs(s))*.5
      const width=(v.width+b.width*abs(c)+b.length*abs(s))*.5+.32
@@ -686,7 +796,8 @@ function buildTransit(A){
    v.vel=v.speed*cos(v.yaw)
  }
  function follow(v,p,dt,all,walking){
-   if(v.stand)return
+   if(v.stand||v.remote)return
+   if(v.hold>0){v.hold-=dt;v.speed=v.vel=0;return}
    connect(v)
    const r=v.route,dx=p.x-v.x,dz=gap(v,p),len=hypot(dx,dz)
    const si=sin(v.yaw),co=cos(v.yaw),along=dx*si-dz*co,side=dx*co+dz*si
@@ -711,9 +822,30 @@ function buildTransit(A){
        }
      }
    }
-   const stopping=walking&&!v.line&&len<12&&along>-2.78
+   const stopping=walking&&crossing==null&&!request?.called&&!v.line&&len<12&&along>-2.78
+   if(v.line&&!v.rider){
+     const front=along>=v.length*.5-.4&&along<27&&abs(side)<v.width*.5+.41
+     const answer=walking&&front&&crossing==null
+     const service=request?.called&&request.v===v&&request.r===v.route&&crossing==null
+     const remain=service?(city?request.d-v.d:mod(request.d-v.d,v.route.length)):Infinity
+     if(answer||service&&remain<26&&remain>4){
+       const r=min(answer?along:Infinity,remain)-v.length*.5-1.21
+       aim=min(aim,Math.sqrt(max(0,r)*14),max(0,r*1.86))
+       if(r<.3)v.speed=aim=0
+       if(answer&&along<9&&v.speed<.3){v.hailed=4;v.speed=aim=0}
+     }
+     if(v.hailed>0){v.hailed-=dt;v.speed=aim=0}
+   }
+   if(!city&&crossing!=null&&abs(v.x)<11){
+     const s=nearS(crossing-v.s)*co
+     if(s>v.length*.5+1&&s<33){
+       const room=max(0,s-v.length*.5-4)
+       aim=min(aim,Math.sqrt(room*14))
+       v.speed=min(v.speed,room/max(dt,.001))
+     }
+   }
    if(stopping)aim=0
-   if(walking&&along>0&&along<14&&abs(side)<v.width/2+.55)
+   if(walking&&(!request?.called||v.line)&&along>0&&along<14&&abs(side)<v.width/2+.55)
      aim=min(aim,max(0,(along-v.length*.5-1.13)*1.25))
    const others=all.filter(b=>b!==v&&closeTo(v,b,31))
    if(entering(v,others))aim=0
@@ -728,7 +860,7 @@ function buildTransit(A){
      // Resolver la prioridad antes de ocupar la bocacalle. Gana quien ya
      // está cruzando y, si los tiempos coinciden, el orden se mantiene estable.
      const cross=sin(b.yaw-v.yaw)
-     if(!b.pilot&&!b.fixed&&!b.stand&&abs(cross)>.48){
+     if(!b.pedestrian&&!b.pilot&&!b.fixed&&!b.stand&&abs(cross)>.48){
        const them=-lateral/cross,us=ahead+them*dir
        const gapUs=us-v.length*.5-(b.width*.5+.85)/abs(cross)
        const gapThem=them-b.length*.5-(v.width*.5+.85)/abs(cross)
@@ -748,7 +880,7 @@ function buildTransit(A){
      if(d===Infinity||d>25)continue
      if(d<0&&clearance(v,b,.01)>=0)continue
      if(abs(dir)<.73&&d<0&&ahead<v.length*.5)continue
-     const passing=abs(shift-v.shift)>.055&&(b.fixed||dir<-.8)&&d>1.25
+     const passing=abs(shift-v.shift)>.055&&(b.fixed||b.pedestrian||dir<-.8)&&d>1.25
      const otherSpeed=dir>.82?b.speed*dir:0
      const space=b.pilot&&dir>.3?3.45:dir>.82&&!b.fixed?1.65:.48
      const room=max(0,d-space-.17*v.speed)
@@ -756,13 +888,13 @@ function buildTransit(A){
      if(passing)safe=max(safe,3.8)
      aim=min(aim,safe)
    }
-   v.speed=max(0,v.speed+clamp(aim-v.speed,-(stopping?14:9)*dt,3.5*dt))
+   v.speed=max(0,v.speed+clamp(aim-v.speed,-(stopping||v.line&&walking?14:9)*dt,3.5*dt))
    if(stopping&&len<9)v.speed=0
    roll(v,dt,others,shift)
  }
- let check=0
+ let check=0,crossing=null
  function update(x,z,dt,t,wanted,walking=true,traffic=null,pilot=null){
-   frozen=!!wanted;onFoot=walking
+   frozen=!!wanted;onFoot=walking;crossing=traffic?.crossing;streetCars=traffic||[]
    const p={x,z},active=[],pending=[],all=[]
    check-=dt
    if(pilot)all.push({...pilot,pilot:true,yaw:pilot.yaw||0,width:pilot.width||2,length:pilot.length||4.7,speed:max(0,pilot.speed||0)})
@@ -771,9 +903,17 @@ function buildTransit(A){
               speed:city?0:abs(c.vel||0),fixed:!!city||!c.cruise}
      if(closeTo(q,p,197))all.push(q)
    }
+   if(walking)all.push({x,z,yaw:0,width:.82,length:.82,speed:0,pedestrian:true})
+   serve(p,all,dt)
+   for(let i=fleet.length-1;i>=0;i--){
+     const v=fleet[i]
+     if(!v.extraService||v.rider||v.remote||v===request?.v||distance(v,p)<175)continue
+     recycle(v);fleet.splice(i,1)
+   }
    for(let v of fleet){
      if(v.cooldown>0)v.cooldown-=dt
      const live=!!v.obj
+     if(v.remote){if(distance(p,v)<162||v.rider){active.push(v);all.push(v)}continue}
      if(v.taken||v.cooldown>0||(frozen&&!v.line)||distance(v,p)>(live?168:151)){
        if(v.route!==v.home){
          v.route=v.home;v.stations=v.line?v.route.stops.filter(a=>a.includes(v.line[0])):[]
@@ -818,7 +958,7 @@ function buildTransit(A){
      v.reserve=false;active.push(v);all.push(v);return true
    }
    for(let v of pending)admit(v)
-   if(!frozen&&walking&&check<=0&&!active.some(v=>!v.line&&distance(v,p)<(v.stand?69:38))){
+   if(!frozen&&walking&&!request?.called&&check<=0&&!active.some(v=>!v.line&&distance(v,p)<(v.stand?69:38))){
      check=.82
      const v=pullOver(p)
      if(v&&!admit(v))temporaries.pop()
@@ -829,5 +969,5 @@ function buildTransit(A){
    active.sort((a,b)=>distance(a,p)-distance(b,p))
    objects.length=0;objects.push(...active);nearby=active
  }
- return {update,hail,take,release,hide,vehicles:()=>nearby}
+ return {update,hail,take,release,hide,meeting,clearCall,syncPeer,vehicles:()=>nearby}
 }

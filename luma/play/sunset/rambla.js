@@ -57,7 +57,7 @@ function scenery(x,s,r,fn){
  }
  if(x< -12){
    wall(-35.9,-17.88,branch(s-100)+100,90.5,'wall')
-   wall(-18,-14.65,storeAt(s),5.55,'shop');wall(-18,-15.75,-7,3.62,'shop')
+   wall(-18,-14.65,storeAt(s),5.55,'shop');wall(-18,-15.75,s-nearS(s+7,200),3.62,'shop')
  }
  if(x>13)wall(15.23,15.97,s-nearS(s-13,32),1.27,'bench')
  let j=floor(mod(s,L)/20)
@@ -127,8 +127,8 @@ function createWorld(paint,race=false,sfx=()=>{}){
  function heat(n,why=''){
   if(race||w.arrest)return
   let prev=w.wanted;w.heat=min(100,max(0,w.heat)+n);w.escape=0;alertTime=0
-  w.wanted=w.heat>=80?3:w.heat>=43?2:w.heat>=20?1:0
-  if(w.wanted>prev){pop(why||'Patrulla en camino',2.1,'police');sfx('alarm')}
+  w.faults=(w.faults||0)+1;w.wanted=w.faults<2?0:w.heat>=80?3:w.heat>=43?2:1
+  if(w.wanted>prev){pop(why||'Policía de Montevideo en camino',2.1,'police');sfx('alarm')}
  }
  function punch(a){
   if(a.cool>0||a.rest||a.hurt>.76)return false
@@ -150,7 +150,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   a.hurt=1;a.hp--;a.kiss=0;a.yaw=direction(a,player);a.cool=max(.64,a.cool)
   if(a.kind==='woman'){w.romanceDelay=50;a.flee=9}
   if(a.kind==='police'){heat(26);w.grabTime=max(0,w.grabTime-.68)}
-  else if(a.kind!=='rival'&&!a.angry)heat(24,'Denuncia por agresión')
+  else if(a.kind!=='rival')heat(24,'Denuncia por agresión')
   if(a.kind==='ped'||a.kind==='clerk'){if(a.index%3===0)a.angry=true;else a.flee=6}
   let shove=a.hp<=0?.66:.28
   a.x+=sin(player.yaw)*shove;a.s+=cos(player.yaw)*shove
@@ -268,7 +268,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   }
   sync()
  }
- function updateTraffic(dt,list){if(w.autoDrive)w.laneGuard(list,dt)
+ function updateTraffic(dt,list){if(w.laneGuard)w.laneGuard(list,dt)
   for(const f of list){
    f.stop=max(0,f.stop-dt)
    if(f.cruise){
@@ -276,7 +276,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     if(!w.car&&!w.inside&&ds>=0&&ds<10&&abs(f.x-w.x)<1.94)f.stop=.82
     let target=f.stop>0?0:f.cruise
     const accel=f.stop>0?26:5.8
-    f.vel+=clamp(target-f.vel,-dt*accel,dt*accel);if(w.autoDrive&&abs(f.vel)>f.speedLimit)f.vel=Math.sign(f.vel)*f.speedLimit;f.s+=f.vel*dt
+    f.vel+=clamp(target-f.vel,-dt*accel,dt*accel);if(w.laneGuard&&abs(f.vel)>f.speedLimit)f.vel=Math.sign(f.vel)*f.speedLimit;f.s+=f.vel*dt
    }
    if(abs(f.dx)+abs(f.ds)+abs(f.twist)>.01){
     f.x+=f.dx*dt;f.s+=f.ds*dt;f.yaw+=f.twist*dt
@@ -391,7 +391,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
    if(!w.kissTime){w.romanceDelay=36;woman.dir=1;woman.home=-13.2;woman.pace=1.33}
   }
   const batch=w.inside?[clerk]:w.npcs
-  for(let a of batch){if(a.recruited)continue;
+  for(let a of batch){if(a.recruited)continue;if(a.waitingHelp){a.speed=0;continue}
    let ds=nearS(a.s-w.s)
    if(a.beach){
     if(abs(ds)<116){animate(a,dt);a.speed=0;a.disturbed=max(0,(a.disturbed||0)-dt)
@@ -423,7 +423,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     }
     continue
    }
-   if((a.kind==='rival'||a.angry)&&!w.car&&!w.arrest&&!w.kissTime){
+   if((a.kind==='rival'||a.angry)&&!w.car&&!w.bus&&!w.taxi&&!w.helping&&!w.arrest&&!w.kissTime){
     if((d<6.7||a.angry&&d<14)&&(!w.inside||a.angry)){
       if(!a.angry&&a.kind==='rival')pop('Rival cerca · deslizá hacia arriba',1.65,'danger')
       a.angry=true
@@ -467,7 +467,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   w.police.push(f)
  }
  function police(dt){
-  if(!w.wanted||w.ended||race)return
+  if(!w.wanted||w.ended||w.boarding||w.entryGrace>0||race)return
   w.hotTime+=dt;alertTime+=dt
   let dest=w.inside?{x:-12.94,s:w.shopS}:w
   let nearest=1e4
@@ -501,7 +501,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
        let o=person('police',2*n+j,f.s+(j?-.74:.91),f.x+(j?-1.6:1.6),0)
        o.inside=false;o.vehicle=f;o.wait=.18+j*.41;o.delay=0;w.cops.push(o)
       }
-      pop('La policía bajó del patrullero',1.55,'police');sfx('door')
+      pop('Bajó la Policía de Montevideo',1.55,'police');sfx('door')
     }
    }else f.arrive=0
   }
@@ -575,7 +575,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   if(nearest>56&&alertTime>5&&w.police.length>0&&!w.inside)w.escape+=dt
   else w.escape=max(0,w.escape-dt*1.45)
   if(w.escape>6.3||alertTime>60&&nearest>20&&!w.inside){
-   w.police=[];w.cops=[];w.wanted=w.heat=w.hotTime=w.escape=w.grabTime=0;hits=0;pop('Perdiste a la policía',2)
+   w.police=[];w.cops=[];w.faults=w.wanted=w.heat=w.hotTime=w.escape=w.grabTime=0;hits=0;pop('Perdiste a la Policía de Montevideo',2)
   }
  }
  function advance(dt,u){
@@ -589,7 +589,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   w.grab=max(0,w.grab-dt);w.fight=max(0,w.fight-dt)
   w.romanceDelay=max(0,w.romanceDelay-dt);incident=max(0,incident-dt)
   if(!incident)hits=0
-  if(!w.wanted)w.heat=max(0,w.heat-.33*dt)
+  if(!w.wanted&&!w.faults)w.heat=0
   if(!race||w.moving)for(const f of w.traffic)if(abs(nearS(f.s-(w.inside?w.shopS:w.s)))>96)f.s+=f.vel*dt
   for(let i=0;i<n;i++){
    w.locked=max(0,w.locked-h);doorTime=max(0,doorTime-h);interactLock=max(0,interactLock-h);sick=max(0,sick-h);cooldown=max(0,cooldown-h);noThreat+=h
@@ -672,7 +672,7 @@ function createActor(kind,index=0,detailed=true,style={}){
    for(let j=-256;j<1024;j+=3){c.beginPath();c.moveTo(j,512);c.lineTo(j+235,755);c.stroke()}
    for(let j=0;j<29000;j++){c.fillStyle=j%2?'#d0c6b822':'#14122b15';c.fillRect(random()*1024,random()*758,2.5,1)}
    c.fillStyle='#192634';c.fillRect(5,780,512,192)
-   c.fillStyle='#ddecf6';c.textAlign='center';c.textBaseline='middle';c.font='bold 104px sans-serif';c.fillText('POLICÍA',258,875,470)
+   c.fillStyle='#ddecf6';c.textAlign='center';c.textBaseline='middle';c.font='bold 84px sans-serif';c.fillText('POLICÍA',258,835,470);c.font='bold 50px sans-serif';c.fillText('DE MONTEVIDEO',258,912,470)
    c.fillStyle='#f5ba3d';c.fillRect(10,944,501,7)
    const map=new T.CanvasTexture(can);map.colorSpace=T.SRGBColorSpace;map.anisotropy=1
    createActor._fabric=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.72,metalness:.025,envMapIntensity:.52,side:T.DoubleSide})
@@ -1796,7 +1796,7 @@ function dressPoliceCar(car){
  const panel=document.createElement('canvas');panel.width=768;panel.height=220;
  const g=panel.getContext('2d');
  g.fillStyle='#142b53';g.fillRect(0,0,768,220);g.fillStyle='#45b5e2';g.fillRect(0,171,768,16);
- g.fillStyle='#ffffff';g.font='bold 133px sans-serif';g.textAlign='center';g.fillText('POLICÍA',384,135,664);
+ g.fillStyle='#ffffff';g.font='bold 101px sans-serif';g.textAlign='center';g.fillText('POLICÍA',384,98,670);g.font='bold 53px sans-serif';g.fillText('DE MONTEVIDEO',384,155,686);
  for(let j=0;j<2;j++)for(let i=0;i<48;i++)if((i+j)%2===0)g.fillRect(i*16,188+j*16,16,16);
  const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
  const navy=new T.MeshStandardMaterial({color:0x142b53,metalness:.28,roughness:.3});
@@ -3608,7 +3608,7 @@ function viewCamera(st){
    lead=close?.66:1.23;y=close?1.18:high?.62:.89
    field=close?54:high?55:51
    side=close?.47:.28
-   if(st.kissTime>0){d=3.05;h=1.65;lead=.05;y=1.13;field=45;side=.19}
+   if(st.bus){d=13.8;h=7.9;y=1.1;lead=4.5;field=58;side=1.5}if(st.kissTime>0){d=3.05;h=1.65;lead=.05;y=1.13;field=45;side=.19}
    if(st.arrest){d=3.75;h=1.91;lead=.1;y=.95;side=.1}
    if(portrait){field+=14;d+=.55}
    h+=.023*sin(st.player.phase*2)*min(1,st.player.speed*.32)
@@ -3855,12 +3855,12 @@ function stopDrag(e){
 canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=stopDrag
 function cycleCam(){
  const w=game?.w;if(!w||w.inside||state!=='drive')return
- w.mode=(w.mode+1)%3;w.view=0;w.tilt=0
+ if(w.bus&&w.busCamera){w.busCamera();return}w.mode=(w.mode+1)%3;w.view=0;w.tilt=0
  game.pop((w.car?['Seguimiento','Panorámica','Capó']:['Seguimiento','Cerca','Panorámica'])[w.mode],.83)
 }
 addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return
- if(state==='journal'){if(['KeyM','Escape','KeyP'].includes(e.code)&&!e.repeat)renderer3D.story.close();return}
+ if(!$('sdLink').hidden)return; if(state==='journal'){if(['KeyM','Escape','KeyP'].includes(e.code)&&!e.repeat)renderer3D.story.close();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyQ','KeyF','KeyE'].includes(e.code)){
    if(e.code==='Space'&&state!=='drive'&&e.target.tagName==='BUTTON')return
    e.preventDefault();keys.add(e.code)
@@ -4050,7 +4050,7 @@ function updateHUD(w){
  $('chase').hidden=!w.wanted
  if(w.wanted){
   $('stars').textContent='★'.repeat(w.wanted)
-  $('status').textContent=w.arrest?'Arrestado':w.grabTime>0?'Detención':w.escape>0?'Evasión':w.cops.length?'Policía a pie':'Persecución'
+  $('status').textContent=w.arrest?'Arrestado':w.grabTime>0?'Detención':w.escape>0?'Evasión':w.cops.length?'Policía de Montevideo':'Persecución'
   $('arrestLine').hidden=!w.grabTime&&!w.escape
   $('caught').style.width=min(100,100*(w.grabTime>0?w.grabTime/(w.wanted>1?2.3:1.7):w.escape/6.3))+'%'
  }

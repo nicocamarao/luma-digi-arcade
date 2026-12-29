@@ -7,7 +7,7 @@ const SunsetDriver=(()=>{
  const loop=z=>z-3200*Math.round(z/3200)
  // The two circuits meet every 200 m. On the inner avenue and the bridge
  // the centre stripe is also the boundary of the opposing lane.
- function islandPath(start,t,exact=false){
+ function islandPath(start,t,exact=false,detour=null){
    let out=[],a={...start},b={x:t.x,z:start.z+loop(t.z-start.z)}
    function add(x,z,lane=0,extra=0,shoulder=0){out.push({x,z,lane,extra,shoulder})}
    const turn=t.cmd==='cross',rear=x=>x< -36,side=x=>rear(x)?-48:0
@@ -24,7 +24,7 @@ const SunsetDriver=(()=>{
    const across=turn||rear(a.x)!==rear(b.x)
    const west=b.x<a.x
    const center=turn?crossZ(a):across?Math.round((a.z+80)/200)*200-80:0
-   const crossing=center+(west?-2.32:2.32)
+   const crossing=center+(west?-2.32:2.32)+(detour?.shift||0)
    function avenue(p,goal,final){
     const d=goal-p.z,inner=rear(p.x),axis=side(p.x),dir=d<0?1:-1
     const lane=inner?2.07:4.73,x=axis+dir*lane,extra=inner?.86:2.73
@@ -44,7 +44,14 @@ const SunsetDriver=(()=>{
    if(across){
     const atCross=abs(a.z-center)<4.5&&a.x< -9&&a.x> -42
     if(!atCross&&abs(a.z-crossing)>5.5)avenue(a,crossing,false)
-    if(turn)add(-108,crossing,2.32,.92,1.43)
+    if(turn){
+      if(detour){
+        add(detour.edge,crossing,0)
+        add(max(-107,detour.edge-16),center-2.32,0)
+      }
+      add(-108,center-2.32,2.32,.92,1.43)
+      if(!detour)out.at(-1).exit=true
+    }
     else{
       const axis=side(b.x),lane=rear(b.x)?2.07:4.73
       const x=axis+(b.z<crossing?lane:-lane)
@@ -121,7 +128,7 @@ const SunsetDriver=(()=>{
    return {total,path,sample,at}
  }
  function plan(start,points,cruise){
-   const road=ribbon(start,points)
+   let road=ribbon(start,points)
    const state={road,s:0,speed:cruise,offset:0,pass:0,yaw:start.yaw,held:0,blocked:null,decision:0,index:1,ending:false}
    // Compare the regular lane with a merge on an adjacent lane in our
    // direction. Predict where moving traffic will be along each candidate.
@@ -172,8 +179,40 @@ const SunsetDriver=(()=>{
      }
      return true
    }
+   // A parked car may cover the mouth of the bridge. A late lane
+   // change cannot clear it once the taxi has already begun to turn.
+   // Find an open line through the junction and merge back on the right
+   // before entering the bridge. Ordinary traffic still uses swept tests.
+   let exit=points.at(-1)?.exit?points.at(-1):null
+   function checkExit(others){
+     const p=road.at(state.s,state.offset)
+     if(abs(exit.z-p.z)>56||p.x< -60)return
+     const fixed=others.filter(b=>b.vehicle?.parked&&abs(b.x+49)<11&&abs(b.z-exit.z)<7)
+     if(!fixed.length)return
+     const queue=others.filter(b=>b.speed<.1&&abs(b.x+49)<12&&abs(b.z-exit.z)<10)
+     const edge=min(-55,...fixed.map(b=>b.x-b.w*abs(b.j)-b.l*abs(b.i)-3.1))
+     const origin={...p,yaw:state.yaw}
+     for(const shift of [0,-1,-1.8,1,2.1,3.35,4.6,5.35,6.3]){
+       const route=shift?ribbon(origin,islandPath(origin,{cmd:'cross',x:-108},false,{shift,edge})):road
+       let clear=true
+       for(let s=shift?0:state.s;s<route.total;s+=.36){
+         const q=route.at(s)
+         if(abs(q.x+49)>16||abs(q.z-exit.z)>11)continue
+         const probe=box(q.x,q.z,q.yaw)
+         if(queue.some(b=>gap(probe,b)<.23)){clear=false;break}
+       }
+       if(!clear)continue
+       if(shift){
+         road=route;tail.length=0
+         Object.assign(state,{road,s:0,offset:0,pass:0,decision:0,shown:0})
+       }
+       break
+     }
+     exit=null
+   }
    let reversing=0,yielded=null,wait=0
    function advance(dt,others){
+     if(exit)checkExit(others)
      for(let b of others)if(b.vehicle){
        b.previous=lastSeen.get(b.vehicle)
        lastSeen.set(b.vehicle,{x:b.x,z:b.z,yaw:b.yaw,i:b.i,j:b.j,w:b.w,l:b.l,vx:0,vz:0})

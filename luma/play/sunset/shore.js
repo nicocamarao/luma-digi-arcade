@@ -55,6 +55,12 @@ function buildShore(A){
  }
  sign(b,'CORTE SUR   /   PELUQUERÍA',0,3.26,1.16,7.41,1.13,'#2c1923','#fed196')
  block(b,0,2.6,1.25,7.21,.039,.14,0xffad73,true)
+ const barbers=[b]
+ for(let i=1;i<16;i++){
+   const shop=anchor(-16.96,200*i-7,-PI/2)
+   for(let obj of b.children)shop.add(obj.clone())
+   barbers.push(shop)
+ }
  // A gently sloping beach wraps around the original circuit.
  const sand=new T.MeshStandardMaterial({color:0xe6bd88,roughness:.96,side:T.DoubleSide})
  sand.onBeforeCompile=sh=>{
@@ -135,6 +141,7 @@ function buildShore(A){
   }
  }
  function draw(w){
+   barbers.forEach((o,i)=>o.visible=abs(nearS(w.s-200*i+7))<174)
    for(let o of segments){
     let d=abs(nearS(w.s-o.s));o.beach.visible=d<490;o.foam.visible=d<280;o.props.visible=d<202
     o.foam.position.y=.009+.018*sin(w.t*1.67)

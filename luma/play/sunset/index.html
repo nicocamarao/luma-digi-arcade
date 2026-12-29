@@ -328,6 +328,59 @@ body:not(.play) #sdTaxi,body.dialog #sdTaxi,body.shot #sdTaxi{display:none!impor
 #sdAddress input::placeholder{color:#c5bed4;font-size:14px}
 #sdAddress input:disabled{opacity:.55}
 @media(max-width:460px){#sdAddress{gap:6px;padding:10px 6px}#sdAddress input{padding:10px 6px}#sdAddress input::placeholder{font-size:12px}}
+#sdEthics:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 24px 14px}
+#sdEthics button{display:flex;gap:11px;align-items:center;text-align:left;padding:11px 14px;border:1px solid var(--edge);background:linear-gradient(110deg,var(--tone),#ffffff06);color:var(--accent);border-radius:14px;min-width:0}
+#sdGood{--accent:#73f2cd;--edge:#62dabc61;--tone:#27716247}
+#sdBad{--accent:#ff9c93;--edge:#e9928761;--tone:#ae384337}
+#sdEthics button[aria-pressed=true],#sdEthics button:hover{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#sdEthics span{display:grid;gap:2px;font:bold 15px Sans,Arial;color:#fffcf8}
+#sdEthics small{font:11px Sans,Arial;color:var(--accent)}
+#sdEthics strong{margin-left:auto;font:28px Sport;font-variant-numeric:tabular-nums}
+#sdEthics svg{width:23px;height:23px;fill:currentColor;stroke:none}
+#sdList .bondad i,#sdList .bondad em{color:#73f2cd}
+#sdList .maldad i,#sdList .maldad em{color:#ff9c93}
+#sdList em{white-space:pre-line!important;line-height:1.35!important;text-align:right}
+#sdPeople:not([hidden]),#sdDanger:not([hidden]){position:absolute;left:50%;transform:translateX(-50%);bottom:max(17.5%,112px);display:flex;align-items:center;gap:7px;border-radius:30px;padding:11px 18px;background:#15243bf5;border:1px solid #7ceaaf;color:#9cffd9;z-index:7;font:700 13px Sans,Arial;box-shadow:0 4px 18px #0a0a1933}
+#sdPeople:before{content:'•••';letter-spacing:1px;padding:1px 5px;border:1px solid;border-radius:8px}
+#sdDanger:not([hidden]){pointer-events:none;bottom:auto;top:calc(85px + env(safe-area-inset-top));background:#531e34f0;border-color:#ff6b78;color:white;padding:7px 15px;white-space:nowrap}
+#sdTaxi:not([hidden])~#sdPeople:not([hidden]){transform:translateX(-126%)}
+body:has(#sdPeople:not([hidden])) #sdTaxi:not([hidden]){transform:translateX(3%)}
+body:not(.play) :is(#sdPeople,#sdDanger),body:is(.dialog,.shot) :is(#sdPeople,#sdDanger){display:none!important}
+@media(max-width:740px),(orientation:portrait){
+ #sdDanger:not([hidden]){top:calc(160px + env(safe-area-inset-top));font-size:11px}
+ #sdEthics:not([hidden]){padding:0 14px 11px;gap:6px}
+ #sdEthics button{gap:5px;padding:10px 8px}
+ #sdEthics span{font-size:13px}#sdEthics small{font-size:10px}#sdEthics strong{font-size:22px}#sdEthics svg{width:16px}
+ #sdList button em{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #sdEthics:not([hidden]){padding:0 16px 7px}
+ #sdEthics button{padding:4px 10px}#sdEthics strong{font-size:21px}
+ #sdEthics span{display:flex;align-items:baseline;gap:7px}
+ #sdPeople:not([hidden]){bottom:8%;font-size:12px}
+ #sdDanger:not([hidden]){top:61px}
+}
+#sdLink:not([hidden]){position:absolute;inset:0;z-index:86;background:linear-gradient(130deg,#100e24e5,#251829aa);backdrop-filter:blur(9px);display:grid;place-items:center;color:#fff9f0}
+#sdLinkCard{width:min(92vw,470px);max-height:92dvh;overflow:auto;position:relative;padding:clamp(20px,4vw,32px);background:linear-gradient(140deg,#342437,#141729);border:1px solid #fff3;box-shadow:0 22px 90px #09081999;border-radius:23px;font:15px/1.45 Sans,Arial;text-align:left;touch-action:pan-y}
+#sdLinkCard small{font:bold 10px Sans;letter-spacing:.15em;color:#ffd490}
+#sdLinkCard h2{font:clamp(29px,6vw,40px)/1 Sport;margin:15px 0 8px;text-transform:uppercase}
+#sdLinkCard p{margin:14px 0 0;color:#c7c4d0;font-size:12px}
+#sdLinkState{min-height:48px;color:#89f3d6}
+#sdLinkCard button:not([hidden]),#sdCode:not([hidden]){padding:13px 14px;background:#ffffff0e;border:1px solid #fff4;border-radius:13px;font:700 15px Sans;display:block;margin:8px 0 0;width:100%;color:white;text-align:center}
+#sdEnter{display:flex;gap:10px}
+#sdLinkCard #sdJoin{width:32%;color:#86efcf}
+#sdLinkCard #sdCode{text-transform:uppercase;min-width:0;font:16px monospace;user-select:text;touch-action:auto;background:#0d0e2199}
+#sdLinkCard #sdLinkClose{border-radius:50%;position:absolute;right:18px;top:10px;width:36px;height:36px;padding:0;font-size:24px}
+#sdLinkCard :is(#sdCreate,#sdCopy):not([hidden]){background:#ffcf89;color:#151727}
+#sdLinkCard #sdMeet:not([hidden]){background:#79efc8;color:#171728}
+#sdKey:not([hidden]){font:700 clamp(17px,5vw,26px) monospace;letter-spacing:.13em;display:block;background:#0003;padding:14px;border:1px dashed #ffdf9677;border-radius:12px;text-align:center;color:#ffdd9d;user-select:text}
+#sdLink [hidden],#sdLink[hidden],#sdBusView[hidden],#sdFault[hidden]{display:none!important}
+#event #sdLinkBadge{color:#86f8d6;border-left:1px solid #ffffff26}
+#event #sdLinkBadge[data-on="1"]{background:#143b39}
+#sdFault:not([hidden]){position:absolute;z-index:5;top:calc(90px + env(safe-area-inset-top));right:var(--gap);background:#28182ada;border:1px solid #ffce8366;color:#ffcb7a;border-radius:14px;padding:7px 11px;font:bold 12px Sans;pointer-events:none}
+body:not(.play) #sdFault,body:is(.dialog,.shot) #sdFault{display:none!important}
+@media(max-width:800px){#event button{padding:.82em;font-size:11px}#event #sdLinkBadge{font-size:0;padding:0 9px}#sdLinkBadge:after{content:'Amigos';font:bold 12px Sans}#event button svg{display:none}#sdTabs button{padding:7px}#sdTabs{gap:4px}#sdFault:not([hidden]){top:auto;bottom:27%;right:8px;font-size:10px}}
+@media(max-width:420px){#sdTabs button{padding:7px 5px;font-size:11px}#sdTabs span{font-size:11px}#sdList .bondad em,#sdList .maldad em{white-space:normal!important;max-width:72px}}
 
 </style>
 </head>
@@ -352,8 +405,8 @@ body:not(.play) #sdTaxi,body.dialog #sdTaxi,body.shot #sdTaxi{display:none!impor
 <h1 aria-label="Rambla al ocaso"><svg class="word" viewBox="0 0 510 124"><g transform="translate(23 0) skewX(-10)" fill-rule="evenodd"><path d="M0 122V2h64l12 12v48L64 73l12 49H47L37 77h-9v45Zm28-69h20V26H28ZM77 122 96 2h48l17 120h-30l-2-22h-19l-3 22Zm35-45h15l-6-51h-2ZM166 122V2h36l12 58h1l12-58h36v120h-27V66h-1l-12 56h-18l-12-56h-1v56ZM272 122V2h63l12 12v39l-9 8 10 9v40l-12 12Zm28-23h20V72h-20Zm0-49h19V25h-19ZM356 122V2h29v95h34l-4 25ZM419 122 438 2h48l17 120h-30l-2-22h-19l-3 22Zm35-45h15l-6-51h-2Z"/></g></svg>
 <span class="sign">al ocaso</span><svg class="underline" viewBox="0 0 220 26" preserveAspectRatio="none"><path d="M1 22Q93 2 219 3Q102 9 18 26L29 22Z"/></svg></h1>
 <div id="event" role="group" aria-label="Modo de juego">
-<button id="openMode" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>Mundo libre · 43 misiones</button>
-<button id="raceMode" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m7-1 2 2m-9 7 4-4"/></svg>Contrarreloj</button></div>
+<button id="openMode" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="m16.5 7.5-3 6-6 3 3-6Z"/></svg>Mundo libre · 53 misiones</button>
+<button id="raceMode" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m7-1 2 2m-9 7 4-4"/></svg>Contrarreloj</button><button id="sdLinkBadge" aria-label="Jugar con un amigo">Jugar con un amigo</button></div>
 <button id="start" class="action"><span id="playLabel">Explorar</span> <svg><use href="#go"/></svg></button>
 </div>
 <button id="trailer"><span><svg viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5Z"/></svg></span>Ver recorrido</button>
@@ -390,11 +443,34 @@ body:not(.play) #sdTaxi,body.dialog #sdTaxi,body.shot #sdTaxi{display:none!impor
 </div>
 <section id="sdSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
  <div id="sdPaper"><header><div><small id="sdCap">SUNSET DRIVE</small><h2 id="sdTitle">Misiones</h2></div><button aria-label="Cerrar" id="sdClose">×</button></header>
- <div id="sdTabs"></div><div id="sdScroll"><div id="sdList"></div><div id="sdCredits"></div></div></div>
+ <div id="sdEthics" hidden aria-label="Misiones según tus decisiones">
+ <button id="sdGood"><svg viewBox="0 0 24 24"><path d="M12 21 3.2 12.1C-2 6.2 5.4.2 10.5 5L12 6.5 13.5 5C18.6.2 26 6.2 20.8 12.1Z"/></svg><span>Buenas<small id="sdGoodCount"></small></span><strong id="sdGoodValue"></strong></button>
+ <button id="sdBad"><svg viewBox="0 0 24 24"><path d="M14 1 3.3 14H10L8 23 21 9.6H14Z"/></svg><span>Malas<small id="sdBadCount"></small></span><strong id="sdBadValue"></strong></button>
+</div>
+<div id="sdTabs"></div><div id="sdScroll"><div id="sdList"></div><div id="sdCredits"></div></div></div>
 </section>
 <div id="sdArrival"><small id="sdSub"></small><b id="sdCity"></b></div>
 <div id="sdTalk" aria-live="polite" hidden><small id="sdWho"></small><b id="sdWords"></b><span id="sdLoot" hidden></span></div>
 <button id="sdTaxi" hidden aria-label="Llevarme en taxi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 6V3h6v3M3 12l3-6h12l3 6v6H3zM2 12h20M5 18v3m14-3v3M6 15h3m6 0h3"/></svg>Llevarme</button>
+
+<button id="sdPeople" aria-label="Hablar con la persona" hidden>Hablar</button>
+<div id="sdDanger" role="status" hidden></div>
+<section id="sdLink" role="dialog" aria-modal="true" aria-labelledby="sdLinkTitle" hidden>
+ <div id="sdLinkCard">
+  <button id="sdLinkClose" aria-label="Cerrar amigos">×</button>
+  <small>SUNSET DRIVE　 /　 MUNDO LIBRE</small>
+  <h2 id="sdLinkTitle">Jugar con un amigo</h2>
+  <div id="sdLinkState" aria-live="polite">Creá una sala o ingresá el código que te pasaron.</div>
+  <b id="sdKey" hidden></b>
+  <button id="sdCopy" hidden>Copiar enlace de invitación</button>
+  <button id="sdCreate">Crear sala</button>
+  <div id="sdEnter"><input type="text" inputmode="text" autocomplete="off" id="sdCode" aria-label="Código de sala" placeholder="Código de sala" maxlength="16"><button id="sdJoin">Unirme</button></div>
+  <button id="sdMeet" hidden>Ir con mi amigo</button>
+  <button id="sdDisconnect" hidden>Salir de la sala</button>
+  <p>Solo compartí el código con tu amigo. Entren a Mundo libre para verse. Desde Misiones → Amigos podés ir a su encuentro o subirte a su ómnibus. Cada uno conserva su partida.</p>
+ </div>
+</section>
+<div id="sdFault" hidden>Advertencia · 1 de 2 faltas</div>
 
 <nav id="tools">
 <button id="sound" class="round" aria-label="Silenciar" title="Sonido"><svg><use href="#volume"/></svg></button>
@@ -553,16 +629,21 @@ void hit(double otherSpeed) {
 }
 </script>
 <script src="three.js"></script>
-<script src="city.js?v=5"></script>
-<script src="landmarks.js?v=5"></script>
-<script src="venues.js?v=5"></script>
-<script src="coast.js?v=5"></script>
-<script src="transit.js?v=5"></script>
-<script src="driver.js?v=5"></script>
-<script src="shore.js?v=5"></script>
-<script src="atlas.js?v=5"></script>
-<script src="story.js?v=5"></script>
-<script src="rambla.js?v=5"></script>
+<script src="city.js?v=6"></script>
+<script src="landmarks.js?v=6"></script>
+<script src="venues.js?v=6"></script>
+<script src="coast.js?v=6"></script>
+<script src="transit.js?v=6"></script>
+<script src="driver.js?v=6"></script>
+<script src="shore.js?v=6"></script>
+<script src="atlas.js?v=6"></script>
+<script src="ayudas.js?v=6"></script>
+<script src="feria.js?v=6"></script>
+<script src="buses.js?v=6"></script>
+<script src="danza.js?v=6"></script>
+<script src="amigos.js?v=6"></script>
+<script src="story.js?v=6"></script>
+<script src="rambla.js?v=6"></script>
 <script type="text/plain" id="licenses">Three.js | Copyright 2010-2023 Three.js Authors. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

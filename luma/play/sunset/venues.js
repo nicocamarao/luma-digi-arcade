@@ -1,5 +1,6 @@
 /* Sunset Drive · interiores, terraza y club náutico. Coordenadas en metros. */
 function buildVenue(A,kind){
+ if(kind==='danza')return buildDanza(A)
  const {T,scene,hero,camera:cam}=A,{sin,cos,PI:P,min,max,abs,hypot}=Math
  const yacht=kind==='yacht',villa=kind==='villa',club=yacht||villa,shop=kind==='shop'
  const placeSize={palacio:[7.5,12,9],anexo:[6,8,4.6],mam:[9,11,7],derecho:[7,10,8],camila:[5,6,4.1],dejavu:[4.2,5.6,3.7],salon:[5.2,6,4]}[kind]
