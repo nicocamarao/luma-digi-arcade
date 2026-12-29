@@ -268,7 +268,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   }
   sync()
  }
- function updateTraffic(dt,list){
+ function updateTraffic(dt,list){if(w.autoDrive)w.laneGuard(list,dt)
   for(const f of list){
    f.stop=max(0,f.stop-dt)
    if(f.cruise){
@@ -276,7 +276,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     if(!w.car&&!w.inside&&ds>=0&&ds<10&&abs(f.x-w.x)<1.94)f.stop=.82
     let target=f.stop>0?0:f.cruise
     const accel=f.stop>0?26:5.8
-    f.vel+=clamp(target-f.vel,-dt*accel,dt*accel);f.s+=f.vel*dt
+    f.vel+=clamp(target-f.vel,-dt*accel,dt*accel);if(w.autoDrive&&abs(f.vel)>f.speedLimit)f.vel=Math.sign(f.vel)*f.speedLimit;f.s+=f.vel*dt
    }
    if(abs(f.dx)+abs(f.ds)+abs(f.twist)>.01){
     f.x+=f.dx*dt;f.s+=f.ds*dt;f.yaw+=f.twist*dt
@@ -594,7 +594,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   for(let i=0;i<n;i++){
    w.locked=max(0,w.locked-h);doorTime=max(0,doorTime-h);interactLock=max(0,interactLock-h);sick=max(0,sick-h);cooldown=max(0,cooldown-h);noThreat+=h
    if(!race||w.moving)updateTraffic(h,list)
-   if(w.car)drive(h,u,list);else if(!w.arrest)walk(h,u,list)
+   if(!w.autoDrive){if(w.car)drive(h,u,list);else if(!w.arrest)walk(h,u,list)}
    if(w.ended)break
    if(race&&w.s>=L){w.ended='finish';break}
   }

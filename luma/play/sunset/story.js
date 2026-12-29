@@ -94,10 +94,10 @@ function clearPolice(){
  if(w.wanted)award('escape')
  w.wanted=w.grabTime=w.escape=w.hotTime=w.heat=0;w.police=[];w.cops=[];heli=null;alarm=airTimer=prevWanted=0
 }
-function stop(){drop();pace=1;$('sdFast').hidden=true;autoOn=false;way=[];tag='';moveTime=0;$('sdNav').classList.remove('on')}
+function stop(){pilot=null;drop();pace=1;$('sdFast').hidden=true;autoOn=false;way=[];tag='';moveTime=0;$('sdNav').classList.remove('on')}
 function reset(g){
  if(trip)drop();silence();speechEnd=announce=0;arrestLine=false;phone=null;$('sdTalk').hidden=true;cell.visible=juan.visible=hello.visible=false;R.transit?.hide();city?.transit?.hide()
- game=g;w=g.w;stop();driveBoat=cruising=menuOpen=false;seaPhase=0;zoneStamp='';nearDoors=[];zone='R';area=R;room=back=boat=heli=flight=item=aim=alt=null
+ game=g;w=g.w;w.laneGuard=islandTraffic;stop();driveBoat=cruising=menuOpen=false;seaPhase=0;zoneStamp='';nearDoors=[];zone='R';area=R;room=back=boat=heli=flight=item=aim=alt=null
  inviteQueue=[];trail=[];jump=touchdown=upper=delay=combo=prevWanted=airTimer=alarm=coolNotice=devastated=smDir=0;queued=[];lastSave=''
  body.classList.remove('shot');$('sdSheet').hidden=true;$('sdNav').hidden=w.race
  for(const a of [city,coast])if(a){a.npcs.forEach(n=>{n.recruited=false;n.down=n.hurt=0});a.cars=a.origCars.map(v=>({...v}))}
@@ -605,6 +605,7 @@ function moveTo(p,yaw=p.yaw??w.yaw,v=0){
 }
 function sceneTo(k,p,keep=false){
  if(!keep)stop()
+ pilot=null
  zone=k;area=k==='R'?R:k==='C'?getCity():k==='P'||k==='D'?getCoast():room
  if(k==='C'||k==='P')for(const n of inviteQueue)if(n.zone===k&&area.npcs[n.i])area.npcs[n.i].recruited=true
  w.inside=false;w.target=null;w.door=false;w.view=w.car?0:(p.yaw||0);w.tilt=w.mode=w.lift=w.jumpH=jump=0
@@ -621,10 +622,10 @@ function transition(title,sub){
 function cross(){
  if(w.car&&!w.car.own&&w.car.id<2000)w.car.stolen=true
  if(island()){
-  const C=getCity();sceneTo('C',C.spawn,autoOn);award('bridge');toast('Montevideo  ·  Magallanes');transition('Montevideo','Magallanes   /   Centro • Cordón')
+  const C=getCity();sceneTo('C',motorGuide()?{x:743.1,z:3787,yaw:0}:C.spawn,autoOn);award('bridge');toast('Montevideo  ·  Magallanes');transition('Montevideo','Magallanes   /   Centro • Cordón')
  }else{
    if(w.car){w.featured=w.car;w.car.s=80;w.car.x=-96;w.car.vel=w.car.cruise=0;w.car.dx=w.car.ds=w.car.twist=0}
-   sceneTo('R',{x:-96,z:-80,yaw:PI/2},autoOn);award('bridge');toast('Rambla  ·  Pocitos');transition('Pocitos','Rambla   /   Montevideo')
+   sceneTo('R',{x:-96,z:motorGuide()?-77.68:-80,yaw:PI/2},autoOn);award('bridge');toast('Rambla  ·  Pocitos');transition('Pocitos','Rambla   /   Montevideo')
  }
 }
 function park(){
@@ -695,7 +696,11 @@ function garage(){
   ...[['Coral',0xe53a27],['Azul eléctrico',0x2174ec],['Verde agua',0x19c7ae],['Oro',0xfba826],['Blanco perla',0xeeeada],['Violeta',0x893ce0],['Negro',0x1d2031]].filter(v=>v[1]!==f.color).map(([label,color])=>({label,color,hint:'Pintar, reparar y perder a la policía',action(){
    f.color=w.color=d.paint=color;f.damage=w.damage=0;w.impact=null;w.fx=false;clearPolice();award('paint');save();effect('chime')
   }})),
-  {label:'Prensa de chatarra',hint:'Destruir este auto',action(){choose('¿Mandar a la prensa?',[{label:'Sí, destruir el auto',action(){park();f.damage=100;w.wrecked=true;w.shake=.65;w.flash=.4;effect('crash',.8);award('wreck')}},{label:'Volver',action:garage}])}}
+  {label:'Prensa de chatarra',hint:'Destruir este auto',action(){choose('¿Mandar a la prensa?',[{label:'Sí, destruir el auto',action(){park();f.damage=100
+    // The crusher consumes the vehicle. Keep the garage entrance free.
+    const cars=island()?w.traffic:area.cars,i=cars.indexOf(f)
+    if(i!==-1)cars.splice(i,1)
+    w.wrecked=true;w.shake=.65;w.flash=.4;effect('crash',.8);award('wreck')}},{label:'Volver',action:garage}])}}
  ])
 }
 function stealFruit(){
@@ -962,7 +967,7 @@ function refresh(){
  $('sdGoal').textContent=(autoOn?'◆  ':'')+tagLine
  let n=aim?round(dist(point(),aim)):0
  let range=n<3?'':n>=1000?(n/1000).toFixed(1)+' km · ':n+' m · '
- $('sdNext').textContent=range+(trip?alt.obj.name:aim?.hint||'Elegí un destino')
+ $('sdNext').textContent=(pilot?.held>.55?'Esperando paso · ':range)+(trip?alt.obj.name:aim?.hint||'Elegí un destino')
  $('sdFast').hidden=!(autoOn&&!room&&!flight&&!w.inside&&zone!=='D'&&(n>80||pace>1))
  $('sdFast').textContent=pace>1?'×1':'×5'
  $('sdNav').classList.toggle('on',autoOn)
@@ -989,7 +994,7 @@ function makeWay(p,t){
      let z=b.z+beachGap(-b.z);b={x:13.4,z};exit=[{x:17,z},{x:25,z}]
    }
    if(a.x< -60){a={x:-48,z:-80};list.push(a)}
-   let lane=(w.car||trip)?(dz(a,b)<0?2.1:-2.1):b.x<0?-11.7:13.9
+   let lane=b.x<0?-11.7:13.9
    if(b.x< -60){
      if(!rear(a.x))list.push({x:lane,z:a.z},{x:lane,z:-80})
      list.push({x:-48,z:-80})
@@ -1040,10 +1045,116 @@ function arrive(t){
  stop()
  if(alt){toast(alt.name+'  ·  Llegaste');alt=null}
 }
+// Q and hired taxis use exactly the same follower, yielding and overtaking rules.
+let pilot=null
+const motorGuide=()=>autoOn&&!!(trip||w.car)&&!driveBoat&&!flight&&outside()
+function islandTraffic(list,dt){
+ const pilotCar=SunsetDriver.box(w.x,-w.s,w.yaw),others=R.transit?.vehicles()||[]
+ for(let v of list){
+   if(!v.cruise)continue
+   const dir=Math.sign(v.cruise)
+   let distance=Infinity,cap=Infinity
+   // Follow the queue at its speed. The final cap is independent of the
+   // acceleration integrator and protects when the player stops suddenly.
+   function follow(x,s,half,velocity){
+     let gap=nearS(s-v.s)*dir
+     if(gap<=0||gap>36||abs(x-v.x)>2.06)return
+     let left=max(0,gap-2.48-half)
+     cap=min(cap,left/max(dt,.001))
+     if(left<distance){distance=left;if(left<1.08+max(0,(v.vel*v.vel-velocity*velocity)/42))v.stop=max(v.stop,.18)}
+   }
+   for(let c of list)if(c!==v)follow(c.x,c.s,2.35,abs(c.vel||0))
+   for(let c of others)follow(c.x,-c.z,c.length*.5,c.speed)
+   if(abs(v.x-w.x)<5&&abs(nearS(v.s-w.s))<35){
+     const forward=nearS(w.s-v.s)*dir
+     const lateral=abs(pilotCar.i)*pilotCar.l+abs(pilotCar.j)*pilotCar.w
+     const length=abs(pilotCar.i)*pilotCar.w+abs(pilotCar.j)*pilotCar.l
+     if(abs(v.x-w.x)<1.12+lateral&&forward>0){
+       const room=max(0,forward-2.5-length)
+       cap=min(cap,room/max(.001,dt))
+       const speed=max(0,(pilot?.speed||0)*cos(w.yaw)*dir)
+       if(room<1+max(0,(v.vel*v.vel-speed*speed)/42))v.stop=max(v.stop,.18)
+     }
+   }
+   v.speedLimit=cap
+ }
+}
+function motorRoute(p,t,blocked=[]){
+ const start={...p,yaw:w.yaw},id=alt?.id||d.active
+ const needGarage=t.cmd==='pullin'||['paint','garage','wreck','escape','kiss'].includes(id)&&near(area.garages)&&dist(t,near(area.garages))<1.5
+ let points
+ if(island())points=SunsetDriver.islandPath(start,t,needGarage||id==='jump')
+ else if(area.drivePath){
+   points=area.drivePath(p.x,p.z,t.x,t.z,blocked)
+   // A detour can start on the other side of the street. Turn through a
+   // semicircle instead of steering straight sideways across the first lane.
+   const next=points[0],after=points[1]
+   if(next&&after){
+     const dir=atan2(after.x-next.x,next.z-after.z)
+     const dx=next.x-p.x,dz=next.z-p.z,side=dx*cos(w.yaw)+dz*sin(w.yaw)
+     if(cos(dir-w.yaw)<-.88&&abs(side)>2.15&&abs(side)<10&&abs(dx*sin(w.yaw)-dz*cos(w.yaw))<1.5){
+       const r=side*.5,bend=[]
+       for(let i=1;i<16;i++){
+         const a=PI*i/16,l=r*(1-cos(a)),f=abs(r)*sin(a)
+         bend.push({turnBack:true,x:p.x+l*cos(w.yaw)+f*sin(w.yaw),z:p.z+l*sin(w.yaw)-f*cos(w.yaw)})
+       }
+       next.turnBack=true;points.unshift(...bend)
+     }
+   }
+   if(needGarage||id==='jump')points.push({...t})
+ }else points=area.path(p.x,p.z,t.x,t.z)
+ const plan=SunsetDriver.plan(start,points,trip?38:36)
+ return Object.assign(plan,{id,needGarage,goal:t,blockedSites:blocked,shown:0,vehicle:w.car||trip})
+}
+function driveGuided(dt,cur,p,t){
+ if(!pilot||tag!==cur||pilot.vehicle!==(w.car||trip)){
+    pilot=motorRoute(p,t);tag=cur;moveTime=0
+ }
+ const a=pilot
+ const others=SunsetDriver.nearby(p,island(),[island()?w.traffic:area.cars,service()?.vehicles(),island()?w.police:[]],w.car)
+ let q=a.advance(dt,others)
+ if(a.index!==a.shown){
+   a.shown=a.index;way=a.road.path.slice(a.index)
+ }
+ moveTime+=dt
+ w.brake=q.speed<(trip?36:34)
+ if(trip)w.view=q.yaw
+ moveTo(q,q.yaw,q.speed)
+ w.distance+=q.meters
+ if(q.end){
+   pilot=null;way=[];tag=''
+   if(t.cmd==='cross'){cross();return}
+   if(trip){drop(true);stop();return}
+   moveTo(point(),w.yaw,0)
+   if(a.needGarage||['place','bridge','rambla','jump'].includes(a.id)){
+      arrive(t);return
+   }
+   park();return
+ }
+ if(w.car&&a.blocked&&island()&&w.police.includes(a.blocked.vehicle)){
+   const gap=SunsetDriver.gap(SunsetDriver.box(q.x,q.z,q.yaw),a.blocked)
+   if(gap<.08){impact(a.blocked.vehicle,true);pilot=null;return}
+ }
+ if(a.held>1.15&&a.blocked){
+   const remain=a.road.total-a.s,ob=a.blocked
+   if(remain<8&&!a.needGarage&&t.cmd!=='cross'){
+     if(trip){drop(true);stop()}
+     else {moveTo(point(),w.yaw,0);park();pilot=null;tag='';way=[]}
+     return
+   }
+   const ahead=(ob.x-q.x)*sin(q.yaw)-(ob.z-q.z)*cos(q.yaw)
+   if(!island()&&ahead>2&&ob.speed<.8&&a.held>2.8&&a.blockedSites.length<4){
+     const other=motorRoute(point(),t,[...a.blockedSites,{x:ob.x,z:ob.z}])
+     if(other.road.total>1)pilot=other
+   }
+ }
+}
+
 function guided(dt){
  const p=point(),t=aim
  if(!t){stop();return}
  const cur=zone+'-'+w.inside+'-'+(alt?.id||d.active)+'-'+t.cmd
+ if(motorGuide()){driveGuided(dt,cur,p,t);return}
  if(cur!==tag||!way.length){
    way=makeWay(p,t);tag=cur;moveTime=0
  }
@@ -1051,19 +1162,12 @@ function guided(dt){
  if(way.length)way[way.length-1]=t
  while(way.length>1&&dist(p,way[0])<.36)way.shift()
  const dest=way[0]||t,len=dist(p,dest)
- if(w.car&&!driveBoat&&!flight&&way.length===1&&len<4.25&&!['cross','pullin'].includes(t.cmd)&&!['paint','garage','wreck','escape','place','bridge','reducto','jump','rambla'].includes(alt?.id||d.active)){
-    moveTo(p,w.yaw,0);park();way=[];tag='';return
- }
- const speed=trip?min(38,11+len*.94):flight?105:driveBoat?23:w.car?min(48,11+len*.94):room||w.inside?4.7:len>140?23:8.9
+ const speed=flight?105:driveBoat?23:room||w.inside?4.7:len>140?23:8.9
  const delta=min(len,dt*speed*(room||flight||w.inside||len<7?1:pace))
  if(len>.00001){
    const head=atan2(dest.x-p.x,-dz(p,dest))
    const y=w.car?w.yaw+wrap(head-w.yaw)*min(1,dt*12):head
    const next={x:p.x+delta*sin(head),z:p.z-delta*cos(head)}
-   if(w.car&&!flight&&!driveBoat&&!jump){
-     let v=driveContact(p,next)
-     if(v){impact(v,true);return}
-   }
    if(!w.car){
      w.view+=wrap(head-w.view)*min(1,dt*6)
      w.player.phase+=delta*2.35;w.player.speed=min(6,delta/max(.001,dt))
@@ -1166,7 +1270,7 @@ function patrol(dt){
  }
 }
 function updateJump(dt){
- if(!outside()||flight||driveBoat)return
+ if(!outside()||flight||driveBoat||trip)return
  if(jump<=0&&touchdown<=0&&area.pads?.some(t=>dist(point(),t)<1.67)){
    jump=2.72;touchdown=4.5;effect('swoop');award('jump')
  }
@@ -1209,21 +1313,36 @@ function terminal(){
  }
 }
 function step(dt,u){
+ if(autoOn&&(abs(u.turn)+abs(u.pedal)>.15||u.hand))stop()
+ if(!motorGuide())return stepWorld(dt,u)
+ // Speed-up accelerates surrounding traffic by the same factor. Limit
+ // relative motion per traffic tick, even after a dropped video frame.
+ const elapsed=dt*pace,n=max(1,Math.ceil(elapsed/.029))
+ for(let i=0;i<n;i++){
+   stepWorld(elapsed/n,u)
+   if(!motorGuide()||w.ended||w.arrest)break
+ }
+ w.dt=dt
+ return w
+}
+function stepWorld(dt,u){
  if(w.arrest&&!island()){w.t+=dt;w.arrest+=dt;if(w.arrest>2.45)w.ended='arrest';report();return w}
  const origin=point(),before=zone
- service()?.update(w.x,-w.s,dt,w.t,w.wanted,!w.car&&!trip,island()?w.traffic:null)
+ w.autoDrive=motorGuide()
+ const controlled=w.autoDrive?{x:w.x,z:-w.s,yaw:w.yaw,width:2,length:4.7,speed:pilot?.speed||0}:null
+ service()?.update(w.x,-w.s,dt,w.t,w.wanted,!w.car&&!trip,island()?w.traffic:null,controlled)
  delay=max(0,delay-dt);devastated=max(0,devastated-dt);coolNotice-=dt;touchdown-=dt
  if(autoOn&&(abs(u.turn)+abs(u.pedal)>.15||u.hand))stop()
  if(!w.wanted&&heli&&!heli.deployed)heli=null
  if(island()){
   const steering=autoOn?{turn:0,pedal:0,run:false,hand:false}:u
   const pre=point(),h=w.yaw
-  if(autoOn&&w.car)m.place(w.x,w.s,0,w.yaw)
+  if(autoOn&&w.car&&!w.autoDrive)m.place(w.x,w.s,0,w.yaw)
   game.advance(dt,steering)
   if(autoOn&&!w.arrest&&!w.ended&&!w.kissTime){
-    if(!w.inside)moveTo(pre,h)
+    if(!w.inside&&!w.autoDrive)moveTo(pre,h)
     guided(dt)
-    if(island()){game.sync();game.context()}
+    if(island()){game.sync();if(trip&&pilot)w.v=pilot.speed;game.context()}
   }
  }else{
   w.t+=dt;w.dt=dt;w.ttl=max(0,w.ttl-dt);w.shake*=Math.exp(-dt*4);w.flash=max(0,w.flash-dt*2)
@@ -1244,7 +1363,7 @@ function step(dt,u){
    if(zone==='P'||zone==='D')w.zone=driveBoat?'Yate · Puerto':zone==='D'?'Cubierta':coast.zone(w.x,-w.s)
   }
  }
- if(!autoOn&&before===zone&&w.car&&!driveBoat&&!flight&&!jump&&abs(w.v)>1.4){
+ if(!w.autoDrive&&!autoOn&&before===zone&&w.car&&!driveBoat&&!flight&&!jump&&abs(w.v)>1.4){
    const v=driveContact(origin,point(),true);if(v){moveTo(origin,w.yaw,w.v);impact(v,false)}
  }
  if(w.arrest||w.ended){stop();report();return w}

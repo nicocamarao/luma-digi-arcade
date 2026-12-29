@@ -87,6 +87,223 @@ function buildCity({T,scene,noiseMap}){
   }
   return [a.p,b.p,end]
  }
+ // Conducción por la derecha. Las aceras ocupan 2,68 m desde los frentes.
+ // Calcular una sola vez la anchura segura para el centro de cada vehículo.
+ let driveNetwork;
+ function carNetwork(){
+   if(driveNetwork)return;
+   const open=new Set([approach(spawn.x,spawn.z).e.a0]);
+   for(let n of open)for(let [other,e] of n.links){
+     if(e.motor===undefined){
+       e.motor=null;
+       if(!passable(e)||/^(?:Circ Int|Sda S\/D)/.test(data.s[e.s]))continue;
+       const bridge=min(e.z,e.Z)>=3617&&abs(e.x-739)<1;
+       const wide=bridge||/^(Av\.|Bv\.)/.test(data.s[e.s]);
+       let widths=[];
+       for(let dir of [-1,1]){
+         const steps=Math.ceil(e.L/3.3);
+         let w=bridge?8.1:wide?6.2:4.25;
+         for(let i=0;i<=steps&&w&&!bridge;i++){
+           const m=e.L*i/steps;
+           while(w&&!free(e.at(m,w*dir),3.89)){
+             w=w>6.2?6.2:w>4.25?4.25:w>3.55?3.55:w>2.72?2.72:w>2.18?2.18:w>1.75?1.75:w>1.64?1.64:w>1.24?1.24:w>1.02?1.02:0
+           }
+         }
+         widths.push(w)
+       }
+       if(widths[0]&&widths[1])e.motor={widths,bridge,wide}
+     }
+     if(e.motor)open.add(other)
+   }
+   driveNetwork=open
+ }
+ function drivePath(x,z,tx,tz,blockers=[]){
+   carNetwork();
+   const parked=new Map();
+   for(let p of cars)if(!p.taken){
+     let k=floor(p.x/65)*1000+floor(p.z/65);
+     if(!parked.has(k))parked.set(k,[]);
+     parked.get(k).push(p)
+   }
+   function nearby(f){
+     let list=[];
+     for(let i=floor((min(f.x,f.X)-18)/65);i<=floor((max(f.x,f.X)+18)/65);i++)
+       for(let j=floor((min(f.z,f.Z)-18)/65);j<=floor((max(f.z,f.Z)+18)/65);j++)
+         for(let p of parked.get(i*1000+j)||[]){
+           let m=(p.x-f.x)*f.u+(p.z-f.z)*f.v,r=(p.z-f.z)*f.u-(p.x-f.x)*f.v;
+           if(m>=-10&&m<=f.L+10&&r>=-4&&r<10)list.push({m,r,p})
+         }
+     return list
+   }
+   function anchor(x,z){
+     let d=Infinity,res;
+     const scan=(list)=>{
+       for(let e of list)if(e.motor){
+         let m=e.project(x,z),p=e.at(m),k=hypot(x-p.x,z-p.z);
+         if(k>=d)continue;
+         if(!clearRun({x,z},p,.48))k+=75;
+         if(k<d){d=k;res={e,m,p}}
+       }
+     };
+     scan(roadCells.get(floor(x/112)*1000+floor(z/112))||[]);
+     if(!res||d>85)scan(roads);
+     return res
+   }
+   const a=anchor(x,z),b=anchor(tx,tz);
+   const penalty=new Map();
+   // Penalizar solamente el tramo recorrido. Un vehículo detenido detrás
+   // del punto de inicio o más allá del destino no obliga a dar un rodeo.
+   function avoid(e,start=0,end=e.L){
+     let lo=min(start,end),hi=max(start,end);
+     if(hi-lo<.01)return 0;
+     if(penalty.has(e)&&penalty.get(e).some(t=>t>=lo&&t<=hi))return 10000;
+     for(let p of blockers){
+       const dx=p.x-e.x,dz=p.z-e.z,t=dx*e.u+dz*e.v;
+       if(t>=lo&&t<=hi&&abs(dx*e.v-dz*e.u)<(e.motor.wide?5.5:3.3))return 700;
+     }
+     return 0
+   }
+   function plan(){
+     let spans=[];
+     function segment(e,p,q){
+       if(distance(p,q)<.05)return;
+       let f=edge(p.x,p.z,q.x,q.z),forward=f.u*e.u+f.v*e.v>0;
+       f.road=e;f.width=e.motor.widths[+forward];
+       f.lane=min(f.width,e.motor.bridge?4.1:e.motor.wide&&f.width>=3.55?3.55:1.75);
+       f.obs=nearby(f);spans.push(f)
+     }
+     const same=a.e===b.e,obstacle=same?avoid(a.e,a.m,b.m):0;
+     if(same&&!obstacle)segment(a.e,a.p,b.p);
+     else{
+       let scores=new Float64Array(nodes.length).fill(Infinity),prev=[],via=[],open=new Set(),goal,cost=same?abs(a.m-b.m)+obstacle:Infinity;
+       function add(n,d,q,e){if(d<scores[n.i]){scores[n.i]=d;prev[n.i]=q;via[n.i]=e;open.add(n)}}
+       add(a.e.a0,a.m+avoid(a.e,0,a.m),null,a.e);
+       add(a.e.b0,a.e.L-a.m+avoid(a.e,a.m,a.e.L),null,a.e);
+       while(open.size){
+         let low=Infinity,q;
+         for(let n of open){let val=scores[n.i]+distance(n,b.p);if(val<low){low=val;q=n}}
+         if(low>=cost)break;
+         open.delete(q);
+         if(q===b.e.a0||q===b.e.b0){
+           let total=low+avoid(b.e,q===b.e.a0?0:b.e.L,b.m);
+           if(total<cost){goal=q;cost=total}
+           if(total===low)continue
+         }
+         for(let [n,e] of q.links)if(e.motor){
+           let turn=via[q.i].s!==e.s?4:0;
+           // Evitar retornos en U sobre conectores muy cortos de avenidas dobles.
+           let from=prev[q.i]||a.p;
+           if((q.x-from.x)*(n.x-q.x)+(q.z-from.z)*(n.z-q.z)<-.91*distance(from,q)*e.L)turn+=255;
+           add(n,scores[q.i]+e.L+turn+avoid(e),q,e)
+         }
+       }
+       if(!goal){if(same)segment(a.e,a.p,b.p);return spans}
+       let order=[];
+       for(let n=goal;n;n=prev[n.i])order.push(n);
+       for(let n of order.reverse())segment(via[n.i],prev[n.i]||a.p,n);
+       segment(b.e,goal,b.p)
+     }
+     if(!spans.length)segment(b.e,b.m>.1?b.e.at(b.m-.1):b.e.at(b.m+.1),b.p);
+     return spans
+   }
+   // El radio de maniobra se acorta en segmentos muy breves del trazado real.
+   function shape(spans){
+     let out=[],last=spans.at(-1);
+     for(let i=0;i<spans.length;i++){
+       let f=spans[i],g=spans[i+1];
+       f.start=f.start||0;f.end=f.L;
+       if(!g)continue;
+       let dot=cl(f.u*g.u+f.v*g.v,-1,1);
+       let right=f.u*g.v-f.v*g.u>0;
+       let lane=min(f.lane,g.lane,dot>.94?4.1:dot<-.4?1.42:2.05);
+       let k=Math.sqrt((1-dot)/max(.012,1+dot));
+       let wanted=dot>.983?1.25:right?min(11,5.6+max(0,k-1)*2.2):7.4;
+       let h=spans[i+2],another=h&&g.u*h.u+g.v*h.v<-.23&&g.u*h.v>g.v*h.u;
+       let trim=min((f.L-f.start)*.90,g.L*(another?.37:dot<-.35?.70:.45),wanted);
+       if(right&&k>.45)lane=min(lane,max(1.02,(trim-1.15)/k));
+       let factor=lane/max(.18,1+dot);
+       f.bend={p:point(f.X-(f.v+g.v)*factor,f.Z+(f.u+g.u)*factor),lane,dot};
+       f.end=f.L-trim;g.start=trim;g.join=f.bend
+     }
+     function laneAt(f,m){
+       let lane=f.lane;
+       if(f.join)lane=min(lane,f.join.lane+max(0,m-f.start)*.147);
+       if(f.bend)lane=min(lane,f.bend.lane+max(0,f.end-m)*.147);
+       if(f===last)lane=min(lane,2.62+max(0,f.L-m)*.145);
+       for(let {m:t,r,p} of f.obs){
+         let d=abs(m-t);if(d>=25)continue;
+         const yaw=p.yaw||0,a=abs(sin(yaw)*f.u-cos(yaw)*f.v);
+         const width=((p.width||2)/2+1.42)*a+Math.sqrt(max(0,1-a*a))*((p.length||4.2)*.5+1.87);
+         let shift=max(0,d-8.55)*.18;
+         if(r-width>=1.01)lane=min(lane,r-width+shift);
+         else if(r+width<=f.width)lane=max(lane,r+width-shift)
+       }
+       if(f===last&&lane<1.68&&f.L-m<7&&free(f.at(m,1.68),3.75))lane=max(lane,1.68-.115*(f.L-m));
+       return lane
+     }
+     function step(f,m){
+       let lane=laneAt(f,m),p=f.at(m,lane),extra=0,shoulder=0;
+       const zone=(m<10&&f.join?.dot<.94)||(m>f.L-10&&f.bend?.dot<.94)||f.obs.some(o=>abs(m-o.m)<12);
+       if(!zone){
+         if(lane>=3.32)extra=lane-1.14;
+         if(f.width-lane>=2.12)shoulder=f.width-lane
+       }
+       return {...p,lane,extra,shoulder}
+     }
+     for(let f of spans){
+       f.first=max(0,out.length-1);
+       let p=step(f,f.start),end=step(f,f.end);
+       if(f===last&&end.lane<1.62&&f.end-f.start>2){
+         f.end-=Math.sqrt(1.74**2-end.lane**2);end=step(f,f.end)
+       }
+       if(f.join&&out.length){
+         let q=out.at(-1),v=f.join.p;
+         let count=f.join.dot>.983?1:max(f.join.dot<-.39?12:5,Math.ceil(distance(q,p)/1.35));
+         for(let i=1;i<count;i++){
+           let t=i/count,u=1-t;
+           out.push({x:u*u*q.x+2*t*u*v.x+t*t*p.x,z:u*u*q.z+2*t*u*v.z+t*t*p.z,lane:f.join.lane,extra:0,shoulder:0})
+         }
+       }
+       out.push(p);
+       let len=f.end-f.start,n=Math.ceil(len/(f.obs.length?4:9));
+       for(let i=1;i<n;i++)out.push(step(f,f.start+len*i/n));
+       out.push(end);f.last=out.length-1
+     }
+     return out
+   }
+   // Si un estacionado fuera de posición deja una cuadra sin paso,
+   // recalcular la ruta por otra calle antes de empezar el recorrido.
+   function parkedHit(a,b,p){
+     const c=cos(p.yaw||0),s=sin(p.yaw||0),dx=b.x-a.x,dz=b.z-a.z,rx=p.x-a.x,rz=p.z-a.z;
+     if(abs(rx)>abs(dx)+6||abs(rz)>abs(dz)+6)return false;
+     let lo=0,hi=1;
+     for(let [k,d,r] of [[rx*c+rz*s,dx*c+dz*s,(p.width||2)*.5+1.225],[rx*s-rz*c,dx*s-dz*c,(p.length||4.7)*.5+2.45]]){
+       if(abs(d)<1e-6){if(abs(k)>r)return false;continue}
+       let a=(k-r)/d,b=(k+r)/d;
+       lo=max(lo,min(a,b));hi=min(hi,max(a,b));if(lo>hi)return false
+     }
+     return true
+   }
+   let route;
+   for(let attempt=0;attempt<4;attempt++){
+     let spans=plan(),retry=false,cut=Infinity;
+     route=shape(spans);
+     for(let f of spans)for(let o of f.obs){
+       for(let j=f.first;j<min(f.last+10,route.length-1);j++){
+         if(!parkedHit(route[j],route[j+1],o.p))continue;
+         let e=f.road,t=e.project(o.p.x,o.p.z);
+         if(!penalty.has(e))penalty.set(e,[]);
+         if(!penalty.get(e).includes(t)){penalty.get(e).push(t);retry=true}
+         cut=min(j,cut);break
+       }
+     }
+     if(retry&&attempt<3)continue;
+     if(cut<Infinity&&cut>0)route.length=cut+1;
+     break
+   }
+   return route
+ }
+
  // Índice de esquinas para el taxi. Se arma una sola vez al abrir el selector.
  let crossingList;
  function intersections(){
@@ -1193,9 +1410,30 @@ function makeAnnexFacade(){
   let f=main[floor(rng()*main.length)],p=f.at(9+rng()*(f.L-17),i%2?3.2:-3.2);
   if(!free(p,1.5)||placed.some(q=>distance(p,q)<7))continue;
   if(pads.length<60&&pads.every(q=>distance(q,p)>243)){pads.push(p);placed.push(p)}
-  else if(cars.length<116&&cars.every(q=>distance(q,p)>69)){cars.push({...p,yaw:Math.atan2(f.u,-f.v)+(i%2?0:PI)});placed.push(p)}
+  else if(cars.length<116&&cars.every(q=>distance(q,p)>69)){cars.push({...p,yaw:Math.atan2(f.u,-f.v)+(i%2?0:PI),parkingRoad:f});placed.push(p)}
   else if(npcs.length<138&&npcs.every(q=>distance(q,p)>61)){npcs.push(p);placed.push(p)}
   if(npcs.length>=138&&cars.length>=116&&pads.length>=60)break
+ }
+ // Estacionar junto al cordón, dejando espacio para un auto en su carril.
+ // Si la cuadra se angosta, buscar un hueco libre en la propia cuadra o la siguiente.
+ for(let car of cars){
+   const origin=car.parkingRoad;delete car.parkingRoad;
+   function parkAlong(f){
+     let t=f.project(car.x,car.z),side=(car.z-f.z)*f.u-(car.x-f.x)*f.v>0?1:-1;
+     for(let j of [side,-side])for(let ds of [0,-9,9,-17,17,-25,25])for(let w of [3.77,3.62,3.51]){
+       let m=cl(t+ds,11,f.L-11),p=f.at(m,w*j);
+       if(!free(p,3.68)||!free(f.at(m-2.4,w*j),3.63)||!free(f.at(m+2.4,w*j),3.63))continue;
+       if(placed.some(q=>distance(q,car)>.01&&distance(p,q)<8))continue;
+       Object.assign(car,p,{yaw:Math.atan2(f.u,-f.v)+(j>0?0:PI)});
+       return true
+     }
+     return false
+   }
+   if(!parkAlong(origin)){
+     let options=main.filter(e=>e!==origin&&abs(e.x-car.x)<220&&abs(e.z-car.z)<220);
+     options.sort((a,b)=>distance(a,car)-distance(b,car));
+     options.some(parkAlong)
+   }
  }
  for(let p of stalls){let q=resolve(p.x+3,p.z+3,.75);npcs.push(q)}
  for(let p of pads)labels.push({...p,wall:p,name:'TRAMPOLÍN',pad:true,a:0});
@@ -1276,5 +1514,5 @@ function makeAnnexFacade(){
   visible.forEach((d,i)=>sign(i,d))
  }
  update(spawn.x,spawn.z,0);
- return {spawn,exit,doors,pads,spots,stalls,garages,npcs,cars,update,zone,resolve,path,drawRoads,nearDoors,landmarks,streets,districts,streetAt,intersections}
+ return {spawn,exit,doors,pads,spots,stalls,garages,npcs,cars,update,zone,resolve,path,drawRoads,nearDoors,landmarks,streets,districts,streetAt,intersections,drivePath}
 }
