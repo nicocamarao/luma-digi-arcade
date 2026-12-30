@@ -639,8 +639,8 @@ function buildCity({T,scene,noiseMap}){
 
  function pared(f){
    if(f.L<2.6)return
-   for(let i=floor((min(f.x,f.X)-3)/32);i<=floor((max(f.x,f.X)+3)/32);i++)
-   for(let j=floor((min(f.z,f.Z)-3)/32);j<=floor((max(f.z,f.Z)+3)/32);j++){
+   for(let i=floor((min(f.x,f.X)-8)/32);i<=floor((max(f.x,f.X)+8)/32);i++)
+   for(let j=floor((min(f.z,f.Z)-8)/32);j<=floor((max(f.z,f.Z)+8)/32);j++){
      let k=i*1000+j
      if(!paredes.has(k))paredes.set(k,[])
      paredes.get(k).push(f)
@@ -866,7 +866,20 @@ function buildCity({T,scene,noiseMap}){
    }
  }
  function arbol(s,x,z,h,d,jardin=false){
-   if(!jardin&&(!free(point(x,z),.26)||nearDoors(x,z,1.42).length))return
+   if(!jardin){
+     // Kiri y Sunset usan distinto ancho de acera. Mantener la posición
+     // longitudinal de cada ejemplar y ajustar solo el retiro del frente.
+     let best=7.6,base
+     for(const f of paredes.get(floor(x/32)*1000+floor(z/32))||[]){
+       const m=f.project(x,z),gap=(z-f.z)*f.u-(x-f.x)*f.v
+       if(m<.8||m>f.L-.8||gap<.12||gap>=best)continue
+       best=gap;base=f.at(m,cl(gap,1.46,2.12))
+     }
+     if(!base)return
+     x=base.x;z=base.z
+     if(!free(base,.42)||distance(nearest(x,z).p,base)<3.68||nearDoors(x,z,1.55).length)return
+     if(garages.some(o=>distance(o,base)<4.7)||stalls.some(o=>distance(o,base)<2.45))return
+   }
    const n=abs(round(13*x+z)),H=cl(h,3.5,13),W=cl(d*.8,2.5,7.9),y=H*.76,r=.083+W*.014
    const tint=[0xe2ffbc,0xfdffcd,0xcfeb98,0xc9ecb2,0xafdfac][n%5]
    for(let j=0;j<3;j++){
