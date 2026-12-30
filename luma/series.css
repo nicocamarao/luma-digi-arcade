@@ -43,6 +43,9 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
 /* Series and seasons */
 .tv-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:#101b38;min-height:clamp(330px,29vw,455px);display:flex;align-items:center;box-shadow:0 15px 45px -18px #0007;--base-art:#0f1b33;--accent:#79e7ff}
 .tv-noel{--base-art:#241425;--accent:#ffda75}
+.tv-ventanas{--base-art:#102d2b;--accent:#ffda83}
+.tv-ventanas .tv-art{object-position:center top}
+.tv-ventanas h1{text-wrap:balance}
 .tv-costa{--base-art:#302039;--accent:#ffda80}
 .tv-magia{--base-art:#171a46;--accent:#9deaff}
 .tv-kiri{--base-art:#092932;--accent:#82f8dc}
@@ -107,6 +110,7 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
  .tv-hero{border-radius:21px;align-items:flex-end;min-height:0;background:var(--base-art)}
  .tv-art{inset:0;width:100%;height:auto;aspect-ratio:16/9}
  .tv-hero:before{background:linear-gradient(0deg,var(--base-art) 0 6%,transparent 68%);height:auto;aspect-ratio:16/9;bottom:auto}
+ .tv-ventanas:before{border-radius:0}
  .tv-copy{width:100%;padding:42% 19px 20px}
  .tv-copy .eyebrow{font-size:10px;letter-spacing:1.4px;gap:6px}
  .tv-copy .eyebrow svg{width:14px;height:14px}

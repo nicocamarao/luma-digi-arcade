@@ -1,5 +1,22 @@
 export const shows = [
   {
+    "slug": "ventanas",
+    "title": "Las 24 ventanas de Navidad",
+    "label": "Música y Navidad en familia",
+    "summary": "Dos golpes suenan dentro del calendario de los Kiris. Jorge abre la primera ventanita y encuentra un cascabel mudo. Con la ayuda de papá, sigue una pista que lo llevará por Montevideo.",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 1,
+        "episode": 1,
+        "title": "El cascabel que perdió el compás",
+        "seconds": 77
+      }
+    ]
+  },
+  {
     "slug": "costa",
     "title": "Siete en la arena",
     "label": "Amistad y vacaciones",

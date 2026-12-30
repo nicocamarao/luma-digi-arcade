@@ -1,4 +1,4 @@
-import {shows} from './shows.js?v=tv24'
+import {shows} from './shows.js?v=tv25'
 import {icon} from './icons.js'
 
 const pad = n => String(n).padStart(2,'0')
@@ -13,6 +13,7 @@ const credit = s => 'Producción de terceros · '+s.label
 const channel = s => '<a class="tv-channel" href="'+s.channel+'" target="_blank" rel="noopener noreferrer">Canal de '+s.author+' '+icon('open')+'</a>'
 const seasons = show => [...new Set(show.episodes.map(e=>e.season))]
 const count = n => n+(n===1?' temporada':' temporadas')
+const episodeCount = n => n+(n===1?' episodio':' episodios')
 const service = show => show.slug==='amigos'?'YouTube':'Luma'
 const row = (contents,cls='') => '<div class="tv-grid '+cls+'">'+contents+'</div>'
 const details = (show,n=1) => '#series/'+show.slug+(n>1?'/'+n:'')
@@ -60,7 +61,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       <div class="tv-copy">
         <div class="eyebrow">${icon('film')}${escape(label)}</div>
         <h1>${s.slug==='noel'?'La ruta de <em>Noel</em>':escape(s.title)}</h1>
-        <div class="tv-facts">${count(seasons(s).length)}<i></i>${s.episodes.length} episodios<i></i>${service(s)}</div>
+        <div class="tv-facts">${count(seasons(s).length)}<i></i>${episodeCount(s.episodes.length)}<i></i>${service(s)}</div>
         <p>${escape(s.summary)}</p>
         ${s.channel?channel(s):''}
         <div class="tv-actions"><button class="primary" data-episode="${s.slug}:${s.episodes.indexOf(ep)}">${icon('play')}${resume?'Continuar':ep.episode===1?'Reproducir':'Ver episodio '+ep.episode}</button>
@@ -72,7 +73,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       <div class="tv-thumb"><img src="${artwork(s)}" alt=""><span class="tv-label">${service(s)}</span><span class="tv-arrow">${icon('right')}</span></div>
       <h3>${escape(s.title)}</h3>
       ${s.channel?'<span class="tv-credit">'+escape(credit(s))+'</span>':''}
-      <div class="tv-meta">${s.episodes.length} episodios · ${count(seasons(s).length)}</div>
+      <div class="tv-meta">${episodeCount(s.episodes.length)} · ${count(seasons(s).length)}</div>
       ${updated(s)}</a>`
   }
   function episode(s,e,includeShow=false){
@@ -170,7 +171,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       if(ended){
         done=true
         const next=s.episodes[index+1]
-        notice(next?'Siguiente episodio · '+next.title:'Fin de la serie')
+        notice(next?'Siguiente episodio · '+next.title:s.episodes.length===1?'Fin del episodio':'Fin de la serie')
       }
     }
     function seek(n){
