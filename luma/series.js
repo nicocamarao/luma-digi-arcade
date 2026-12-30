@@ -1,3 +1,5 @@
+import {chapter,seriesKey,shareButton,showAddress} from './sharing.js?v=pt1230a'
+import {episodeBranding,slate} from './branding.js?v=pt1230a'
 import {shows} from './shows.js?v=uydbz1230'
 import {catalogAds} from './ads.js?v=ads1230'
 import {episodePreroll,prepareVideo} from './video-ads.js?v=1'
@@ -7,7 +9,7 @@ const pad = n => String(n).padStart(2,'0')
 const time = s => Math.floor(s/60)+':'+pad(Math.floor(s%60))
 const path = (show,ep) => 'series/'+show.slug+'/'+pad(ep.episode)
 const thumb = (show,ep) => ep.id ? 'https://i.ytimg.com/vi/'+ep.id+'/hqdefault.jpg' : path(show,ep)+'.webp'
-const code = ep => 'T'+ep.season+' · E'+pad(ep.episode)
+const code = ep => 'Capítulo '+chapter(ep)
 const watchKey = (show,ep) => 'series.'+show.slug+'.'+ep.season+'.'+ep.episode
 const updated = show => '<time datetime="'+show.updated+'">Actualizada el '+show.updated.split('-').reverse().join('/')+'</time>'
 const added = show => '<time datetime="'+show.added+'">En Luma desde el '+show.added.split('-').reverse().join('/')+'</time>'
@@ -24,7 +26,7 @@ const videoPath = (show,ep) => {
   return 'https://nicocamarao.github.io/'+site+'/'+path(show,ep)+'.mp4'
 }
 const episodeCount = n => n+(n===1?' episodio':' episodios')
-const service = show => show.slug==='amigos'?'YouTube':'Luma'
+const service = show => show.channel?'YouTube':'Luma Playtime'
 const row = (contents,cls='') => '<div class="tv-grid '+cls+'">'+contents+'</div>'
 const details = (show,n=1) => '#series/'+show.slug+(n>1?'/'+n:'')
 let filterList
@@ -51,6 +53,9 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
   const scope=new AbortController()
   const {signal}=scope
   let release, lastButton
+  const pageHash=selected?details(selected,season):'#series'
+  const pageAddress=()=>showAddress(selected?seriesKey(selected):'series',pageHash)
+  pageAddress()
   const progress=(s,e)=>read(watchKey(s,e),{})
   const where=(s,e)=>Math.min(1,Math.max(0,(progress(s,e).at||0)/e.seconds))
   function pick(s,list=s.episodes){
@@ -76,7 +81,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
         <p>${escape(s.summary)}</p>
         ${s.channel?channel(s):''}
         <div class="tv-actions"><button class="primary" data-episode="${s.slug}:${s.episodes.indexOf(ep)}">${icon('play')}${resume?'Continuar':ep.episode===1?'Reproducir':'Ver episodio '+ep.episode}</button>
-        ${home?'<a class="glass" href="'+details(s)+'">'+icon('grid')+'Episodios</a>':'<a class="glass" href="#series">'+icon('back')+'Series</a>'}</div>
+        ${home?'<a class="glass" href="'+details(s)+'">'+icon('grid')+'Episodios</a>':'<a class="glass" href="#series">'+icon('back')+'Series</a>'}${shareButton(seriesKey(s))}</div>
       </div></section>`
   }
   function showCard(s){
@@ -141,6 +146,8 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     release()
     release=null
     if(restore&&!signal.aborted){
+      pageAddress()
+      title(selected?.title||'Series')
       const top=scrollY
       draw()
       main.querySelector('[data-episode="'+lastButton+'"]')?.focus({preventScroll:true})
@@ -150,6 +157,9 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
   function play(s,index){
     const ep=s.episodes[index]
     if(!ep)return
+    lastButton=s.slug+':'+index
+    showAddress(seriesKey(s,ep))
+    title(s.title+' · '+code(ep)+' · '+ep.title)
     finish(false)
     const session=new AbortController()
     const hook={signal:session.signal}
@@ -159,19 +169,24 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     const ext=ep.id?'https://www.youtube.com/watch?v='+ep.id:''
     const embed=ep.id?'https://www.youtube.com/embed/'+ep.id+'?enablejsapi=1&playsinline=1&rel=0&autoplay=1&start='+start+'&origin='+encodeURIComponent(location.origin):''
     const content=ep.id?
-      `<iframe title="${heading}" src="${embed}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:
+      `<iframe title="${heading}" data-embed="${embed}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:
       `<video controls playsinline preload="metadata" controlslist="nodownload" poster="${thumb(s,ep)}" src="${videoPath(s,ep)}"><track kind="subtitles" srclang="es" label="Español" src="${path(s,ep)}.vtt"></video>`
     const control=(i,ic,name)=>'<button class="tv-step" data-move="'+i+'" aria-label="'+name+'" '+(s.episodes[index+i]?'':'disabled')+'>'+icon(ic)+'<span>'+name+'</span></button>'
     const step=(delta,name)=>'<button data-skip="'+delta+'" aria-label="'+name+' 10 segundos" disabled>'+(delta<0?'−':'+')+'10 s</button>'
     const cc=ep.id?'':'<button data-cc aria-label="Subtítulos en español" aria-pressed="false" title="Subtítulos en español">CC</button>'
-    openModal(`<div class="tv-current"><small>${escape(s.title)} · ${code(ep)}</small><h2 id="episode-title">${heading}</h2></div>
+    openModal(`<div class="tv-current"><small>${escape(s.title)} · ${code(ep)}</small><h2 id="episode-title">${heading}</h2>${shareButton(seriesKey(s,ep))}</div>
       <div class="tv-screen">${content}</div>
-      <div class="tv-controls">${control(-1,'left','Anterior')}${step(-10,'Retroceder')}${cc}${step(10,'Avanzar')}${control(1,'right','Siguiente')}</div>
+      <div class="tv-controls">${control(-1,'left','Anterior')}${step(-10,'Retroceder')}${cc}${!ep.id&&document.fullscreenEnabled?'<button data-expand aria-label="Pantalla completa">'+icon('full')+'</button>':''}${step(10,'Avanzar')}${control(1,'right','Siguiente')}</div>
       <div class="tv-status" role="status" hidden></div>
       ${ep.id?'<div class="tv-source"><span>'+escape(credit(s))+'</span>'+channel(s)+'<a class="tv-youtube" href="'+ext+'" target="_blank" rel="noopener">Ver en YouTube '+icon('open')+'</a></div>':''}`,'tv-player')
     modal.setAttribute('aria-labelledby','episode-title')
     modal.querySelector('.x').setAttribute('aria-label','Cerrar reproductor')
+    const screen=modal.querySelector('.tv-screen')
     const v=modal.querySelector('video')
+    if(v&&document.fullscreenEnabled){
+      v.setAttribute('controlslist','nodownload nofullscreen')
+      screen.insertAdjacentHTML('beforeend','<button class="fs-exit" data-expand aria-label="Salir de pantalla completa">'+icon('close')+'</button>')
+    }
     const buttons=[...modal.querySelectorAll('[data-skip]')]
     const status=modal.querySelector('.tv-status')
     let yt,timer,ready=false,done=false,last=-1
@@ -202,10 +217,15 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     modal.addEventListener('click',e=>{
       const btn=e.target.closest('button')
       if(!btn||btn.disabled)return
+      if(btn.hasAttribute('data-expand')){
+        if(document.fullscreenElement===screen)document.exitFullscreen().catch(()=>{})
+        else screen.requestFullscreen().catch(()=>v.removeAttribute('controlslist'))
+      }
       if(btn.dataset.move)play(s,index+Number(btn.dataset.move))
       if(btn.dataset.skip)seek(Number(btn.dataset.skip))
     },hook)
     modal.addEventListener('keydown',e=>{
+      if(screen.querySelector('.brand-slate'))return
       if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
         e.preventDefault()
         seek(e.key==='ArrowLeft'?-10:10)
@@ -234,24 +254,36 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       v.ontimeupdate=()=>store()
       v.onpause=()=>store(false,true)
       v.onplay=()=>{done=false;notice('')}
-      v.onended=()=>store(true)
       v.onerror=()=>notice('No se pudo cargar el episodio. Cerrá el reproductor y volvé a intentar.')
       const begin=()=>{
         if(!session.signal.aborted&&modal.open&&v.isConnected)
           v.play().catch(()=>notice('Tocá reproducir para empezar el episodio.'))
       }
-      if(start>0)begin()
-      else episodePreroll(s,ep,v,session.signal,begin)
+      const branded=episodeBranding(screen,v,s,ep,start,session.signal,begin,()=>store(true))
+      if(start>0)branded()
+      else episodePreroll(s,ep,v,session.signal,branded)
     }else{
       const frame=modal.querySelector('iframe')
-      youtube().then(YT=>{
-        if(session.signal.aborted)return
-        yt=new YT.Player(frame,{events:{
-          onReady:()=>{if(!session.signal.aborted){enable();timer=setInterval(()=>{if(yt.getPlayerState()===1)store()},2000)}},
-          onStateChange:({data})=>{if(data===0)store(true);if(data===1){done=false;notice('')}if(data===2)store(false,true)},
-          onError:()=>notice('YouTube no pudo reproducir este episodio acá. Usá el enlace de abajo.')
-        }})
-      }).catch(()=>{if(!session.signal.aborted)notice('Usá los controles del video de YouTube.')})
+      // The third-party iframe is not obscured or interrupted during playback.
+      const loadFrame=()=>{
+        frame.src=frame.dataset.embed
+        youtube().then(YT=>{
+          if(session.signal.aborted)return
+          yt=new YT.Player(frame,{events:{
+            onReady:()=>{if(!session.signal.aborted){enable();timer=setInterval(()=>{if(yt.getPlayerState()===1)store()},2000)}},
+            onStateChange:({data})=>{if(session.signal.aborted)return
+              if(data===0&&!done){
+                store(true)
+                frame.style.visibility='hidden'
+                slate(screen,session.signal,'cierre',()=>{frame.style.visibility=''})
+              }
+              if(data===1){done=false;notice('')}if(data===2)store(false,true)},
+            onError:()=>notice('YouTube no pudo reproducir este episodio acá. Usá el enlace de abajo.')
+          }})
+        }).catch(()=>{if(!session.signal.aborted)notice('Usá los controles del video de YouTube.')})
+      }
+      if(start)loadFrame()
+      else slate(screen,session.signal,'apertura',loadFrame)
     }
     release=()=>{
       session.abort()
@@ -277,5 +309,9 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     if(item)play(item,Number(i))
   },{signal})
   modal.addEventListener('close',()=>{if(!modal.open)finish(true)},{signal})
+  if(selected&&hash[3]){
+    const i=selected.episodes.findIndex(e=>e.season===season&&e.episode===Number(hash[3]))
+    if(i>=0)play(selected,i)
+  }
   return ()=>{scope.abort();finish(false);filterList=null}
 }

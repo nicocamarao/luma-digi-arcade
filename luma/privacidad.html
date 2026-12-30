@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0f1e">
 <meta name="referrer" content="strict-origin">
-<title>Privacidad y publicidad · Luma</title>
+<title>Privacidad y publicidad · Luma Playtime</title>
 <link rel="icon" href="media/icon.png">
 <link rel="stylesheet" href="luma.css?v=arc4">
 <style>
@@ -22,25 +22,25 @@
 </head>
 <body>
 <main class="container">
-  <div class="brand"><a href="./"><img src="media/logo.png" alt="Luma"></a><a href="./">Volver a Luma</a></div>
+  <div class="brand"><a href="./"><img src="media/playtime.webp" alt="Luma Playtime"></a><a href="./">Volver a Luma Playtime</a></div>
   <small>Actualizado el 30 de diciembre de 2026</small>
   <h1>Privacidad y publicidad</h1>
-  <p>Podés jugar y mirar series en Luma sin iniciar sesión en Google. Si sos menor, pedile ayuda a un adulto para decidir qué compartir y para cambiar tus preferencias.</p>
+  <p>Podés jugar y mirar series en Luma Playtime sin iniciar sesión en Google. Si sos menor, pedile ayuda a un adulto para decidir qué compartir y para cambiar tus preferencias.</p>
   <section>
     <h2>Tu elección en este navegador</h2>
-    <p id="campaigns">La publicidad de Luma depende de los acuerdos disponibles y de las preferencias de privacidad.</p>
-    <label><input type="checkbox" id="block" disabled>Bloquear los anuncios opcionales de Luma</label>
+    <p id="campaigns">La publicidad de Luma Playtime depende de los acuerdos disponibles y de las preferencias de privacidad.</p>
+    <label><input type="checkbox" id="block" disabled>Bloquear los anuncios opcionales de Luma Playtime</label>
     <small id="status" role="status">Esta elección se guarda en este navegador.</small>
     <p>Desmarcar la opción no concede permiso para usar datos personales. Los videos de YouTube tienen sus propios controles y pueden incluir publicidad de YouTube.</p>
   </section>
   <h2>Qué se guarda en tu dispositivo</h2>
-  <p>Luma usa el almacenamiento del navegador para recordar tu apodo, premios, favoritos, juegos recientes, partidas, preferencias y el minuto donde dejaste un episodio. Una cookie propia conserva una copia del apodo y los premios durante un máximo de 400 días desde la última visita. Para espaciar los anuncios de juegos se puede guardar la hora del último intento durante la sesión.</p>
+  <p>Luma Playtime usa el almacenamiento del navegador para recordar tu apodo, premios, favoritos, juegos recientes, partidas, preferencias y el minuto donde dejaste un episodio. Una cookie propia conserva una copia del apodo y los premios durante un máximo de 400 días desde la última visita. Para espaciar los anuncios de juegos se puede guardar la hora del último intento durante la sesión.</p>
   <p>Podés cambiar tu apodo o reiniciar un juego desde tu perfil. Si borrás los datos del sitio en el navegador, también podés perder partidas, premios y preferencias. Esto no elimina lo que ya compartiste en público.</p>
   <h2>Comunidad y servicios externos</h2>
   <p>El chat y las salas usan Supabase para compartir tu apodo, presencia y mensajes con otras personas. Las conversaciones pueden quedar guardadas en los dispositivos de quienes participan. <strong>No publiques tu nombre completo, dirección, teléfono, contraseñas ni información de otras personas.</strong></p>
   <p>Algunos juegos ofrecen cámara o micrófono. Podés denegar o revocar el acceso en los permisos del navegador. El alojamiento de GitHub Pages y los servicios que entregan contenido reciben datos técnicos como la dirección IP. Las miniaturas y los reproductores de YouTube se cargan desde Google.</p>
   <h2>Cómo funciona la publicidad</h2>
-  <p>Los espacios de publicidad pueden mostrar un patrocinio directo o anuncios de proveedores autorizados en el catálogo, antes de un episodio propio o en pausas de juego. El sistema de anuncios de Luma no envía el apodo, el chat, los premios ni las partidas para elegir anuncios.</p>
+  <p>Los espacios de publicidad pueden mostrar un patrocinio directo o anuncios de proveedores autorizados en el catálogo, antes de un episodio propio o en pausas de juego. El sistema de anuncios de Luma Playtime no envía el apodo, el chat, los premios ni las partidas para elegir anuncios.</p>
   <p>Si se habilita Google, Google y sus socios pueden usar cookies, direcciones IP y otros identificadores para entregar y medir anuncios, limitar su frecuencia y detectar fraude. El contenido infantil requiere protección por edad y anuncios sin personalización. Cuando corresponda, se solicitará el consentimiento necesario antes de cargar publicidad.</p>
   <p>Más información en <a href="https://policies.google.com/technologies/partner-sites?hl=es" rel="noreferrer">cómo usa Google los datos</a>, <a href="https://myadcenter.google.com/" rel="noreferrer">Mi centro de anuncios</a>, <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">privacidad de GitHub</a> y <a href="https://supabase.com/privacy" rel="noreferrer">privacidad de Supabase</a>.</p>
   <p><a href="./">Volver a juegos y series</a></p>
@@ -50,7 +50,7 @@
   import {inventory} from './ad-settings.js?v=1'
   const box=document.querySelector('#block'), status=document.querySelector('#status')
   if([inventory.video,inventory.games,inventory.display].every(c=>c.provider==='off'))
-    document.querySelector('#campaigns').textContent='Los anuncios de Luma están desactivados. Podés guardar tu preferencia para el futuro.'
+    document.querySelector('#campaigns').textContent='Los anuncios de Luma Playtime están desactivados. Podés guardar tu preferencia para el futuro.'
   function render(){
     try{
       const global=navigator.globalPrivacyControl===true

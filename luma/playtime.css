@@ -1,0 +1,66 @@
+/* Keep both halves of the mark away from playback, duration and save controls. */
+.logo{transform:none}
+.cover:before,.tv-thumb:before{
+  content:"";position:absolute;z-index:1;left:4%;top:6%;width:clamp(64px,32%,124px);
+  aspect-ratio:2164/726;pointer-events:none;background:url(media/playtime.webp) center/contain no-repeat;
+  filter:drop-shadow(0 1px 3px #02061590)
+}
+.gametile .cover:before{width:clamp(56px,34%,118px)}
+.gametile .previewBtn{left:auto;right:50px}
+@media(max-width:680px){.gametile .previewBtn{left:auto;right:41px}}
+.tv-card:not(.tv-item) .tv-thumb:before{top:auto;bottom:6%}
+.watching .cover:before{display:none}
+.preview .intro{object-fit:contain;background:#0b1126}
+.share-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:13px;
+  font-size:15px;font-weight:650;line-height:1;white-space:nowrap;min-width:42px;
+  min-height:42px;padding:0 14px;background:#19263f;color:#d6eaff;border:1px solid #ffffff22;flex:none}
+.share-link svg{width:19px;height:19px}
+.share-link.copied,.share-link:hover{background:var(--cyan);color:#071527}
+.share-link.copied svg{display:none}
+.tv-actions{flex-wrap:wrap}
+.tv-actions .share-link{background:#0a1127b0;color:white;height:48px}
+.tv-actions .share-link:hover,.tv-actions .share-link.copied{background:var(--cyan);color:#071527}
+.tv-current{padding-right:184px}
+.tv-current .share-link{position:absolute;right:62px;top:12px;min-height:37px}
+.moviecopy h2{margin-right:auto}
+.moviecopy{flex-wrap:wrap}
+.tv-screen{position:relative}
+.brand-slate{position:absolute;z-index:1;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 47%,#192855,#0a0f1e 73%);pointer-events:auto}
+.brand-slate img{width:63%;max-height:78%;object-fit:contain}
+.tv-screen:fullscreen{display:grid;place-items:center}
+.tv-screen:fullscreen video{width:100%;height:100%;max-height:none;object-fit:contain}
+.tv-screen:fullscreen .brand-slate{position:absolute}
+.tv-screen:fullscreen .fs-exit{display:block;position:absolute;top:10px;right:10px;border-radius:10px;padding:9px;background:#0a0f1eb0}
+.fs-exit{display:none}
+.tv-controls [data-expand]{padding:0 10px}
+@media(prefers-reduced-motion:no-preference){
+ .brand-slate img{animation:logo-in .22s ease-out both}
+ @keyframes logo-in{from{opacity:0}to{opacity:1}}
+}
+@media(max-width:1100px){
+ .tv-actions .share-link{height:45px;padding:0 12px}
+ .tv-actions .share-link:not(.copied) span{display:none}
+}
+@media(max-width:760px),(max-height:490px){
+ .tv-current{padding-right:107px}
+ .tv-current .share-link{top:10px;right:55px}
+ .share-link{padding:0;min-width:37px;min-height:37px}
+ .share-link:not(.copied) span{display:none}
+ .share-link.copied{font-size:11px}.tv-current .share-link.copied{width:48px}
+ .tv-actions .share-link{height:44px;padding-inline:9px}
+ .moviecopy{gap:9px}.moviecopy h2{flex:1;min-width:90px}
+ .gamehead>div{min-width:0;overflow-wrap:anywhere}
+ .tv-controls [data-expand]{padding:0 6px;min-width:32px}
+}
+@media(max-width:398px){
+ .tv-controls{gap:4px;padding-inline:4px}
+ .tv-controls button{min-width:31px;padding:0 4px}
+ .tv-controls [data-skip]{min-width:51px;font-size:13px}
+ .tv-controls [data-cc]{min-width:32px}
+ .gamehead{gap:5px}
+ .gamehead .share-link{min-width:34px}
+}
+@media(max-width:345px){
+ .tv-actions .primary,.tv-actions .glass{font-size:12px}
+ .tv-actions .primary svg,.tv-actions .glass svg{display:none}
+}

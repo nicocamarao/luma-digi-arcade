@@ -74,3 +74,11 @@ Keep the catalog, artwork, WebVTT captions and credits here. Publish MP4 files t
 - [luma-series](https://github.com/nicocamarao/luma-series) hosts other original series.
 
 Wait for the video site to deploy and verify playback and byte ranges before listing a new episode in `shows.js`. The player keeps the same watch history keys. External YouTube episodes continue to use their existing IDs.
+
+## Marca y enlaces para compartir
+
+La cabecera y las miniaturas usan `media/playtime.webp`. El original aprobado está en `media/logo.png`. La presentación de los avances y el reel está en el repositorio `luma-series`, en `media/intro-playtime.mp4`. Los capítulos usan una placa de 1,55 segundos en el reproductor. Los puntos de cierre están en `branding.js`. Definí el punto de corte de cada serie con créditos propios. En un corto sin créditos, la placa va después de la última escena. YouTube conserva su propio montaje.
+
+Desde `luma/`, con Node, Playwright y Chromium disponibles, ejecutá `node tools/build-shares.mjs --missing` al sumar títulos. Para cambiar una ficha existente usá, por ejemplo, `node tools/build-shares.mjs serie-kiri-1x02`. Sin argumentos se generan todas las tarjetas. Publicá los pares de HTML y JPG de `share/` junto al catálogo. Probá el resultado con `node --test tests/*.mjs`.
+
+El generador usa la URL pública actual de GitHub Pages por defecto. Al activar un dominio nuevo, pasá la URL completa de la portada, con su ruta y barra final, en `LUMA_URL` y regenerá todas las fichas para que los metadatos absolutos apunten al destino correcto.

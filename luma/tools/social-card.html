@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<style>
+@font-face{font-family:Outfit;src:url(../fonts/outfit.woff2);font-weight:100 900}
+@font-face{font-family:Nunito;src:url(../fonts/nunito.woff2);font-weight:200 1000}
+*{box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;margin:0;background:#0a0f1e;color:white;font-family:Outfit,sans-serif}
+#scene{position:absolute;inset:0 0 0 auto;height:100%;width:75%;object-fit:cover;object-position:50% 46%}
+body.youtube #scene{object-fit:cover;object-position:left center;width:55%;height:100%;transform:scale(1.47);transform-origin:left center;mask-image:linear-gradient(90deg,transparent,black 18%)}
+body:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#080f24 0%,#0b142d 23%,#0b142df2 33%,#0b142dcb 44%,#080f245c 58%,transparent 78%),linear-gradient(0deg,#03091d75,transparent 36%)}
+#logo{position:absolute;top:43px;left:55px;width:318px;z-index:2}
+main{position:absolute;z-index:2;bottom:56px;left:64px;width:625px;text-shadow:0 2px 15px #03071cc9}
+#type{display:inline-flex;align-items:center;gap:15px;color:#70edff;font-weight:750;letter-spacing:2px;font-size:27px;text-transform:uppercase}
+#type:before{content:'';width:33px;height:5px;border-radius:3px;background:#70edff}
+#code{color:#ffdb51;letter-spacing:0;text-transform:none;font-size:34px;margin-left:7px}
+#series{font-size:39px;line-height:1.1;margin:21px 0 -5px;font-weight:650;letter-spacing:-.8px;text-wrap:balance}
+#series:empty{display:none}
+h1{font:1000 75px/1.03 Nunito,sans-serif;letter-spacing:-2.5px;text-wrap:balance;margin:19px 0 0}
+</style>
+<img id="scene" alt=""><img id="logo" alt="Luma Playtime" src="../media/playtime.webp">
+<main><div id="type"><span id="kind"></span><span id="code"></span></div><div id="series"></div><h1></h1></main>
+<script>
+window.render=async card=>{
+  const node=s=>document.querySelector(s)
+  document.body.className=card.art.startsWith('https:')?'youtube':''
+  node('#scene').src=card.art.startsWith('https:')?card.art:'../'+card.art
+  node('#kind').textContent=card.kind
+  node('#code').textContent=card.code||''
+  node('#series').textContent=card.series||''
+  const h=node('h1')
+  h.textContent=card.title
+  let size=card.series?67:76
+  h.style.fontSize=size+'px'
+  await Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode())])
+  const fits=()=>node('main').offsetTop>=178&&h.scrollWidth<=h.offsetWidth
+  while(!fits()&&size>38)h.style.fontSize=--size+'px'
+  if(!fits())throw Error('Texto fuera de cuadro: '+card.title)
+}
+</script></html>

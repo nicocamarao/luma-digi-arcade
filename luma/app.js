@@ -1,11 +1,18 @@
+import {share,shareButton,showAddress} from './sharing.js?v=pt1230a'
+import {introURL} from './branding.js?v=pt1230a'
 import {catalogAds,placementFor,h5Document} from './ads.js?v=ads1230'
-import {arcadeDocument,focusMode} from './embed.js?v=arc3'
+import {arcadeDocument,focusMode} from './embed.js?v=pt1230a'
 import {games,clips} from './catalog.js?v=tv21'
-import {renderSeries,searchSeries} from './series.js?v=uydbz1230'
+import {renderSeries,searchSeries} from './series.js?v=pt1230a'
 import {icon} from './icons.js'
 import {social} from './social.js?v=stairs1'
 import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=stairs1'
 import {track,objective} from './achievements.js?v=stairs1'
+// Share pages live in a subdirectory. Keep all assets and game links rooted in Luma.
+const appBase=document.createElement('base')
+appBase.href=new URL('./',import.meta.url).href
+document.head.prepend(appBase)
+const clipURL=m=>'media/'+m+'.mp4'
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
 const main=$('main'),modal=$('dialog'),search=$('.search input'),state=social.state
 const byID=new Map(games.map(g=>[g.id,g])),byClip=new Map(clips.map(v=>[v.media,v]))
@@ -39,7 +46,7 @@ const saved=()=>read(profileKey('saved'),[])
 const recent=()=>read(profileKey('recent'),[])
 const heart=(id)=>'<button class="mark '+(saved().some(v=>v===id||byID.get(v)?.legacyOf===id)?'on':'')+'" aria-label="'+(saved().some(v=>v===id||byID.get(v)?.legacyOf===id)?'Remove from':'Add to')+' saved games" data-save="'+id+'" aria-pressed="'+saved().some(v=>v===id||byID.get(v)?.legacyOf===id)+'">'+icon('bookmark',saved().some(v=>v===id||byID.get(v)?.legacyOf===id))+'</button>'
 const link=g=>'#play/'+g.id
-const title=t=>document.title='Luma • '+t
+const title=t=>document.title=t+' · Luma Playtime'
 const button=(action,ic,label,cls='soft')=>'<button class="'+cls+'" data-action="'+action+'" title="'+label+'">'+icon(ic)+'<span>'+label+'</span></button>'
 const close='<button class="x circle" data-action="close" aria-label="Close">'+icon('close')+'</button>'
 function toast(msg){const e=document.createElement('div');e.className='toast';e.textContent=msg;$('.notices').append(e);setTimeout(()=>e.remove(),4000)}
@@ -81,7 +88,7 @@ function filters(){
 }
 function discover(){
  const home=section==='discover',watch=section==='videos'
- main.innerHTML=(home?hero()+quickLinks():'')+(watch?'<div class="filmhero"><div><div class="eyebrow">'+icon('film')+' Original reel · 7 min</div><h1>Luma in motion</h1><p>Watch the full collection with its original soundtrack.</p><button class="primary" data-video="luma">'+icon('play')+'Watch the reel</button></div></div>':'')+'<section id="list"><div class="heading"><h2>'+(home?'Explorá los juegos':watch?'Todos los videos':'Mis juegos')+'</h2><span id="count"></span>'+audioButton()+'</div>'+(watch?'':filters())+'<div class="tiles"></div></section>'
+ main.innerHTML=(home?hero()+quickLinks():'')+(watch?'<div class="filmhero"><div><div class="eyebrow">'+icon('film')+' Original reel · 7 min</div><h1>Luma Playtime en movimiento</h1><p>Watch the full collection with its original soundtrack.</p><button class="primary" data-video="luma">'+icon('play')+'Watch the reel</button></div></div>':'')+'<section id="list"><div class="heading"><h2>'+(home?'Explorá los juegos':watch?'Todos los videos':'Mis juegos')+'</h2><span id="count"></span>'+audioButton()+'</div>'+(watch?'':filters())+'<div class="tiles"></div></section>'
  if($('.order select'))$('.order select').value=sort
  grid()
 }
@@ -115,9 +122,9 @@ function startPreview(el){
  const v=document.createElement('video');preview=v;v.playsInline=true;v.preload='auto'
  slot.append(v)
  v.onplaying=()=>el.classList.add('watching')
- v.onended=()=>{if(token!==previewToken)return;v.loop=true;v.classList.remove('intro');v.src='media/'+el.dataset.media+'.mp4';tryPlay(v,token)}
+ v.onended=()=>{if(token!==previewToken)return;v.loop=true;v.classList.remove('intro');v.src=clipURL(el.dataset.media);tryPlay(v,token)}
  v.onerror=()=>{if(v.classList.contains('intro'))v.onended();else endPreview()}
- v.className='intro';v.src='media/intro.mp4';tryPlay(v,token)
+ v.className='intro';v.src=introURL;tryPlay(v,token)
  },230)
 }
 function tryPlay(v,t){
@@ -129,12 +136,34 @@ function endPreview(){
  if(preview){const e=preview;preview=null;e.onended=e.onplaying=e.onerror=null;e.pause();e.closest('.tile')?.classList.remove('watching');e.remove();e.removeAttribute('src');e.load()}
 }
 function updateSound(){const b=$('button.sound');if(b)b.outerHTML=audioButton()}
+let movieOrigin=null
+modal.addEventListener('close',()=>{
+ if(!movieOrigin||modal.open)return
+ const previous=movieOrigin
+ movieOrigin=null
+ if(location.hash===previous.hash){
+   history.replaceState(history.state,'',previous.url)
+   document.title=previous.title
+ }
+})
 function playerVideo(m){
  const full=m==='luma',clip=byClip.get(m),g=byID.get(clip?.game)
  if(!full&&!clip)return
- openModal('<div class="cinema"><video controls playsinline preload="auto" class="'+(full?'vertical':'')+'"></video></div><div class="moviecopy"><h2>'+escape(full?'Luma • Original reel':clip.title)+'</h2>'+(g?'<a href="'+link(g)+'" class="primary">'+icon('play')+'Jugar</a>':full?'':'<button class="soft" data-video="luma">'+icon('film')+'Full reel</button>')+'</div>','movie')
- const v=$('video',modal);v.muted=!enabled;v.src='media/'+(full?'luma':'intro')+'.mp4';v.play().catch(()=>{})
- if(!full)v.onended=()=>{v.onended=null;v.src='media/'+m+'.mp4';v.play().catch(()=>{})}
+ if(!movieOrigin)movieOrigin={url:location.href,title:document.title,hash:location.hash}
+ showAddress('video-'+m)
+ title(full?'Colección de juegos':clip.title+' · Tráiler')
+ openModal('<div class="cinema"><video controls playsinline preload="auto" class="'+(full?'vertical':'')+'"></video></div><div class="moviecopy"><h2>'+escape(full?'Luma Playtime · Colección de juegos':clip.title)+'</h2>'+shareButton('video-'+m)+(g?'<a href="'+link(g)+'" class="primary">'+icon('play')+'Jugar</a>':full?'':'<button class="soft" data-video="luma">'+icon('film')+'Full reel</button>')+'</div>','movie')
+ const v=$('video',modal)
+ v.muted=!enabled
+ function start(){
+   if(!modal.open||!v.isConnected)return
+   v.onended=v.onerror=null
+   v.src=clipURL(m)
+   v.play().catch(()=>{})
+ }
+ v.onended=v.onerror=start
+ v.src=introURL
+ v.play().catch(()=>{})
 }
 main.addEventListener('pointerover',e=>{let t=e.target.closest('.tile');if(e.pointerType==='mouse'&&t&&!t.contains(e.relatedTarget))startPreview(t)})
 main.addEventListener('pointerout',e=>{let t=e.target.closest('.tile');if(t&&!t.contains(e.relatedTarget))endPreview()})
@@ -208,7 +237,7 @@ function mountGame(g,allow,firstLaunch=false){
    frame.onload=bind
    const spot=firstLaunch?await placementFor(g):null
    if(abort.signal.aborted)return
-   const url=new URL(g.engine==='board'?'./board.html':g.url,location.href)
+   const url=new URL(g.engine==='board'?'./board.html':g.url,import.meta.url)
    const arcade=g.engine==='world'||g.engine==='classic'
    if(isIsolated(g.id)||arcade||spot){
      if(url.origin!==location.origin)throw Error()
@@ -276,7 +305,7 @@ function play(g){
  }
  title(g.title);const from=g.original?'Original URL':'Open in tab'
  const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97,102].includes(g.n)?'; camera; microphone':g.id==='amor'?'; camera':'')+(g.id==='canta'?'; clipboard-write':'')
- main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small class="game-byline">'+gameBadge(g)+gameDates(g)+'</small></div>'+heart(g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
+ main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small class="game-byline">'+gameBadge(g)+gameDates(g)+'</small></div>'+heart(g.id)+shareButton('juego-'+g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
  if(g.id==='canta')$('#framing').classList.add('sing')
  if(g.legacyOf)$('.description').insertAdjacentHTML('beforebegin','<a class="edition" href="'+link(byID.get(g.legacyOf))+'">Open the complete edition '+icon('right')+'</a>')
  if(g.id==='chronicles-ds')$('.description').insertAdjacentHTML('afterend','<a class="edition" href="#play/chronicles-ds-2">Try DS 2 · alternative visuals, 26 chapters '+icon('right')+'</a>')
@@ -427,11 +456,14 @@ window.addEventListener('online',()=>{if(section==='play'&&state.chat==='offline
 function route(){
  const hash=location.hash.slice(1).split('/'), old=section
  if(old==='discover'&&hash[0]==='play')histY=scrollY
+ movieOrigin=null
  if(modal.open)modal.close()
  dispose?.();dispose=null;endPreview()
  section=hash[0]||'discover';current=hash[1]||''
  if(section==='play'&&!byID.has(current))section='discover'
  if(!['community','discover','play','videos','prizes','library','series'].includes(section))section='discover'
+ const isVideo=section==='videos'&&(current==='luma'||byClip.has(current))
+ showAddress(section==='play'?'juego-'+current:section==='videos'?'videos':null,isVideo?'#videos':location.hash)
  if(section!=='play')social.join(null).catch(fail)
  document.body.className='page-'+section
  document.body.classList.remove('immersive')
@@ -453,12 +485,18 @@ function route(){
  else if(section==='prizes')prizes()
  else if(section==='community')forum()
  else discover()
+ if(isVideo)playerVideo(current)
  window.scrollTo({top:old==='play'&&section==='discover'?histY:0,behavior:'instant'})
 }
 document.addEventListener('click',async e=>{
  const target=e.target.closest('button,[data-video],a')
  if(!target)return
  if(resetting&&modal.contains(target))return
+ if(target.hasAttribute('data-share')){await share(target);return}
+ if(target.matches('a[href^="#"]')&&!e.defaultPrevented&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){
+   e.preventDefault()
+   if(location.hash!==target.hash)location.hash=target.hash
+ }
  if(blocked&&enabled&&target.dataset.action!=='sound'){blocked=false;updateSound()}
  const {action,video,save:id,filter:i,slide:n}=target.dataset
  if(target.matches('a[href^="#"]')&&modal.open)modal.close()

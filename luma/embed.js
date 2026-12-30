@@ -4,7 +4,7 @@ export function arcadeDocument(source,base){
  const social=new URL('./arcade-social.js?v=arc3',import.meta.url).href
  const imports={}
  for(const path of ['../../bloques/hola-platform/shared/social.js','../../bloques/games/firebase-shared.js']){
-   imports[new URL(path,location.href).href]=social
+   imports[new URL(path,import.meta.url).href]=social
  }
  const styles='<style>#site-sidebar,#site-top,.site-bg,header.top{display:none!important}.site-shell{display:block!important;max-width:none!important;min-height:0!important;margin:0!important;padding:8px!important}.site-main{margin:0!important;padding:0!important;min-width:0!important}.game-page{max-width:1050px;margin:0 auto}.game-hero h1{font-size:clamp(22px,3vw,36px)}body{padding-top:0!important}button{touch-action:manipulation}@media(max-width:540px){.piano{grid-template-columns:repeat(4,minmax(0,1fr))!important}.game-hero{flex-wrap:wrap!important}}</style>'
  return source.replace(/<script[^>]*src=["'][^"']*shared\/site\.js[^"']*["'][^>]*>\s*<\/script>/gi,'')
