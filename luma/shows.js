@@ -229,6 +229,12 @@ export const shows = [
         "episode": 1,
         "title": "El cascabel que perdió el compás",
         "seconds": 77
+      },
+      {
+        "season": 1,
+        "episode": 2,
+        "title": "La cinta que bailaba sola",
+        "seconds": 59
       }
     ]
   },
