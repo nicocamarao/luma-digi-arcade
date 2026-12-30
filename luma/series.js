@@ -1,4 +1,4 @@
-import {shows} from './shows.js?v=tv23'
+import {shows} from './shows.js?v=tv24'
 import {icon} from './icons.js'
 
 const pad = n => String(n).padStart(2,'0')

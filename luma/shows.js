@@ -71,6 +71,77 @@ export const shows = [
     ]
   },
   {
+    "slug": "magia",
+    "title": "La escuela de los cuatro vientos",
+    "label": "Aventuras y magia elemental",
+    "summary": "Dos magos roban los vientos que sostienen la escuela en el aire. Ni el director puede detenerlos. ¿Qué podrán hacer cuatro aprendices con fuego, agua, tierra y aire?",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 1,
+        "episode": 1,
+        "title": "Merendar en las nubes",
+        "seconds": 61
+      },
+      {
+        "season": 1,
+        "episode": 2,
+        "title": "El gallo que silbaba",
+        "seconds": 60
+      },
+      {
+        "season": 1,
+        "episode": 3,
+        "title": "Paraguas al revés",
+        "seconds": 61
+      },
+      {
+        "season": 1,
+        "episode": 4,
+        "title": "El último truco de Orbe",
+        "seconds": 60
+      },
+      {
+        "season": 1,
+        "episode": 5,
+        "title": "La gotera",
+        "seconds": 60
+      },
+      {
+        "season": 1,
+        "episode": 6,
+        "title": "Receta para una tormenta",
+        "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 7,
+        "title": "Una nota de más",
+        "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 8,
+        "title": "Que llueva para arriba",
+        "seconds": 60
+      },
+      {
+        "season": 1,
+        "episode": 9,
+        "title": "Cuatro vientos sueltos",
+        "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 10,
+        "title": "El examen del viernes",
+        "seconds": 60
+      }
+    ]
+  },
+  {
     "slug": "noel",
     "title": "La ruta de Noel",
     "label": "Aventura de Navidad",
