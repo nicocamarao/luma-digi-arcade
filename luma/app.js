@@ -12,7 +12,7 @@ import {track,objective} from './achievements.js?v=stairs1'
 const appBase=document.createElement('base')
 appBase.href=new URL('./',import.meta.url).href
 document.head.prepend(appBase)
-const clipURL=m=>'media/'+m+'.mp4'
+const clipURL=m=>'https://nicocamarao.github.io/luma-series/media/'+m+'.mp4'
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
 const main=$('main'),modal=$('dialog'),search=$('.search input'),state=social.state
 const byID=new Map(games.map(g=>[g.id,g])),byClip=new Map(clips.map(v=>[v.media,v]))
