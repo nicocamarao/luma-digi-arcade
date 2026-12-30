@@ -1,0 +1,63 @@
+/* Mochila de Sunset Drive */
+#sdBag13{position:absolute;z-index:8;bottom:calc(env(safe-area-inset-bottom) + clamp(10px,2.35vh,22px));left:50%;transform:translateX(-50%);color:#fffbef;font:700 12px/1.2 Sans,Arial,sans-serif}
+body:not(.play) #sdBag13,body:is(.dialog,.shot,.sdMatrixLive,.sdAtSea) #sdBag13,body:has(#sdSheet:not([hidden])) #sdBag13,#sdBag13[hidden],#sdBag13 [hidden]{display:none!important}
+#sdBagRow,#sdBagDrawer{border:1px solid #ffe5b545;border-radius:18px;background:linear-gradient(145deg,#271c30f5,#11172af2);box-shadow:0 6px 18px #11152747;backdrop-filter:blur(14px)}
+#sdBagRow{display:flex;padding:4px;gap:4px;align-items:stretch}
+#sdBag13 button{display:flex;align-items:center;gap:6px;min-height:41px;background:#ffffff0a;padding:5px 10px;border-radius:13px;justify-content:center;white-space:nowrap}
+#sdBag13 button:hover,#sdBag13 [aria-expanded=true]{background:#ffffff21}
+#sdBag13 svg{width:20px;height:20px}
+#sdBag13 b{border-radius:8px;padding:2px 5px;background:#0003;color:#fff9e4;font:700 12px Sans,Arial;line-height:1.25;font-variant-numeric:tabular-nums}
+#sdBagToggle svg{color:#ffb479}
+#sdBag13 #sdBanana13{color:#ffe28a;background:#ffbb501c}
+#sdBag13 #sdTurbo13{color:#123139;background:linear-gradient(130deg,#bcffdf,#61e3cf)}
+#sdBag13 #sdTurbo13 b{background:#102c3921;color:#123139}
+#sdBag13 #sdTurbo13.boosting{background:linear-gradient(112deg,#ffec9f,#ff9267);box-shadow:0 0 13px #ffc64774;color:#231828}
+#sdBag13 button.empty{opacity:.75}
+#sdBag13 button:active{transform:scale(.965)}
+#sdBagDrawer{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:9px;width:min(340px,94vw);text-align:left}
+#sdBagDrawer header{display:flex;align-items:center;justify-content:space-between;font-size:16px;margin:0 2px 6px 8px}
+#sdBagDrawer #sdBagClose{width:36px;min-height:35px;font:23px Arial}
+#sdBagScroll{overflow-y:auto;overscroll-behavior:contain;max-height:min(40vh,370px);display:grid;gap:5px;scrollbar-width:thin}
+#sdBagScroll,#sdBagScroll *{touch-action:pan-y}
+#sdBagScroll button{text-align:left;justify-content:start;padding:8px 12px;min-height:50px;gap:12px}
+#sdBagScroll button span{display:grid;gap:2px}
+#sdBagScroll b{margin-left:auto}
+#sdBagScroll strong{font-size:14px}
+#sdBagScroll small,#sdBagScroll p{color:#dddbea;font:12px/1.4 Sans,Arial}
+#sdBagScroll p{margin:4px 9px 9px}
+#sdBagScroll svg{width:27px;height:27px}
+body:has(#sdBag13:not([hidden])) #sdPaint:not([hidden]){bottom:calc(env(safe-area-inset-bottom) + 79px)}
+@media(max-width:1160px){
+ #sdBagRow #sdBagToggle span,#sdBagRow #sdBanana13 span{display:none}
+ #sdBagRow button{padding:5px 8px;gap:4px}
+}
+@media(min-width:851px) and (max-width:1120px) and (pointer:fine){
+ body:has(#sdBag13:not([hidden])) #hud #keys{max-width:31vw;flex-wrap:wrap}
+}
+@media(pointer:coarse),(max-width:850px){
+ #sdBag13{bottom:calc(7px + env(safe-area-inset-bottom))}
+ #sdBagRow{gap:2px;padding:3px}
+ #sdBagRow button{padding:4px 6px;min-height:38px}
+ #sdBagRow svg{width:18px;height:18px}
+ body:has(#sdBag13:not([hidden])) #hud:not(.foot) #speed{bottom:57px}
+ body:has(#sdBag13:not([hidden])) :is(#sdPeople,#sdTaxi,#sdDive):not([hidden]){bottom:max(17.5%,65px)}
+}
+@media(max-width:620px) and (orientation:landscape){
+ #sdBagRow #sdTurbo13 span{display:none}
+ #sdBagRow button{padding:4px;gap:1px}
+ #sdBag13{left:47%}
+}
+@media(max-width:535px),(max-width:850px) and (orientation:portrait){
+ #sdBagRow #sdBagToggle span,#sdBagRow #sdBanana13 span,#sdBagRow #sdTurbo13 span{display:block}
+ #sdBag13{left:50%}
+ body.play:has(#sdBag13:not([hidden])) #hud.safe{bottom:calc(57px + env(safe-area-inset-bottom))}
+ body.play:has(#sdBag13:not([hidden])) #hud:not(.foot) #speed{bottom:clamp(160px,42vmin,210px)}
+ body.play:has(#sdBag13:not([hidden])) #sdPaint:not([hidden]){bottom:calc(61px + env(safe-area-inset-bottom));left:50%}
+ body.play:has(#sdBag13:not([hidden])) :is(#sdPeople,#sdTaxi,#sdDive):not([hidden]){bottom:calc(64px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){#sdBagRow #sdBanana13 span{display:none}}
+#sdBagScroll button[data-vehicle] b{font:22px/1 Sans;padding:0 6px;color:#ffdda2;background:none}
+@media(min-width:760px){#sdBagRow #sdBagToggle span{display:block}}
+@media(min-width:851px) and (max-width:1120px) and (pointer:fine){
+ body:has(#sdBag13:not([hidden])) #hud #keys{font-size:clamp(9px,.96vw,11px);gap:.45em;max-width:32vw}
+}

@@ -4,7 +4,7 @@
 // Express 2: https://ubesur.com.uy/locales.php. Precios, personal y salones de ficción.
 function makeSunsetMarkets(S){
  'use strict'
- const {T,actor,actorPose,block,sign,art,state,point,dist,dz,near,effect,crime,award,say,toast,fmt}=S
+ const {T,actor,actorPose,block,sign,art,state,point,dist,dz,near,effect,crime,award,say,toast,fmt,items13,tumbar,isBanana}=S
  const {min,max,sin,cos,atan2,hypot,PI}=Math
  const clerk=actor('clerk',0),tag=new T.Group()
  sign(tag,'DUEÑO',0,0,0,1.38,.35,'#912839','#fff4d5')
@@ -93,6 +93,10 @@ function makeSunsetMarkets(S){
    if(!out||n.zone!==zone||w.ended||w.arrest||w.bus||w.flying||trip||len>34||(n.age+=dt)>25){reset();return}
    n.cool-=dt;n.punch=max(0,n.punch-dt*2.82);n.hurt=max(0,n.hurt-dt*2.6)
    if(n.down){n.down-=dt*.45;if(n.down<=0)reset();return}
+   if(!n.slip&&isBanana(n.x,n.z)){
+     n.slip=1;n.punch=0;n.cool=1.32;effect('swish')
+   }
+   if(n.slip>0){n.slip=max(0,n.slip-dt);n.speed=0;return}
    n.yaw=atan2(p.x-n.x,-dz(n,p))
    const reach=w.car?3:1.12,v=min(max(0,len-reach),dt*4.88)
    n.speed=0
@@ -103,14 +107,14 @@ function makeSunsetMarkets(S){
      n.phase+=min(v,n.speed*dt)*2.85
      n.x=q.x;n.z=q.z
    }
-   if(len<1.56&&!w.car&&!w.boarding&&!w.entryGrace&&!w.jumpH&&!n.hurt&&n.cool<=0){
+   if(len<1.56&&!w.car&&!w.boarding&&!w.knock13&&!w.helping&&!w.entryGrace&&!w.jumpH&&!n.hurt&&n.cool<=0){
      n.cool=1.82;n.punch=1;w.health=max(0,w.health-6);w.player.hurt=1;w.flash=.32;w.shake=.13;w.fight=2
      effect('hit')
-     if(!w.health)w.ended='down'
+     if(!w.health)w.ended='down';else tumbar()
    }
  }
  function hit(){
-   if(!angry||angry.down||dist(angry,point())>2.13)return false
+   if(!angry||angry.down||angry.slip||dist(angry,point())>2.13)return false
    const {w}=state(),p=point(),n=angry
    if(w.player.cool>0||w.player.punch>.08)return true
    w.yaw=w.player.yaw=atan2(n.x-p.x,-dz(p,n));w.player.swing=.38;w.player.punch=1;w.player.cool=.39
@@ -123,9 +127,10 @@ function makeSunsetMarkets(S){
    if(!angry)return
    const {w,zone,out}=state()
    if(!out||angry.zone!==zone)return reset()
-   actorPose(s,clerk,angry)
+   const t=angry.slip||0
+   actorPose(s,clerk,t?{...angry,down:min(1,4*(1-t),3*t)}:angry)
    if(tag.parent!==s)s.add(tag)
-   tag.visible=!angry.down;tag.position.copy(clerk.position);tag.position.y+=2.14+.055*sin(4*w.t);tag.quaternion.copy(S.camera.quaternion)
+   tag.visible=!angry.down&&!t;tag.position.copy(clerk.position);tag.position.y+=2.14+.055*sin(4*w.t);tag.quaternion.copy(S.camera.quaternion)
  }
  function build(A,V){
    reset()
@@ -146,22 +151,25 @@ function makeSunsetMarkets(S){
      const {w}=state(),sum=total(),count=cart.length
      if(!count)return
      if(w.cash<sum){toast('Te faltan '+fmt(sum-w.cash)+' · Podés devolver productos');return}
-     cart.length=0;paid=true
+     const purchases=cart.splice(0);paid=true
      A.money(-sum)
-     if(!give)w.health=min(100,w.health+count*4)
+     if(!give)items13.receive(purchases)
      award('compra')
      if(give)award('canasta')
      say('Caja',give?'¡Gracias! La canasta va al comedor del barrio.':'¡Gracias por tu compra! Ya podés salir.')
      effect('chime')
+     if(!give)toast('Compra guardada · Abrí Ítems para usarla',2.5)
    }
+   const extras=()=>items13.catalog(A)
    function checkout(){
-     if(!cart.length)return toast('La canasta está vacía · Acercate a una góndola')
+     if(!cart.length)return extras()
      const {w}=state(),sum=total(),missing=sum>w.cash
      const groups=[...new Set(cart)]
      const summary=groups.map(p=>cart.filter(q=>p===q).length+' × '+p.name).join(' · ')
      A.choose('Caja  /  '+fmt(sum),[
        {label:missing?'Te faltan '+fmt(sum-w.cash):'Pagar  '+fmt(sum),hint:summary+'   /   Tenés '+fmt(w.cash),action:()=>pay(false)},
        ...missing?[]:[{label:'Pagar y donar al comedor',hint:'Doná toda la compra · '+fmt(sum),action:()=>pay(true)}],
+       {label:'Vehículos, turbo y bananas',hint:'Compra directa · La canasta se paga aparte',action:extras},
        {label:'Seguir comprando',action(){}},
        ...groups.map(item=>({label:'Devolver 1 × '+item.name,hint:'Descontar '+fmt(item.price),action(){
          const i=cart.indexOf(item);if(i<0)return
@@ -318,8 +326,48 @@ function makeSunsetMarkets(S){
    }
    box(base,1.99,.011,6.72,1.09,.014,3.61)
    for(let j=0;j<3;j++)for(let s of [-1,1])box(accent,1.99+s*.12,.028,5.59+j*.54,.356,.016,.075,0,-s*.64)
-   const counter=spot('caja','Pasar por caja',1.985,cz+.28,checkout)
+   const counter=spot('caja','Caja · Vehículos y extras',1.985,cz+.28,checkout)
    counter.radius=1.96
+   // Isla promocional en el acceso, con autos a escala y extras de venta directa.
+   const sx=-3.58,sz=6.62
+   solid(sx,sz,3.28,1.35);stock.push([sx,sz,3.28,1.35])
+   box(base,sx,.41,sz,3.25,.82,1.32)
+   box(wood,sx,.86,sz,3.34,.09,1.39)
+   for(const s of [-1,1]){
+     box(ink,sx+s*1.49,1.78,sz,.055,1.8,.055)
+     neon(accent,sx,.74,sz+s*.675,3.23,.043,.031)
+   }
+   box(ink,sx,2.58,sz,3.43,.79,.22)
+   label('AUTOS · BICIS · MONOPATINES',sx,2.74,sz+.122,3.21,.35,'#fff2d6')
+   label('TURBO + BANANAS',sx,2.41,sz+.122,2.27,.28,'#a6ffe5')
+   label('VEHÍCULOS Y EXTRAS',sx,2.6,sz-.122,3.06,.43,'#fff2d6',PI)
+   for(const side of [-1,1])label('VENTA DIRECTA',sx,.43,sz+side*.67,2.46,.4,'#fff5cd',side<0?PI:0)
+   for(const [i,c] of [0xec4337,0x1885db].entries()){
+     const x=sx-.82,z=sz+.296-i*.596
+     box(c,x,1.087,z,1.05,.18,.423)
+     box(ink,x-.057,1.22,z,.55,.147,.379)
+     box(c,x-.066,1.294,z,.52,.047,.384)
+     for(const s of [-1,1]){
+       box(c,x-.025,1.213,z+s*.2,.036,.17,.021)
+       neon(white,x+.53,1.114,z+s*.13,.015,.047,.102)
+       for(const ss of [-1,1]){
+         shape(vial,ink,x+ss*.334,1.01,z+s*.213,.1,.066,.1,PI/2)
+         shape(vial,white,x+ss*.334,1.01,z+s*.253,.061,.019,.061,PI/2)
+       }
+     }
+   }
+   for(let j=0;j<6;j++){
+     const x=sx+.32+(j%2)*.25,z=sz-.36+.34*Math.floor(j/2)
+     shape(vial,ink,x,1.156,z,.104,.5,.104)
+     shape(vial,0x61e3cf,x,1.14,z,.106,.285,.106)
+     shape(vial,0xffc96e,x,1.43,z,.073,.065,.073)
+   }
+   for(let j=0;j<6;j++)for(let k=-2;k<=2;k++){
+     const x=sx+1.047+k*.105,y=.965+k*k*.022,z=sz-.441+j*.179
+     shape(ball,0xffd64a,x,y,z,.109,.059,.057,0,0,k*.33)
+   }
+   spot('extras','Comprar vehículos y extras',sx,sz+1.22,extras).radius=1.83
+   spot('extras','Comprar vehículos y extras',sx,sz-1.22,extras).radius=1.83
    npcs.push({x:-6.8,z:4.48,yaw:1.2},{x:6.74,z:-2.1,yaw:1.38})
    scene.add(clerk)
    // La canasta sigue la mano y muestra los paquetes elegidos.
@@ -331,6 +379,7 @@ function makeSunsetMarkets(S){
    for(let i=0;i<6;i++)basketContents.push(mesh(new T.BoxGeometry(.082,.14,.104),white,(i%2-.5)*.159,.13,(Math.floor(i/2)-1)*.127,basket))
    motions.push(()=>{
      A.pose(clerk,{x:cx+1.22,z:cz+.47,yaw:-PI/2+.17*sin(A.time())})
+     counter.label=cart.length?'Pagar en caja · '+fmt(total()):'Caja · Vehículos y extras'
      basket.visible=cart.length>0
      if(!basket.visible)return
      const hand=hero.children[0]?.skeleton?.bones?.[16]
@@ -390,7 +439,9 @@ function makeSunsetMarkets(S){
    function leaveMarket(){
      clerk.removeFromParent()
      if(!cart.length)return
-     const count=cart.length;cart.length=0;chase(door,count)
+     const stolen=cart.splice(0)
+     items13.receive(stolen)
+     chase(door,stolen.length)
    }
    return {marketRoute,drawMap,leaveMarket,camera:cameraView,unpaid:()=>!!cart.length,
      basketLabel:()=>cart.length?'Canasta '+cart.length+' / 12 · '+fmt(total()):paid?'Compra paga':door.name}

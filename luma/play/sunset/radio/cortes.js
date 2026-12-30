@@ -58,4 +58,5 @@ const cortesFM = {"ladron": ["voces", 0.1, 1.9011],
   "fm_punta": ["boletines", 119.0106, 4.9847],
   "fm_sail": ["boletines", 124.1353, 4.1436],
   "fm_cruise": ["boletines", 128.4189, 4.603],
-  "fm_yacht": ["boletines", 133.162, 4.3148]}
+  "fm_yacht": ["boletines", 133.162, 4.3148],
+  "choque": ["calle", 0.1, 1.8309], "lata": ["calle", 2.0709, 3.1086], "graciasRolo": ["calle", 5.3195, 3.3446]}

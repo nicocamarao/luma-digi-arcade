@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), T=THREE,pi=Math.PI,tau=pi*2,
 mix=(a,b,t)=>a+(b-a)*t,vec=(...a)=>new T.Vector3(...a),mod=(x,n)=>((x%n)+n)%n,
 canvas=$('world'),body=document.body,touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
 let seed=178350,rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-const m=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0))),{}).exports;
+const m=Motor13.transmision(new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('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'),c=>c.charCodeAt(0))),{}).exports);
 m.reset()
 const L=3200, N=3200, xs=[0], zs=[0],angle=s=>{let t=s*tau/L;return -t+.36*sin(t*3)+.10*sin(6*t)}
 for(let i=1;i<=N;i++){
@@ -291,7 +291,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   cooldown=.49;w.shake=.22+severity*.74;w.flash=.24+severity*.54;w.car.damage=min(100,w.car.damage+round(3+severity*28+(force>39?7:0)))
   const p=road(at.s-ns*.95,at.x-nx*.95)
   w.impact={id:++eventId,side,severity,x:p.x,z:p.z,nx:nx*cos(p.a)+ns*sin(p.a),nz:nx*sin(p.a)-ns*cos(p.a),building:['wall','shop','stone'].includes(material)}
-  sfx('crash',severity)
+  sfx('crash',severity,w.impact)
   if(!race){
    hits++;incident=24
    if(hits>=2||force>32)heat(force>32?32:23,'Choques denunciados')
@@ -308,7 +308,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   let f=w.car
   const v=m.getV(),inAir=airTime>0||!!w.airMove
   let steering=w.locked||w.arrest||inAir?0:u.turn,pedal=w.locked||w.arrest||inAir||f.damage>=100?0:u.pedal
-  m.step(dt,pedal,steering,u.hand&&!inAir?1:0,angle(w.s+.5)-angle(w.s-.5),max(14,63-f.damage*.31))
+  m.step(dt,pedal,steering,u.hand&&!inAir?1:0,angle(w.s+.5)-angle(w.s-.5),w.turbo13>0&&!inAir&&f.damage<100?Motor13.top:max(14,63-f.damage*.31))
   let x=m.getX()+driftX*dt,s=m.getS()+driftS*dt,yaw=m.getYaw()+rotVel*dt,speed=m.getV()
   let changed=abs(driftX)+abs(driftS)+abs(rotVel)>.05
   driftX*=exp(-dt*(inAir?.84:3.35));driftS*=exp(-dt*(inAir?.84:3.35));rotVel*=exp(-dt*4.4)
@@ -417,7 +417,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
     else a.s+=cos(a.yaw)*dt*4.6
     continue
    }
-   if(a.kind==='woman'&&!w.car&&!w.taxi&&!w.arrest&&d<11.7&&w.romanceDelay<=0&&!w.wanted&&w.x< -8.3&&w.x> -15.5&&w.fight<=0){
+   if(a.kind==='woman'&&!w.cycleKind&&!w.salto13&&!w.car&&!w.taxi&&!w.arrest&&d<11.7&&w.romanceDelay<=0&&!w.wanted&&w.x< -8.3&&w.x> -15.5&&w.fight<=0){
     seek(a,player,1.33,dt,.78)
     if(d<.91&&player.speed<4&&player.swing===0){
       w.kissTime=1.85;player.yaw=direction(player,a);a.yaw=direction(a,player)
@@ -596,7 +596,7 @@ function createWorld(paint,race=false,sfx=()=>{}){
   for(let i=0;i<n;i++){
    w.locked=max(0,w.locked-h);doorTime=max(0,doorTime-h);interactLock=max(0,interactLock-h);sick=max(0,sick-h);cooldown=max(0,cooldown-h);noThreat+=h
    if(!race||w.moving)updateTraffic(h,list)
-   if(!w.autoDrive&&!(w.flying&&w.car?.wings)){if(w.car)drive(h,u,list);else if(!w.arrest)walk(h,u,list)}
+   if(!w.salto13&&!w.autoDrive&&!(w.flying&&w.car?.wings)){if(w.car)drive(h,u,list);else if(!w.arrest)walk(h,u,list)}
    if(w.ended)break
    if(race&&w.s>=L){w.ended='finish';break}
   }
@@ -3625,6 +3625,11 @@ function viewCamera(st){
    if(portrait){field+=min(26,(1/camera.aspect-1)*32);if(mode!==2)d+=1.1}
    if(st.lift){y+=st.lift*.39;h+=st.lift*.31;field+=min(8,st.lift*4)}
  }
+ if(st.salto13&&car&&!st.airMove){
+   h=2.9+st.lift*1.31;y=.75+st.lift;lead=4.4;d=(portrait?8.8:7.5)+.39*st.lift;field=portrait?73:57
+ }else if(st.turbo13>0&&car&&!st.airMove&&!st.flying){
+   field+=clamp((vel-27)*.24,0,12)
+ }
  if(st.airMove){
    const a=st.airMove,k=a.zoom
    h=2.67+st.lift+(a.boost?.31*st.lift:0)-.69*k
@@ -3634,7 +3639,7 @@ function viewCamera(st){
  }
  if(st.flying&&st.car?.wings){d=portrait?13:10.4;h=st.lift+5.7;y=st.lift+.6;lead=6;field=portrait?76:59}
  const viewYaw=(car&&mode===2?heading:smYaw)+(st.airMove?.orbit||0)
- if(!inside&&!(st.flying&&st.car?.wings)&&d>0){
+ if(!inside&&!st.salto13&&!(st.flying&&st.car?.wings)&&d>0){
    const gap=wallAvoid(s,x,viewYaw,d)
    if(gap<d-.2){
     if(!car){let pc=1-gap/d;y+=.47*pc;h-=pc*.5;lead*=.5;field+=pc*18;side*=.31;d=gap}
@@ -3656,6 +3661,7 @@ function draw3(st){
  const {x,s,t,dt}=st
  updateShop(st);people(st);viewCamera(st);if(!st.race)story.islandView(st)
  if(st.inside){renderer.render(indoor,camera);return}
+ Motor13.dibujar(st,scene,road)
  updateCars(st);updateCity(s);updateTrees(s);updateCross(s);street(s)
  fill.position.copy(look(s-4,x-2,4));fill.target.position.copy(look(s,x,.8))
  sun.target.position.copy(look(s+cos(smYaw)*9,x+sin(smYaw)*9,.25));sun.position.copy(lightDir).multiplyScalar(98).add(sun.target.position)
@@ -3665,7 +3671,7 @@ function draw3(st){
  reflect();renderer.render(scene,camera)
 }
 
-const story=makeStory({mezcla,output:()=>fxOut,audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandUnderside:underside,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush(true)}else resume()}})
+const story=makeStory({scenery,mezcla,output:()=>fxOut,audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandUnderside:underside,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush(true)}else resume()}})
 return {draw:st=>st.race?draw3(st):story.draw(st),resize:size3,story}
 }
 const ccanvas=$('coverArt'), g=ccanvas.getContext('2d'), image=src=>new Promise((ok,no)=>{let img=new Image();img.onload=()=>ok(img);img.onerror=no;img.src=src})
@@ -3806,7 +3812,7 @@ function noiseFx(f,d,v,rate=.7){
  n.buffer=a;band.type='bandpass';band.frequency.value=f;band.Q.value=rate;volume.gain.setValueAtTime(v,t);volume.gain.exponentialRampToValueAtTime(.0001,t+d)
  n.connect(band);band.connect(volume);volume.connect(fxOut);n.start(t)
 }
-function effect(type,severity){
+function effect(type,severity,contact13){
  switch(type){
   case 'step':noiseFx(434,.2,.19);note(121,38,.115,.101);break
   case 'swish':noiseFx(1040,.32,.57,.82);noiseFx(315,.24,.38);break
@@ -3816,6 +3822,8 @@ function effect(type,severity){
     else{noiseFx(690,.28,1.02);noiseFx(1750,.14,.59);note(205,47,.26,.78,'triangle')}
     break
   case 'crash':
+    Motor13.marcar(game?.w,severity,contact13)
+    if(mezcla.choque?.(severity)){note(128,43,.26,.18,'triangle');break}
     impact();noiseFx(560,.6,.92);note(147,22,.57,.88,'triangle')
     for(let i=0;i<15;i++)note(490+Math.random()*2860,1390+Math.random()*2500,.33,.065,'sine',i*.033)
     break
@@ -4110,10 +4118,12 @@ function updateHUD(w){
 }
 function tick(now){
  if(state!=='drive')return
- const dt=min(.16,max(0,(now-lastTime)/1000));lastTime=now
+ const elapsed=max(0,(now-lastTime)/1000),dt=min(.16,elapsed);lastTime=now
  const gas=held.has('gas')||key('ArrowUp','KeyW'),br=held.has('brake')||key('ArrowDown','KeyS')
  const u={turn:clamp(ax+Number(key('KeyD','ArrowRight'))-Number(key('KeyA','ArrowLeft')),-1,1),pedal:br?-1:gas?1:ay,hand:held.has('hand')||key('Space'),run:held.has('run')||key('ShiftLeft','ShiftRight')}
  let w=game.w
+ // El reloj del turbo no hereda el factor de la cámara lenta ni la ruta ×5.
+ if(w.turbo13>0)w.turbo13=max(0,w.turbo13-elapsed)
  if(w.car&&!swiping){w.view=shortest(w.view)*exp(-dt*5.6);w.tilt*=exp(-dt*5.6)}
  try{
   w=w.race?game.advance(dt,u):renderer3D.story.step(dt,u);let rpm=updateHUD(w)

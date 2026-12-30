@@ -73,13 +73,13 @@ function agregarMillan(network){
 
 // Adaptación del cycle(kind) de Montevideo con Kiri. La marcha de Sunset
 // es hacia -Z. Se comparten las mallas, pero cada ejemplar gira por separado.
-function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast,effect,service,state}){
+function crearMovilidad({G,actorPose,local,denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast,effect,service,state}){
  const {PI,sin,cos,atan2,acos,hypot,abs,min,max,ceil,floor,round}=Math
  const clamp=(n,a,b)=>min(b,max(a,n)),wrap=n=>atan2(sin(n),cos(n))
  const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z)
  const D=SunsetDriver,pool=[],parked=[],models=[]
  const names=['','bicicleta','monopatín']
- let riding=null,spawnIn=0,seed=1708,map=null
+ let riding=null,activeZone=null,spawnIn=0,seed=1708,map=null
  function random(){return (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296}
  function model(kind){
    if(models[kind])return models[kind].clone()
@@ -174,7 +174,7 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
    for(const c of pool)hide(c)
    for(const c of parked)c.obj.removeFromParent()
    riding?.obj.removeFromParent()
-   parked.length=0;riding=null;seed=1708;spawnIn=0
+   parked.length=0;riding=null;activeZone=null;seed=1708;spawnIn=0
    const w=state().w
    if(w)w.cycleKind=0
  }
@@ -290,13 +290,98 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
      for(const e of map.cells.get(i*1000+j)||[])choices.add(e)
    return [...choices].map(e=>[e,distance(e.at(e.project(p.x,p.z)),p)]).filter(r=>r[1]<102).sort((a,b)=>a[1]-b[1]).map(r=>r[0])
  }
- const valid=({w,zone,room,blocked,trip,flight})=>zone==='C'&&!blocked&&!room&&!trip&&!flight&&!w.car&&!w.arrest&&!w.ended&&!w.inside&&!w.bus&&!w.helping&&!w.boarding&&!w.swimming&&!w.inRide&&!w.airMove
+ // En la rambla se guardan (x,-s), nunca coordenadas del mundo curvado.
+ // El jugador y los peatones comparten la misma prueba contra postes y muros.
+ function resolve(s,x,z,r){
+   if(s.zone!=='R')return s.area.resolve(x,z,r)
+   G.scenery(x,-z,r,(nx,ns,d)=>{x+=nx*d;z-=ns*d})
+   return {x,z}
+ }
+ function traffic(s,p,range){
+   return D.nearby(p,s.zone==='R',s.zone==='R'?[s.w.traffic,s.w.police,service()?.vehicles()]:[s.area.cars,service()?.vehicles()],null,range)
+ }
+ const valid=({w,zone,room,blocked,trip,flight})=>(zone==='C'||zone==='R')&&!w.kissTime&&!blocked&&!room&&!trip&&!flight&&!w.car&&!w.arrest&&!w.ended&&!w.inside&&!w.bus&&!w.helping&&!w.boarding&&!w.swimming&&!w.inRide&&!w.airMove
+ function promenade(c,s,p,boxes,initial){
+   // Dos rodados vienen hacia el jugador desde la primera vista. En
+   // adelante circulan grupos espaciados en ambas veredas y Av. del Parque.
+   const rear=p.x< -31
+   const curb=rear?-39.25:-9.04,side=rear?-57.32:10.12
+   const lanes=[curb-1.74,curb,curb,side,curb-1.74,side+1,curb-1.74,curb]
+   if(rear)for(const i of [0,4,6])lanes[i]=curb+1.9
+   const intro=initial&&!rear&&Math.abs(p.x+11.78)<1.3&&Math.abs(G.nearS(p.z))<1
+   const offsets=intro?[2.18,5.04,34,-16,51,28,-24,70]:[9,15,40,-14,56,33,-32,80]
+   const dir=[-1,-1,-1,1,-1,1,1,-1][c.id],lane=lanes[c.id]
+   for(let j=0;j<12;j++){
+     const gap=initial?offsets[c.id]:dir*(-58-36*random())
+     const z=p.z-gap-(initial?j*2.25:0)
+     const q=resolve(s,lane,z,.44)
+     const yaw=dir<0?PI:0
+     if(hypot(lane-q.x,z-q.z)>.1||!open({...q,yaw},boxes)||pool.some(a=>a.live&&distance(q,a)<2.72))continue
+     const start=intro&&c.id<2
+     Object.assign(c,q,{dir,lane,yaw,live:true,base:c.kind===1?4.25:3.55,speed:start?.83:2.72,lean:0,braked:0,wait:start?6.7:0})
+     return
+   }
+ }
+ function roll(c,dt,p,s,boxes){
+   if(c.aside>0){
+     c.aside+=dt
+     if(c.aside>5.5||distance(p,c)>55){hide(c);return}
+     if(c.aside>.55){
+       const q=resolve(s,c.x+dt*1.79*sin(c.yaw),c.z-dt*1.79*cos(c.yaw),.32)
+       c.x=q.x;c.z=q.z
+     }
+     return
+   }
+   if(!c.live)return
+   const r=distance(c,p)
+   if(r>103){hide(c);return}
+   c.wait=max(0,c.wait-dt)
+   const ahead=(c.z-p.z)*c.dir>-.54,close=r<(s.w.car?3.7:1.65)
+   const target=ahead&&close?0:c.wait>0?.72:r<4.6&&!s.w.car?1.6:c.base
+   c.speed+=clamp(target-c.speed,-dt*11,dt*3.7)
+   const ds=c.speed*dt
+   if(!ds)return
+   const z=c.z-c.dir*ds,yaw=c.dir<0?PI:0
+   let aim=c.lane
+   // Mantener la distancia del cantero y abrirse antes de pasar los postes.
+   for(const lead of [0,.66,1.31,2.03,2.68]){
+     const look=z-lead*c.dir,probe=resolve(s,c.lane,look,.54)
+     if(hypot(probe.x-c.lane,probe.z-look)>.02)aim=c.lane+(c.lane===-9.04?-1:1)*.87
+   }
+   for(const lane of [aim,c.lane,c.lane-.76,c.lane+.76]){
+     const x=c.x+clamp(lane-c.x,-.75*ds,.75*ds)
+     const q=resolve(s,x,z,.405)
+     if(hypot(x-q.x,z-q.z)>.08||!open({x,z,yaw},boxes))continue
+     if(pool.some(o=>o!==c&&o.live&&distance(q,o)<1.51&&distance(q,o)<distance(c,o)))continue
+     if(close&&distance(q,p)<r)continue
+     c.yaw+=clamp(wrap(yaw-c.yaw+c.dir*clamp((c.x-lane)*.46,-.32,.32)),-dt*3.3,dt*3.3)
+     c.x=x;c.z=z;c.rolling+=ds;c.phase+=ds*1.6;c.braked=0
+     return
+   }
+   c.speed=0;c.braked+=dt
+   if(c.braked>2.8&&r>4.6){c.dir*=-1;c.braked=0}
+ }
  function step(dt){
    const s=state(),{w,area,zone,room,flight}=s,p=point()
    if(riding&&(!valid(s)||s.autoOn))leave(true)
-   if(zone!=='C'||room||flight?.h>60)return
+   if(!['R','C'].includes(zone)||room||w.inside||flight?.h>60)return
    if(!pool.length)for(let i=0;i<8;i++)pool.push(unit(1+i%2,i))
-   const boxes=D.nearby(p,false,[area.cars,service()?.vehicles()],null,121)
+   if(zone!==activeZone){
+     for(const c of pool)hide(c)
+     activeZone=zone;spawnIn=0
+   }
+   if(riding)Object.assign(riding,p,{zone,yaw:w.yaw})
+   const boxes=traffic(s,p,121)
+   if(zone==='R'){
+     for(const c of pool)roll(c,dt,p,s,boxes)
+     spawnIn-=dt
+     const initial=!pool.some(c=>c.live)
+     if(spawnIn<=0||initial){
+       for(const c of pool)if(!c.live&&!c.aside)promenade(c,s,p,boxes,initial)
+       spawnIn=.72
+     }
+     return
+   }
    for(const c of pool)tickNPC(c,dt,p,area,boxes,w)
    spawnIn-=dt
    if(spawnIn<=0||!pool.some(c=>c.live)){
@@ -304,7 +389,29 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
      if(edges.length)for(const c of pool)if(!c.live&&!c.aside)spawn(c,area,p,edges,boxes,initial)
      spawnIn=.94
    }
-   if(riding)Object.assign(riding,p,{yaw:w.yaw})
+ }
+ // El vehículo propio es invocable sin duplicarse. Uno robado sigue
+ // perteneciendo a la partida actual y queda estacionado al bajarse.
+ function entregar(kind){
+   const s=state(),{w,zone}=s
+   if(!valid(s)||riding||w.jumpH>.03||s.autoOn)return false
+   const k=Number(kind)===1||['bici','bike','bicicleta'].includes(kind)?1:
+           Number(kind)===2||['mono','scooter','monopatín','monopatin'].includes(kind)?2:0
+   if(!k)return false
+   const p=point(),boxes=traffic(s,p,10)
+   const own=parked.find(c=>c.own&&c.kind===k)
+   for(const ang of [.82,-.82,0,1.57,-1.57,2.5,-2.5,PI]){
+     const yaw=w.view,x=p.x+sin(yaw+ang)*1.66,z=p.z-cos(yaw+ang)*1.66
+     const q=resolve(s,x,z,.72)
+     if(distance(p,q)<1.18||distance(p,q)>1.9||!open({...q,yaw},boxes))continue
+     if(pool.some(a=>a.live&&distance(q,a)<1.43)||parked.some(a=>a!==own&&a.zone===zone&&distance(q,a)<1.3))continue
+     const c=own||{kind:k,obj:model(k),own:true,phase:0,rolling:0,speed:0,lean:0}
+     Object.assign(c,q,{zone,yaw})
+     if(!own)parked.push(c)
+     toast('Tu '+names[k]+' está a tu lado · E para subir')
+     return true
+   }
+   return false
  }
  function mount(c){
    const s=state(),{w,area}=s
@@ -315,9 +422,9 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
    if(stolen){
      // La persona queda a pie. La unidad robada mantiene sus ruedas,
      // velocidad y dirección aunque la persona se aleje.
-     riding={kind:c.kind,obj:c.obj,x:c.x,z:c.z,yaw:c.yaw,phase:c.phase,rolling:c.rolling,speed:0,lean:0}
+     riding={zone:s.zone,kind:c.kind,obj:c.obj,x:c.x,z:c.z,yaw:c.yaw,phase:c.phase,rolling:c.rolling,speed:0,lean:0}
      c.obj=model(c.kind);c.live=false;c.aside=.01
-     const q=area.resolve(c.x+cos(c.yaw)*.89,c.z+sin(c.yaw)*.89,.38)
+     const q=resolve(s,c.x+cos(c.yaw)*.89,c.z+sin(c.yaw)*.89,.38)
      c.x=q.x;c.z=q.z;c.yaw-=PI*.068
      crime(24)
      denuncia(c.kind===1?'Ciclista':'En monopatín')
@@ -329,18 +436,18 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
    w.cycleKind=riding.kind
    moveTo(riding,riding.yaw);w.view=riding.yaw;w.player.speed=0
    effect(stolen?'alarm':'door')
-   toast((stolen?'Robo · +1 infracción':'Volviste a subir')+'   /   '+(w.cycleKind===1?'Bicicleta':'Monopatín')+'   ·   Shift o Acelerar',2.75)
+   toast((stolen?'Robo · +1 infracción':'Subiste')+'   /   '+(w.cycleKind===1?'Bicicleta':'Monopatín')+'   ·   Shift o Acelerar',2.75)
  }
  function leave(passive=false){
    if(!riding)return
-   const {w,area}=state(),c=riding
+   const s=state(),{w}=s,c=riding
    riding=null;w.cycleKind=0;w.player.speed=0
    c.speed=c.lean=0;parked.push(c)
-   if(parked.length>5)parked.shift().obj.removeFromParent()
+   if(parked.length>7)parked.splice(parked.findIndex(a=>!a.own),1)[0].obj.removeFromParent()
    if(passive)return
-   const nearby=D.nearby(c,false,[area.cars,service()?.vehicles()],null,12)
+   const nearby=traffic(s,c,12)
    for(const side of [1,-1]){
-     const q=area.resolve(c.x+cos(c.yaw)*side*1.19,c.z+sin(c.yaw)*side*1.19,.42)
+     const q=resolve(s,c.x+cos(c.yaw)*side*1.19,c.z+sin(c.yaw)*side*1.19,.42)
      if(distance(c,q)<.88||distance(c,q)>1.26||!open({...q,yaw:c.yaw},nearby))continue
      moveTo(q,c.yaw);break
    }
@@ -355,8 +462,8 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
      offer(point(),1,w.button,()=>leave(),50)
      return true
    }
-   for(const c of parked)offer(c,2.13,'Subir · '+names[c.kind],()=>mount(c),3)
-   for(const c of pool)if(c.live)offer(c,3.36,'Robar '+names[c.kind],()=>mount(c),7)
+   for(const c of parked)if(c.zone===s.zone)offer(c,2.13,'Subir · '+names[c.kind],()=>mount(c),c.own?14:8)
+   for(const c of pool)if(c.live&&activeZone===s.zone)offer(c,3.36,'Robar '+names[c.kind],()=>mount(c),7)
    return false
  }
  function drive(dt,u){
@@ -364,6 +471,7 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
    const s=state(),{w,area}=s
    if(!valid(s)){leave(true);return false}
    const c=riding,start=point(),bike=c.kind===1
+   if(w.salto13){Object.assign(c,start,{yaw:w.yaw});return true}
    const mag=min(1,hypot(u.turn,u.pedal))
    const aim=mag>.08?atan2(u.turn,u.pedal)+w.view:w.yaw
    const angle=wrap(aim-w.yaw)
@@ -373,17 +481,18 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
    const yaw=w.yaw+clamp(angle,-dt*turn,dt*turn)
    c.lean+=(clamp(-angle*c.speed*.058,-.326,.326)-c.lean)*min(1,dt*7)
    const moving=c.speed*dt,n=max(1,ceil(moving/.26))
-   const boxes=D.nearby(start,false,[area.cars,service()?.vehicles()],null,12+moving)
+   const boxes=traffic(s,start,12+moving)
+   const people=s.zone==='R'?w.npcs.filter(a=>!a.beach&&abs(G.nearS(a.s-w.s))<7).map(a=>({x:a.x,z:start.z+G.nearS(-a.s-start.z),recruited:a.recruited,down:a.down})):area.npcs
    let p=start
    for(let i=0;i<n;i++){
      const x=p.x+sin(yaw)*moving/n,z=p.z-cos(yaw)*moving/n
-     const q=area.resolve(x,z,.74)
+     const q=resolve(s,x,z,.55)
      if(distance(p,q)>moving/n+.12){c.speed=0;break}
-     if(w.jumpH<.4){
+     if((w.jumpH||0)<.4){
        const body=D.box(q.x,q.z,yaw,.736,bike?1.87:1.27)
        const prev=D.box(p.x,p.z,w.yaw,.736,bike?1.87:1.27)
        if(boxes.some(v=>D.gap(body,v)<.04&&D.gap(body,v)<D.gap(prev,v))||
-          area.npcs.some(r=>!r.recruited&&!r.down&&distance(q,r)<.83&&distance(q,r)<distance(p,r))||
+          people.some(r=>!r.recruited&&!r.down&&distance(q,r)<.83&&distance(q,r)<distance(p,r))||
           pool.some(r=>r.live&&distance(q,r)<1.21&&distance(q,r)<distance(p,r))){
          c.speed=0;break
        }
@@ -393,24 +502,27 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
    const ds=distance(start,p)
    c.phase+=ds*1.58;c.rolling+=ds
    moveTo(p,yaw)
+   Object.assign(c,p,{yaw})
    w.distance+=ds;w.player.speed=ds/max(dt,.001);w.player.phase+=ds*2.2
    return true
  }
  function draw(s){
    const st=state(),{zone,room,w,flight}=st
-   if(zone!=='C'||room)return
-   const p=point()
-   function show(o){if(o.parent!==s)s.add(o);o.visible=true}
+   if(!['C','R'].includes(zone)||room||w.inside)return
+   if(activeZone!==zone)step(0)
+   const p=point(),rambla=zone==='R'
    function cycle(c,who,y=0){
      const bike=c.kind===1,obj=c.obj
-     show(obj)
-     obj.position.set(c.x,y+.055,c.z)
-     obj.rotation.set(0,-c.yaw,who?c.lean:.106,'YXZ')
+     const base=y+(rambla?.008:.055)
+     obj.rotation.set(0,0,0,'YXZ')
+     local(s,obj,c,base,c.yaw)
+     obj.rotation.z=who?c.lean:.106
      obj.children[0].rotation.x=obj.children[1].rotation.x=-c.rolling/(bike?.323:.128)
      if(bike)obj.children[2].rotation.x=-c.phase
      if(!who)return
-     show(who)
-     pose(who,{x:c.x,z:c.z,y:y+.055,yaw:c.yaw,index:c.id||0})
+     if(rambla&&who===G.islandWalker){
+       G.place(who,-c.z,c.x,G.streetH(-c.z,c.x)+base);who.rotation.y-=c.yaw
+     }else actorPose(s,who,{x:c.x,z:c.z,y:base,yaw:c.yaw,index:c.id||0})
      who.rotation.z=c.lean
      pedal(who,bike,c.phase)
    }
@@ -419,19 +531,18 @@ function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,s
      if(distance(c,p)>104||flight?.h>60)continue
      if(c.live)cycle(c,c.rider)
      if(c.aside){
-       show(c.rider)
-       pose(c.rider,{x:c.x,z:c.z,y:.055,yaw:c.yaw,index:c.id,speed:c.aside>.55?2.14:0,phase:c.aside*7,hurt:max(0,1-c.aside*2)})
+       actorPose(s,c.rider,{x:c.x,z:c.z,y:rambla?.008:.055,yaw:c.yaw,index:c.id,speed:c.aside>.55?2.14:0,phase:c.aside*7,hurt:max(0,1-c.aside*2)})
      }
    }
    for(const c of parked){
      c.obj.visible=false
-     if(distance(c,p)<95)cycle(c,null)
+     if(c.zone===zone&&distance(c,p)<95)cycle(c,null)
    }
-   if(riding&&valid(st))cycle(riding,avatar,w.jumpH||0)
+   if(riding&&valid(st)){Object.assign(riding,p,{yaw:w.yaw});cycle(riding,rambla?G.islandWalker:avatar,w.jumpH||0)}
  }
  function mini(dot){
    for(const c of pool)if(c.live)dot(c,c.kind===1?'#ff7749':'#55f0dc',5)
-   for(const c of parked)dot(c,'#ffe465',4)
+   for(const c of parked)if(c.zone===activeZone)dot(c,'#ffe465',4)
  }
- return {reset,offers,drive,step,draw,mini}
+ return {reset,offers,drive,step,draw,mini,entregar}
 }
