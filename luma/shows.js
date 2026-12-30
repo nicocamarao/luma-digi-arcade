@@ -1,5 +1,76 @@
 export const shows = [
   {
+    "slug": "costa",
+    "title": "Siete en la arena",
+    "label": "Amistad y vacaciones",
+    "summary": "Siete amigos despiden el año en la Costa de Oro. Cuando Sol se borra del ómnibus de cartón, Vera se pregunta qué va a pasar con la barra a la vuelta a Montevideo.",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 1,
+        "episode": 1,
+        "title": "Un ómnibus para el sol",
+        "seconds": 61
+      },
+      {
+        "season": 1,
+        "episode": 2,
+        "title": "El asiento vacío",
+        "seconds": 61
+      },
+      {
+        "season": 1,
+        "episode": 3,
+        "title": "La vuelta al mundo en ojotas",
+        "seconds": 60
+      },
+      {
+        "season": 1,
+        "episode": 4,
+        "title": "Dos golpes en la hamaca",
+        "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 5,
+        "title": "El sábado que faltó",
+        "seconds": 61
+      },
+      {
+        "season": 1,
+        "episode": 6,
+        "title": "Un boleto de ida",
+        "seconds": 60
+      },
+      {
+        "season": 1,
+        "episode": 7,
+        "title": "La cancha de las siete",
+        "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 8,
+        "title": "Una promesa chiquita",
+        "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 9,
+        "title": "La plaza al revés",
+        "seconds": 61
+      },
+      {
+        "season": 1,
+        "episode": 10,
+        "title": "El octavo sábado",
+        "seconds": 61
+      }
+    ]
+  },
+  {
     "slug": "noel",
     "title": "La ruta de Noel",
     "label": "Aventura de Navidad",

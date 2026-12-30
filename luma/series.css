@@ -43,6 +43,8 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
 /* Series and seasons */
 .tv-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;background:#101b38;min-height:clamp(330px,29vw,455px);display:flex;align-items:center;box-shadow:0 15px 45px -18px #0007;--base-art:#0f1b33;--accent:#79e7ff}
 .tv-noel{--base-art:#241425;--accent:#ffda75}
+.tv-costa{--base-art:#302039;--accent:#ffda80}
+.tv-magia{--base-art:#171a46;--accent:#9deaff}
 .tv-kiri{--base-art:#092932;--accent:#82f8dc}
 .tv-art{position:absolute;inset:0 0 0 auto;width:74%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}
 .tv-hero:before,.tv-hero:after,.tv-thumb:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
@@ -214,4 +216,18 @@ dialog.tv-player{width:min(96%,1024px,calc((100dvh - 172px)*1.778));min-width:mi
  .tv-controls [data-cc]{min-width:38px;padding:0 6px}
  .tv-controls{gap:5px;padding-inline:6px}
  .tv-controls .tv-step span{display:none}
+}
+
+/* The cast is grouped on the right of the two new panoramic illustrations. */
+@media(min-width:681px){
+ .tv-costa .tv-art,.tv-magia .tv-art{object-position:right 42%}
+ .tv-magia h1{font-size:clamp(34px,4.1vw,64px);text-wrap:balance}
+}
+@media(min-width:1081px){
+ .tv-costa .tv-art,.tv-magia .tv-art{width:65%}
+ .tv-costa:before,.tv-magia:before{background:linear-gradient(90deg,var(--base-art) 0 35%,transparent 65%),linear-gradient(0deg,#04081b55,transparent 45%)}
+}
+@media(max-width:680px){
+ .tv-costa .tv-copy,.tv-magia .tv-copy{padding-top:49%}
+ .tv-magia h1{text-wrap:balance}
 }
