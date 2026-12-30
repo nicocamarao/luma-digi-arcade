@@ -2,7 +2,7 @@
 function drawAtlas({C,player,target,go,list,row}){
  const {min,max,abs,hypot,round,PI}=Math,clamp=(v,a,b)=>min(b,max(a,v))
  const gold='#ffce85',mint='#70ffe1',white='#fff5e3',ink='#101629'
- const from=player||C.spawn,sites=C.landmarks.slice()
+ const from=player||C.spawn,sites=[...new Set([...C.landmarks,...C.homes,...C.marketStops,...C.garages])]
  const titles={juan:'Juan · Enrique Martínez 1708',anexo:'Anexo del Palacio Legislativo',plaza:'Plaza 1.º de Mayo',treintaytres:'Plaza de los Treinta y Tres',pioneras:'Plaza Las Pioneras'}
  const title=p=>titles[p.id]||p.name||C.streetAt(p.x,p.z),short={palacio:'Palacio',derecho:'Derecho',anexo:'Anexo',mam:'MAM',juan:'Juan',modular:'Modular',camila:'Camila’s',dejavu:'Déjà Vu',espanol:'H. Español',britanico:'Británico',plaza:'1.º de Mayo',treintaytres:'Plaza 33',pioneras:'Pioneras'}
  const distance=(p,q)=>hypot(p.x-q.x,p.z-q.z)
@@ -155,7 +155,8 @@ function drawAtlas({C,player,target,go,list,row}){
    for(let p of pinned){
      const active=same(chosen,p)
      if(overview&&!active&&(flat?['modular','britanico','espanol','danza','anexo','treintaytres','pioneras','escaramuza']:['modular','britanico','espanol']).includes(p.id))continue
-     const n=short[p.id]||title(p),font='bold '+(tiny?11:12)+'px Arial,sans-serif'
+     if(overview&&!active&&(p.parking||p.market))continue
+     const n=p.parking?'P · '+p.name.split(' · ')[1]:short[p.id]||title(p),font='bold '+(tiny?11:12)+'px Arial,sans-serif'
      g.font=font
      const w=min(overview?W*.29:W*.44,g.measureText(n).width+16)
      const py=overview?({dejavu:17,juan:45,camila:17,danza:45}[p.id]||Y(p)):Y(p)
@@ -179,7 +180,7 @@ function drawAtlas({C,player,target,go,list,row}){
    }
    for(let p of pinned.slice().reverse()){
      const x=X(p),y=Y(p),active=same(chosen,p)
-     dot(x,y,active?8:5,ink);dot(x,y,active?5.5:3.5,active?mint:p.park?'#a0edaf':gold)
+     dot(x,y,active?8:5,ink);dot(x,y,active?5.5:3.5,active?mint:p.parking?'#6fd8ff':p.market?'#ff8874':p.park?'#a0edaf':gold)
    }
    if(player){
      const x=X(from),y=Y(from)
@@ -233,6 +234,6 @@ function drawAtlas({C,player,target,go,list,row}){
  element('div',list,'font:bold 11px Sans,Arial;letter-spacing:.13em;color:var(--gold);padding:10px 6px 4px','LUGARES DE MONTEVIDEO')
  for(let p of sites.sort((a,b)=>ordered.indexOf(a.id)-ordered.indexOf(b.id))){
    const barrio=C.zone(p.x,p.z).split(' · ')[0]
-   entries.push([p,row('↗',title(p),barrio+(p.street?' · '+p.street:''),'Ir',()=>go(p),same(chosen,p)?'active':'')])
+   entries.push([p,row(p.parking?'P':p.market?'$':'↗',title(p),barrio+(p.street?' · '+p.street:''),'Ir',()=>go(p),same(chosen,p)?'active':'')])
  }
 }

@@ -280,6 +280,7 @@ function buildTransit(A){
   return hypot(p.x-q.x,p.z-q.z)<.1
  }
  if(city){
+   agregarMillan(network)
    for(let [lines,pts,list] of network){
      let route=track(pts)
      route.stops=list
@@ -477,7 +478,9 @@ function buildTransit(A){
    }
    stop.obj.visible=true
  }
+ const busLane=p=>city&&city.nearestRoad(p.x,p.z).e.s===53
  function pullOver(p){
+  if(busLane(p)||city&&stops.some(s=>s.names.includes('148')&&distance(s,p)<27))return
   let best=null,dist=1e5
   // Si la calle queda fuera del recorrido, buscar un espacio libre junto al cordón.
   const anchors=[]
@@ -521,7 +524,7 @@ function buildTransit(A){
     const h=distance(p,v)
     if(h<d){best=v;d=h}
   }
-  if(best)best.speed=best.vel=0
+  if(best&&!busLane(best))best.speed=best.vel=0
   return best
  }
  function take(v){
@@ -822,7 +825,7 @@ function buildTransit(A){
        }
      }
    }
-   const stopping=walking&&crossing==null&&!request?.called&&!v.line&&len<12&&along>-2.78
+   const stopping=walking&&crossing==null&&!request?.called&&!v.line&&len<12&&along>-2.78&&!busLane(v)
    if(v.line&&!v.rider){
      const front=along>=v.length*.5-.4&&along<27&&abs(side)<v.width*.5+.41
      const answer=walking&&front&&crossing==null

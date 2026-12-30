@@ -3,7 +3,7 @@ function buildVenue(A,kind){
  if(kind==='danza')return buildDanza(A)
  const {T,scene,hero,camera:cam}=A,{sin,cos,PI:P,min,max,abs,hypot}=Math
  const yacht=kind==='yacht',villa=kind==='villa',club=yacht||villa,shop=kind==='shop'
- const placeSize={palacio:[7.5,12,9],anexo:[6,8,4.6],mam:[9,11,7],derecho:[7,10,8],camila:[5,6,4.1],dejavu:[4.2,5.6,3.7],salon:[5.2,6,4]}[kind]
+ const placeSize={market:[9.5,11,4.6],palacio:[7.5,12,9],anexo:[6,8,4.6],mam:[9,11,7],derecho:[7,10,8],camila:[5,6,4.1],dejavu:[4.2,5.6,3.7],salon:[5.2,6,4]}[kind]
  const X=placeSize?placeSize[0]:club?(yacht?6.2:8.5):6,Z=placeSize?placeSize[1]:club?10:7
  const spots=[],npcs=[],walls=[],lights=[],crowd=[],motions=[],meshes=new Map()
  const clamp=(n,l,h)=>max(l,min(h,n)),sat=n=>clamp(n,0,1),ease=t=>sat(t)**2*(3-2*sat(t))
@@ -174,7 +174,10 @@ function buildVenue(A,kind){
  for(let i of [-1,1])box(brass,i*1.11,1.19,Z,.07,2.38,.09)
  box(ink,0,2.51,Z,2.37,.36,.08)
  label(yacht?'MUELLE':'SALIDA',0,2.51,Z-.06,1.48,.276,'#ffdb9a',P)
- if(placeSize){
+ let market
+ if(kind==='market'){
+   market=A.markets.build(A,{X,Z,box,shape,neon,mesh,label,block,spot,plant,rod,ball,vial,glow,glass,motions,npcs,rand,spawn,exit,resolve})
+ }else if(placeSize){
    buildLandmark(A,kind,{X,Z,H:placeSize[2],box,shape,mesh,neon,label,block,spot,lantern,plant,couch,floor,bottle,art,rod,ball,ring,cone,standard,steel,glow,glass,spots,npcs,motions,rand})
  }else if(!club){
    floor(0,0,2*X,2*Z,shop?0x995f40:0xb47e50)
@@ -957,5 +960,5 @@ function buildVenue(A,kind){
    if(tablet)release(tablet)
    for(const o of [waiter,skipper,...crowd])if(o)o.traverse(v=>v.skeleton?.dispose())
  }
- return {spawn,exit,spots,npcs,update,camera,cinematic:()=>!!film,handlesPartner:()=>partnerInPool||!!(yacht&&A.cruising?.()),onPartner,showParty,height,resolve,path,dispose}
+ return {spawn,exit,spots,npcs,update,camera,cinematic:()=>!!film,handlesPartner:()=>partnerInPool||!!(yacht&&A.cruising?.()),onPartner,showParty,height,resolve,path,dispose,...market}
 }

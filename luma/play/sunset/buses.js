@@ -12,7 +12,7 @@ function makeBusRide({state,point,service,nearS,island,moveTo,stop,award,effect,
      const x=p.x-v.x,z=dz(v,p),ahead=x*sin(v.yaw)-z*cos(v.yaw),right=x*cos(v.yaw)+z*sin(v.yaw)
      // Delante, o junto a la puerta tras pedirle que pare.
      if(ahead>=v.length*.5-.25&&abs(right)<3.46 ||
-        v.hailed>0&&ahead>2.8&&right>1.19&&right<3.75)return v
+        (v.hailed>0||v.wait>0)&&ahead>(v.wait>0?-.8:2.8)&&right>1.19&&right<(v.wait>0?5.5:3.75))return v
    }
  }
  function board(v,shared=false){

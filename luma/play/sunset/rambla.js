@@ -4053,7 +4053,7 @@ function radar(w){
 }
 function updateHUD(w){
  const drive=!!w.car,kmh=round(abs(w.v)*3.6),gear=max(1,min(6,1+floor(kmh/39))),revs=kmh<3?.043:.27+.68*min(1,(kmh-(gear-1)*39)/39)
- let pose=[drive,w.inside,w.race,w.button,!!w.swimming].join('/')
+ let pose=[drive,w.inside,w.race,w.button,!!w.swimming,w.cycleKind].join('/')
  if(lastPose!==pose){
   lastPose=pose
   for(let [el,name,on] of [[$('hud'),'foot',!drive],[$('hud'),'race',w.race],[body,'inShop',w.inside]])el.classList[on?'add':'remove'](name)
@@ -4063,8 +4063,10 @@ function updateHUD(w){
   $('context').dataset.type=w.door||w.inside?'inside':w.button==='Robar auto'?'steal':'car'
   body.classList.toggle('sdAtSea',!!w.swimming)
   $('sdRun9').textContent=w.swimming?'Nadar rápido':'Correr'
+  if(w.cycleKind)$('sdRun9').textContent='Acelerar'
   $('run').setAttribute('aria-label',$('sdRun9').textContent)
   $('keys').innerHTML=w.swimming?'<kbd>W A S D</kbd> Nadar <kbd>Shift</kbd> Acelerar <kbd>E</kbd> Volver al yate':drive?'<kbd>W A S D</kbd> Manejar <kbd>Espacio</kbd> Freno de mano <kbd>C</kbd> Cámara':'<kbd>W A S D</kbd> Caminar <kbd>Shift</kbd> Correr <kbd>F</kbd> Golpear <kbd>E</kbd> Interactuar'
+  if(w.cycleKind)$('keys').innerHTML='<kbd>W A S D</kbd> Conducir <kbd>Shift</kbd> Acelerar <kbd>Espacio</kbd> Frenar <kbd>E</kbd> Bajar'
  }
  $('leg').textContent=w.zone
  $('cash').textContent='$'+w.cash.toLocaleString('es-UY')
