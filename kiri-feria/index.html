@@ -1542,6 +1542,7 @@ $('room').onclick=rooms;$('play').onclick=start;
 function menu(){
  if(!$('overlay').hidden){closeCard();return}
  paused=true;release();keys={};let only=seats.filter(Boolean).length===1
+ if(only)window.lumaAdBreak?.(()=>paused&&seats.filter(Boolean).length===1)
  dialog(only?'Pausa':'Sala '+room,'<p>'+ (only?'Sala '+room+' · Vos y '+(duel?'1 bot':'5 bots')+'':'La partida sigue mientras estás en el menú.')+'</p><p>Azul · Policías &nbsp; Rojo · Ladrones</p>',[[sound?'Silenciar':'Sonido',()=>$('sound').click()],['Salir',stop],['Seguir',null,true]])
 }
 $('back').onclick=menu

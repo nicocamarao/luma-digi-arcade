@@ -1,4 +1,6 @@
 import {shows} from './shows.js?v=kiri4-1230'
+import {catalogAds} from './ads.js?v=ads1230'
+import {episodePreroll,prepareVideo} from './video-ads.js?v=1'
 import {icon} from './icons.js'
 
 const pad = n => String(n).padStart(2,'0')
@@ -124,6 +126,8 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
         '<div class="tv-end">'+added(s)+' · '+updated(s)+' · '+(s.channel?escape(credit(s)):'Audio y subtítulos en español')+credits+'</div>'+
         (related.length?heading('Más de Kiri y Nieve')+row(related.map(showCard).join(''),'tv-related'):'')
     }
+    if(!selected)catalogAds(main.querySelector('.tv-grid'),'series')
+    prepareVideo(selected)
     // Keep real episode images on failed remote requests when another size is available.
     main.querySelectorAll('img[src^="https://i.ytimg.com"]').forEach(img=>{
       img.addEventListener('error',()=>{img.src=img.src.replace('/hqdefault.jpg','/mqdefault.jpg')},{once:true})
@@ -232,7 +236,12 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       v.onplay=()=>{done=false;notice('')}
       v.onended=()=>store(true)
       v.onerror=()=>notice('No se pudo cargar el episodio. Cerrá el reproductor y volvé a intentar.')
-      v.play().catch(()=>{})
+      const begin=()=>{
+        if(!session.signal.aborted&&modal.open&&v.isConnected)
+          v.play().catch(()=>notice('Tocá reproducir para empezar el episodio.'))
+      }
+      if(start>0)begin()
+      else episodePreroll(s,ep,v,session.signal,begin)
     }else{
       const frame=modal.querySelector('iframe')
       youtube().then(YT=>{

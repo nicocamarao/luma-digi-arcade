@@ -3953,6 +3953,7 @@ function pause(){
  cancelAnimationFrame(animFrame);state='pause';hush();clearKeys()
  const w=game.w,info=racing?showClock(w.clock)+'  ·  '+(max(0,L-w.s)/1000).toFixed(2).replace('.',',')+' km para la meta':w.zone+'  ·  $'+w.cash+'  ·  '+w.bags+' objetos\n'+(w.inside?'Para salir, volvé al círculo celeste.':w.car?'Frená antes de bajar.':'Deslizá hacia arriba para golpear y a los lados para girar la cámara.')
  modal('Pausa',info,'Continuar',resume,true)
+ window.lumaAdBreak?.(()=>state==='pause')
 }
 function resume(){
  hideModal();wakeAudio();state='drive';lastTime=performance.now();animFrame=requestAnimationFrame(tick)

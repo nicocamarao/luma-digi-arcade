@@ -287,7 +287,10 @@ function update() {
     if (collide(player, rocks[i])) {
       life--;
       rocks.splice(i, 1);
-      if (life <= 0) gameOver = true;
+      if (life <= 0 && !gameOver) {
+        gameOver = true;
+        window.lumaAdBreak?.(() => gameOver, 'next');
+      }
     } else if (rocks[i].y > H + 60) {
       rocks.splice(i, 1);
     }

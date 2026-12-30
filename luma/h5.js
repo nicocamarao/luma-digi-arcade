@@ -4,9 +4,9 @@
   if(!job)return
   const {publisher,game,source,base}=job
   delete window.frameElement.lumaLaunch
-  let started=false,queued=false
+  let started=false,busy=false
   const tag=document.createElement('script')
-  const timer=setTimeout(()=>{if(!queued){tag.remove();start()}},4000)
+  let timer=setTimeout(()=>{tag.remove();start()},4000)
   async function start(){
     if(started)return
     started=true
@@ -42,17 +42,36 @@
   }
   tag.crossOrigin='anonymous';tag.async=true
   tag.dataset.adClient=publisher
+  tag.dataset.adFrequencyHint=job.interval+'s'
+  tag.dataset.tagForAgeTreatment='1'
   tag.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+publisher
   tag.onerror=start
+  const queue=window.adsbygoogle=window.adsbygoogle||[]
   tag.onload=()=>{
     if(started)return
     try{
-      const queue=window.adsbygoogle=window.adsbygoogle||[]
-      const adBreak=opts=>queue.push(opts)
-      if(Array.isArray(queue)&&queue.push===Array.prototype.push){start();return}
-      queued=true;clearTimeout(timer)
+      if(window.adsbygoogle.push===Array.prototype.push){start();return}
+      const adBreak=opts=>window.adsbygoogle.push(opts)
+      // Each game calls this only *after* entering a real pause or end screen.
+      // Recheck that state after async permissions. No timer interrupts play.
+      window.lumaAdBreak=async (stillPaused,type='pause')=>{
+        if(busy||document.hidden||!['pause','next'].includes(type))return
+        busy=true
+        let fallback
+        const done=()=>{clearTimeout(fallback);busy=false}
+        try{
+          if(!await job.allowed()||!window.frameElement?.isConnected||
+             !stillPaused()||!job.reserve()){done();return}
+          fallback=setTimeout(done,90000)
+          adBreak({type,name:'luma-'+game+'-'+type,adBreakDone:done})
+        }catch{done()}
+      }
+      if(!job.reserve()){start();return}
+      clearTimeout(timer)
+      timer=setTimeout(start,90000)
       adBreak({type:'preroll',name:'luma-'+game,adBreakDone:start})
     }catch{start()}
   }
+  queue.push({preloadAdBreaks:'auto'})
   document.head.append(tag)
 })()

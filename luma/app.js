@@ -1,7 +1,7 @@
-import {placementFor,h5Document} from './ads.js?v=arc3'
+import {catalogAds,placementFor,h5Document} from './ads.js?v=ads1230'
 import {arcadeDocument,focusMode} from './embed.js?v=arc3'
 import {games,clips} from './catalog.js?v=tv21'
-import {renderSeries,searchSeries} from './series.js?v=kiri4-1230'
+import {renderSeries,searchSeries} from './series.js?v=ads1230'
 import {icon} from './icons.js'
 import {social} from './social.js?v=stairs1'
 import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=stairs1'
@@ -104,6 +104,7 @@ function grid(){
  if($('.hero'))$('.hero').hidden=!!q
  $('#count').textContent=arr.length
  $('.tiles').innerHTML=arr.length?arr.map((g,i)=>card(g,i,watch)).join(''):'<section class="empty">'+icon(q?'search':'bookmark')+'<h3>'+(q?'Sin coincidencias':section==='library'?(shelf==='Saved'?'Save your first game':'No games played yet'):'No games here yet')+'</h3><p>'+(q?'Probá con otro título o categoría.':'Browse the collection and tap a bookmark to keep a game here.')+'</p><a class="primary" data-action="reset" href="#discover">Explorar todos los juegos</a></section>'
+ if(section==='discover'&&!filter&&!q)catalogAds($('.tiles'),'games')
 }
 function startPreview(el){
  endPreview()

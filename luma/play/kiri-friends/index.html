@@ -2979,6 +2979,7 @@ function help(){
 function pause(){
  popup('pause','Pausa',actionBtn('resume','Continuar','main')+actionBtn('toMap','Mapa y lunas')+actionBtn('how','Cómo jugar')+actionBtn('backhome','Volver a la salida','plain')+actionBtn('reset','Reiniciar aventura','plain'));
  $('resume').onclick=closePopup;$('toMap').onclick=openMap;$('how').onclick=help;
+ if(!mp.forced()&&!mp.isExtra())window.lumaAdBreak?.(()=>panel==='pause'&&!mp.forced()&&!mp.isExtra());
  $('backhome').onclick=()=>{mp.end();toHome();snd.fx('warp');closePopup()};
  $('reset').onclick=()=>{
    popup('confirm','¿Empezar de nuevo?','<p>Se borrarán las lunas y monedas de esta partida.</p>'+actionBtn('no','Conservar partida','main')+actionBtn('yes','Borrar y empezar','plain'));

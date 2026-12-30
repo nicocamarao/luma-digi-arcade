@@ -2292,6 +2292,7 @@ function pause(){
  $('quality').selectedIndex=quality;$('quality').onchange=()=>{quality=$('quality').selectedIndex;save('q',quality);resize();shadowRefresh()}
 }
 function win(sec){
+ window.lumaAdBreak?.(()=>completed&&!$('modal').hidden,'next')
  let b={continuePlay:()=>closeModal(),exit:home},custom=!!room.code;
  let h='<p>Recogiste las '+pickups.length+' frutas de '+esc(room.name)+' en '+sec.toFixed(1).replace('.',',')+' s.</p>';
  if(!custom){h+='<p>Tu mejor tiempo en esta sala es de '+read('best'+room.base,sec).toFixed(1).replace('.',',')+' s.</p><button id="next" class="green">'+icon('play')+' Ir a '+AREAS[(room.base+1)%3]+'</button>';b.next=()=>startArea((room.base+1)%3)}

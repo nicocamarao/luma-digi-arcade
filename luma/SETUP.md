@@ -28,14 +28,43 @@ Discover shows the latest editions first. Archived editions retain direct routes
 
 Luma embeds the personal Bloques board without requiring email. The link to the original board opens its separate account-based version. Other compatible arcade titles use a shared Realtime adapter and independent local score records. Canta keeps its own karaoke queue and its own device controls.
 
-## Optional Google H5 Games Ads
+## Ads and privacy
 
-The default configuration in ads.js is off. It makes no advertising requests and never inserts house ads. Full-screen ads require an approved AdSense account, approved site and access to Google's H5 Games Ads program. Confirm commercial hosting, content rights, audience and consent requirements before enabling a title. Test every eligible game in its own iframe using Google's test mode first. Keep apps, brand demos, legacy editions and embedded third-party titles out of the allowlist.
+The public publisher ID in `index.html` is for site verification. The matching
+`ads.txt` must be served at the **host root**. Pages project paths do not count
+as that root. Never put private keys, payment details or login tokens here.
 
-Only configure a public ca-pub identifier. Set a reviewed eligibility list, implement a consent and audience decision in inventory.allowed, and switch the provider to google-h5. Initial play can request a preroll. Reload and reset skip it. Luma spaces attempts by at least three minutes in the same tab. Google controls availability and format. The game starts directly if the script is blocked or no ad is served. To disable all placements again set provider to off.
+All providers start off in `ad-settings.js`. No ad code is requested until both
+a provider and an affirmative site-specific audience/consent decision are in
+place. An unavailable decision, the privacy-page opt-out and GPC veto requests.
+Do not replace the consent decision with an unconditional grant. Review content
+rights (including audio), hosting terms, age treatment in the provider console,
+privacy disclosures and applicable consent management before activation.
+Only add titles to the lists after title-by-title clearance and testing.
 
-- [Enrollment](https://developers.google.com/ad-placement/docs/signup)
-- [Ad Placement API](https://developers.google.com/ad-placement/apis)
+* Catalogs support manual AdSense display units (public slot IDs for games
+  and series) or a direct sponsor. The unfiltered game catalog has up to five
+  lazy placements, the series catalog one. No timed refresh or auto ads.
+* For a direct sponsor use provider `direct` and sponsor fields `name` and
+  `image` (a reviewed local file like `sponsors/example.webp`). This also
+  works before local episodes, with an immediate skip and a five-second limit.
+  Billing for a direct campaign is arranged separately.
+* For a video network use `ima`, approved show slugs and a public HTTPS
+  VAST tag from that network. IMA is a player SDK, not an ad supply contract.
+  YouTube, resumed content, unfilled requests and failed loads go straight
+  to the episode. The same episode has a three-minute retry limit.
+* For `google-h5` use approved game IDs in `games.titles`. Obtain separate
+  [H5 Games approval](https://support.google.com/adsense/answer/1705831),
+  test each game with [test ads](https://developers.google.com/ad-placement/docs/test),
+  and use only games that pause and silence their own action. Initial launches
+  and explicit pause or round-end hooks share a minimum 180-second interval in
+  each tab. Reload and reset bypass the loader. For another compatible game,
+  call `window.lumaAdBreak?.(() => stillPaused)` from a stable paused state
+  or use the second argument `'next'` between rounds. Never drive ads from a
+  timer. See the [placement rules](https://support.google.com/adsense/answer/9959170).
+* Turn a provider back to `off` to stop its requests. Update the versioned
+  module references on deploy. Run `node --test luma/tests/ads.test.mjs`
+  with Node 22+ and check the catalog, privacy preference and player in-browser.
 
 ## Publishing series
 

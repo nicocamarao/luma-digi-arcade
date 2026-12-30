@@ -1699,6 +1699,7 @@ addEventListener('wheel',e=>zoom=clamp(zoom+e.deltaY*.012,6,16));
 $('sound').onclick=()=>{muted=!muted;music.mute(muted);audio.muted=muted;$('muted').style.display=muted?'':'none'};
 function togglePause(on){
  if(!started)return;paused=on;resetInput();show('stop',on);music.mute(on||muted);
+ if(on)window.lumaAdBreak?.(()=>paused);
  if(on){audio.pause();$('how').textContent=level===9?'Pisá los círculos para hacer magia. La estrella violeta, en el centro del pueblo, te hace volar. Frená sobre tierra para bajar.':'Movete con la palanca o tocá el camino. Arrastrá el dedo para girar la cámara. Seguí la flecha amarilla.'}
  else if(voice)audio.play().catch(()=>{})
 }

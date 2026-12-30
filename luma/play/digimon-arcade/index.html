@@ -3854,7 +3854,7 @@ function init(){
  featured.forEach(([id],i)=>{let b=document.createElement('button');b.setAttribute('aria-label','Mostrar '+games[id].title);b.onclick=()=>showcase(i);$('dots').appendChild(b)});
  $('prev').onclick=()=>showcase(slide-1);$('next').onclick=()=>showcase(slide+1);$('go').onclick=()=>launch(featured[slide][0]);
  let start;$('heroArt').ontouchstart=e=>start=e.touches[0].clientX;$('heroArt').ontouchend=e=>{if(start==null)return;const diff=start-e.changedTouches[0].clientX;if(Math.abs(diff)>48)showcase(slide+Math.sign(diff));start=null};
- $('loading').hidden=true;$('home').hidden=false;library();ready=true; const jumpTo=new URLSearchParams(location.search).get('game'); if(deck.includes(jumpTo)) launch(jumpTo);
+ $('loading').hidden=true;$('home').hidden=false;library();ready=true; const jumpTo=new URL(document.baseURI).searchParams.get('game'); if(deck.includes(jumpTo)) launch(jumpTo);
  new ResizeObserver(()=>{if(mode==='all'&&!$('home').hidden)renderHero(featured[slide][0])}).observe($('hero'))
 }
 
@@ -3928,6 +3928,7 @@ function resume(){
 function pause(how=false){
  if(status!=='play')return;
  cancelAnimationFrame(pending);status='pause';clearActions();overlay.hidden=false;
+ if(!how)window.lumaAdBreak?.(()=>status==='pause');
  dialog.innerHTML='<small>'+active.title+'</small><h2 id="caption">'+(how?'Cómo jugar':'Pausa')+'</h2><ol>'+active.help.map(t=>'<li>'+t+'</li>').join('')+'</ol><button class="primary" id="continue">'+icon('play')+'Seguir jugando</button><div class="row"><button id="retry">'+icon('restart')+'Reiniciar</button><button id="menu">'+icon('grid')+'Juegos</button></div>';
  $('retry').onclick=restart;$('continue').onclick=resume;$('menu').onclick=leave;dialog.focus({preventScroll:true});dialog.scrollTop=0
 }

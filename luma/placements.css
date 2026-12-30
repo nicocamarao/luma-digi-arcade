@@ -1,0 +1,10 @@
+.luma-placement{grid-column:1/-1;min-width:0;text-align:center;align-self:center}
+.luma-placement:empty{height:1px;margin-block:-1px}
+.luma-placement small,.luma-spot small{display:block;color:#c3cde0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:7px}
+.luma-placement img{margin:auto;max-height:125px;object-fit:contain}
+.tv-screen{position:relative}
+.luma-spot{position:absolute;inset:0;z-index:2;background:#060913;display:grid;place-items:center;overflow:hidden}
+.luma-spot img{max-width:92%;max-height:70%;object-fit:contain;position:absolute;inset:0;margin:auto}
+.luma-spot small{position:absolute;top:12px;left:16px}
+.luma-spot button{position:absolute;bottom:12px;right:12px;background:#18243e;color:white;border:1px solid #9faec4;border-radius:10px;padding:9px 14px}
+.tv-screen .luma-spot video,.tv-screen .luma-spot iframe{aspect-ratio:auto;max-height:100%}
