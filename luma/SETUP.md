@@ -36,3 +36,12 @@ Only configure a public ca-pub identifier. Set a reviewed eligibility list, impl
 
 - [Enrollment](https://developers.google.com/ad-placement/docs/signup)
 - [Ad Placement API](https://developers.google.com/ad-placement/apis)
+
+## Publishing series
+
+Keep the catalog, artwork, WebVTT captions and credits here. Publish MP4 files to GitHub Pages under `series/<slug>/NN.mp4` in the repository for that show.
+
+- [luma-series-2](https://github.com/nicocamarao/luma-series-2) hosts Kiri y Nieve (`kiri` and `kiri-*`).
+- [luma-series](https://github.com/nicocamarao/luma-series) hosts other original series.
+
+Wait for the video site to deploy and verify playback and byte ranges before listing a new episode in `shows.js`. The player keeps the same watch history keys. External YouTube episodes continue to use their existing IDs.

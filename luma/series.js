@@ -1,4 +1,4 @@
-import {shows} from './shows.js?v=kiri23-completas-1230'
+import {shows} from './shows.js?v=series-cdn-1230'
 import {icon} from './icons.js'
 
 const pad = n => String(n).padStart(2,'0')
@@ -16,6 +16,11 @@ const count = n => n+(n===1?' temporada':' temporadas')
 const independentTag = 'TEMPORADA INDEPENDIENTE'
 const seasonLabel = s => s.independent?'Temporada '+s.episodes[0].season:count(seasons(s).length)
 const isKiri = s => s.slug==='kiri'||s.slug.startsWith('kiri-')
+// Keep posters and subtitles beside the catalog. Each video site has the same folder layout.
+const videoPath = (show,ep) => {
+  const site = isKiri(show) ? 'luma-series-2' : 'luma-series'
+  return 'https://nicocamarao.github.io/'+site+'/'+path(show,ep)+'.mp4'
+}
 const episodeCount = n => n+(n===1?' episodio':' episodios')
 const service = show => show.slug==='amigos'?'YouTube':'Luma'
 const row = (contents,cls='') => '<div class="tv-grid '+cls+'">'+contents+'</div>'
@@ -151,7 +156,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     const embed=ep.id?'https://www.youtube.com/embed/'+ep.id+'?enablejsapi=1&playsinline=1&rel=0&autoplay=1&start='+start+'&origin='+encodeURIComponent(location.origin):''
     const content=ep.id?
       `<iframe title="${heading}" src="${embed}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:
-      `<video controls playsinline preload="metadata" controlslist="nodownload" poster="${thumb(s,ep)}" src="${path(s,ep)}.mp4"><track kind="subtitles" srclang="es" label="Español" src="${path(s,ep)}.vtt"></video>`
+      `<video controls playsinline preload="metadata" controlslist="nodownload" poster="${thumb(s,ep)}" src="${videoPath(s,ep)}"><track kind="subtitles" srclang="es" label="Español" src="${path(s,ep)}.vtt"></video>`
     const control=(i,ic,name)=>'<button class="tv-step" data-move="'+i+'" aria-label="'+name+'" '+(s.episodes[index+i]?'':'disabled')+'>'+icon(ic)+'<span>'+name+'</span></button>'
     const step=(delta,name)=>'<button data-skip="'+delta+'" aria-label="'+name+' 10 segundos" disabled>'+(delta<0?'−':'+')+'10 s</button>'
     const cc=ep.id?'':'<button data-cc aria-label="Subtítulos en español" aria-pressed="false" title="Subtítulos en español">CC</button>'
