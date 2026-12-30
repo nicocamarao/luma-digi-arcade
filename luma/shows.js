@@ -241,6 +241,12 @@ export const shows = [
         "episode": 3,
         "title": "La estrella desafinada",
         "seconds": 46
+      },
+      {
+        "season": 1,
+        "episode": 4,
+        "title": "Los zapatos que hacían eco",
+        "seconds": 48
       }
     ]
   },
