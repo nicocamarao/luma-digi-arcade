@@ -26,6 +26,120 @@ export const shows = [
         "episode": 3,
         "title": "La rueda que mordía",
         "seconds": 59
+      },
+      {
+        "season": 2,
+        "episode": 4,
+        "title": "Veintisiete metros",
+        "seconds": 58
+      },
+      {
+        "season": 2,
+        "episode": 5,
+        "title": "Una foto en el aire",
+        "seconds": 59
+      },
+      {
+        "season": 2,
+        "episode": 6,
+        "title": "El segundo amarillo",
+        "seconds": 65
+      },
+      {
+        "season": 2,
+        "episode": 7,
+        "title": "El cascabel del carro",
+        "seconds": 61
+      },
+      {
+        "season": 2,
+        "episode": 8,
+        "title": "Una luna de papel",
+        "seconds": 60
+      },
+      {
+        "season": 2,
+        "episode": 9,
+        "title": "El caballo quieto",
+        "seconds": 60
+      },
+      {
+        "season": 2,
+        "episode": 10,
+        "title": "La última salida",
+        "seconds": 59
+      }
+    ]
+  },
+  {
+    "slug": "kiri-sayago",
+    "title": "Kiri y Nieve · El secreto de Sayago",
+    "label": "Policial en Montevideo",
+    "independent": true,
+    "summary": "Un tranvía en miniatura desaparece en Aventura Shopping. Con Pipo, un carpincho experto en papel, Kiri y Nieve buscan al responsable entre las vidrieras de Sayago y descubren la historia de una casa.",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 3,
+        "episode": 1,
+        "title": "Un tranvía de bolsillo",
+        "seconds": 61
+      },
+      {
+        "season": 3,
+        "episode": 2,
+        "title": "El sello violeta",
+        "seconds": 63
+      },
+      {
+        "season": 3,
+        "episode": 3,
+        "title": "Dos tranvías a la vista",
+        "seconds": 57
+      },
+      {
+        "season": 3,
+        "episode": 4,
+        "title": "El reloj de las seis",
+        "seconds": 58
+      },
+      {
+        "season": 3,
+        "episode": 5,
+        "title": "Una puerta azul",
+        "seconds": 58
+      },
+      {
+        "season": 3,
+        "episode": 6,
+        "title": "La marca que dobló",
+        "seconds": 59
+      },
+      {
+        "season": 3,
+        "episode": 7,
+        "title": "El hombre de la estación",
+        "seconds": 56
+      },
+      {
+        "season": 3,
+        "episode": 8,
+        "title": "Una rampa de papel",
+        "seconds": 60
+      },
+      {
+        "season": 3,
+        "episode": 9,
+        "title": "El pasajero de la foto",
+        "seconds": 57
+      },
+      {
+        "season": 3,
+        "episode": 10,
+        "title": "Dos campanadas para Alba",
+        "seconds": 63
       }
     ]
   },
