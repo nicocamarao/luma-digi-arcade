@@ -251,6 +251,29 @@ export const shows = [
     ]
   },
   {
+    "slug": "dragon-ball-z-uruguay",
+    "title": "Dragon Ball Z en Uruguay",
+    "label": "Cortos de humor en 3D",
+    "summary": "En la rambla de Pocitos, Goku y Goten se enredan con las luces de Navidad. En la Costa de Oro, frente al Águila de Villa Argentina, una sombrilla le da pelea a Vegeta.",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 1,
+        "episode": 1,
+        "title": "El arbolito de la rambla",
+        "seconds": 30
+      },
+      {
+        "season": 1,
+        "episode": 2,
+        "title": "Ni un minuto de sombra",
+        "seconds": 30
+      }
+    ]
+  },
+  {
     "slug": "costa",
     "title": "Siete en la arena",
     "label": "Amistad y vacaciones",

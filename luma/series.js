@@ -1,4 +1,4 @@
-import {shows} from './shows.js?v=kiri4-1230'
+import {shows} from './shows.js?v=uydbz1230'
 import {catalogAds} from './ads.js?v=ads1230'
 import {episodePreroll,prepareVideo} from './video-ads.js?v=1'
 import {icon} from './icons.js'
