@@ -235,6 +235,12 @@ export const shows = [
         "episode": 2,
         "title": "La cinta que bailaba sola",
         "seconds": 59
+      },
+      {
+        "season": 1,
+        "episode": 3,
+        "title": "La estrella desafinada",
+        "seconds": 46
       }
     ]
   },
