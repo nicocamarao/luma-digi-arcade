@@ -1,5 +1,35 @@
 export const shows = [
   {
+    "slug": "kiri-rambla",
+    "title": "Kiri y Nieve · El silbato de la Rambla",
+    "label": "Policial en Montevideo",
+    "independent": true,
+    "summary": "Tres pitidos largan una carrera de barquitos frente a playa Ramírez. Pero el silbato desapareció. Kiri, Nieve y una nutria con un grabador siguen las pistas por la Rambla y los juegos del Parque Rodó.",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 2,
+        "episode": 1,
+        "title": "Tres silbidos",
+        "seconds": 67
+      },
+      {
+        "season": 2,
+        "episode": 2,
+        "title": "La gaviota que estornudó",
+        "seconds": 60
+      },
+      {
+        "season": 2,
+        "episode": 3,
+        "title": "La rueda que mordía",
+        "seconds": 59
+      }
+    ]
+  },
+  {
     "slug": "ventanas",
     "title": "Las 24 ventanas de Navidad",
     "label": "Música y Navidad en familia",

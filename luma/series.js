@@ -1,4 +1,4 @@
-import {shows} from './shows.js?v=tv25'
+import {shows} from './shows.js?v=kiri23-1230'
 import {icon} from './icons.js'
 
 const pad = n => String(n).padStart(2,'0')
@@ -13,6 +13,9 @@ const credit = s => 'Producción de terceros · '+s.label
 const channel = s => '<a class="tv-channel" href="'+s.channel+'" target="_blank" rel="noopener noreferrer">Canal de '+s.author+' '+icon('open')+'</a>'
 const seasons = show => [...new Set(show.episodes.map(e=>e.season))]
 const count = n => n+(n===1?' temporada':' temporadas')
+const independentTag = 'TEMPORADA INDEPENDIENTE'
+const seasonLabel = s => s.independent?'Temporada '+s.episodes[0].season:count(seasons(s).length)
+const isKiri = s => s.slug==='kiri'||s.slug.startsWith('kiri-')
 const episodeCount = n => n+(n===1?' episodio':' episodios')
 const service = show => show.slug==='amigos'?'YouTube':'Luma'
 const row = (contents,cls='') => '<div class="tv-grid '+cls+'">'+contents+'</div>'
@@ -37,7 +40,7 @@ function youtube(){
 
 export function renderSeries({hash,main,modal,openModal,search,title,read,save,escape,normalize}){
   const selected=shows.find(s=>s.slug===hash[1])
-  const season=selected && seasons(selected).includes(Number(hash[2])) ? Number(hash[2]):1
+  const season=selected && seasons(selected).includes(Number(hash[2])) ? Number(hash[2]):selected?.episodes[0].season
   const scope=new AbortController()
   const {signal}=scope
   let release, lastButton
@@ -55,13 +58,14 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
   function banner(s,home){
     const ep=pick(s,home?s.episodes:s.episodes.filter(e=>e.season===season))
     const resume=where(s,ep)>0&&!progress(s,ep).done
-    const label=s.channel?credit(s):home?'Serie destacada':s.label
-    return `<section class="tv-hero tv-${s.slug}">
+    const label=s.independent?independentTag:s.channel?credit(s):home?'Serie destacada':s.label
+    const name=s.independent?escape(s.title).replace(/^(.+?) · /,'<em>$1</em> '):escape(s.title)
+    return `<section class="tv-hero tv-${s.slug}${s.independent?' tv-independent':''}">
       <img class="tv-art" src="${artwork(s,true)}" alt="" fetchpriority="high">
       <div class="tv-copy">
         <div class="eyebrow">${icon('film')}${escape(label)}</div>
-        <h1>${s.slug==='noel'?'La ruta de <em>Noel</em>':escape(s.title)}</h1>
-        <div class="tv-facts">${count(seasons(s).length)}<i></i>${episodeCount(s.episodes.length)}<i></i>${service(s)}</div>
+        <h1>${s.slug==='noel'?'La ruta de <em>Noel</em>':name}</h1>
+        <div class="tv-facts">${seasonLabel(s)}<i></i>${episodeCount(s.episodes.length)}<i></i>${service(s)}</div>
         <p>${escape(s.summary)}</p>
         ${s.channel?channel(s):''}
         <div class="tv-actions"><button class="primary" data-episode="${s.slug}:${s.episodes.indexOf(ep)}">${icon('play')}${resume?'Continuar':ep.episode===1?'Reproducir':'Ver episodio '+ep.episode}</button>
@@ -69,11 +73,12 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       </div></section>`
   }
   function showCard(s){
+    const name=s.slug==='kiri'?s.title+' · '+s.label:s.title
     return `<a class="tv-card" href="${details(s)}">
-      <div class="tv-thumb"><img src="${artwork(s)}" alt=""><span class="tv-label">${service(s)}</span><span class="tv-arrow">${icon('right')}</span></div>
-      <h3>${escape(s.title)}</h3>
+      <div class="tv-thumb"><img src="${artwork(s)}" alt=""><span class="tv-label${s.independent?' tv-tag':''}">${s.independent?independentTag:service(s)}</span><span class="tv-arrow">${icon('right')}</span></div>
+      <h3>${escape(name)}</h3>
       ${s.channel?'<span class="tv-credit">'+escape(credit(s))+'</span>':''}
-      <div class="tv-meta">${episodeCount(s.episodes.length)} · ${count(seasons(s).length)}</div>
+      <div class="tv-meta">${episodeCount(s.episodes.length)} · ${seasonLabel(s)}</div>
       ${updated(s)}</a>`
   }
   function episode(s,e,includeShow=false){
@@ -89,7 +94,7 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     const q=normalize(search.value.trim())
     if(q){
       const hits=t=>q.split(/\s+/).every(w=>normalize(t).includes(w))
-      const matches=shows.filter(s=>hits([s.title,s.label,s.summary,s.author].join(' ')))
+      const matches=shows.filter(s=>hits([s.title,s.label,s.summary,s.author,s.independent?independentTag+' '+seasonLabel(s):''].join(' ')))
       const eps=shows.flatMap(s=>s.episodes.filter(e=>hits(s.title+' '+e.title+' '+code(e))).map(e=>episode(s,e,true)))
       main.innerHTML=heading('Resultados','<button data-clear class="soft">Limpiar</button>')+
         (matches.length?row(matches.map(showCard).join('')):'')+
@@ -106,10 +111,13 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
       const s=selected
       title(s.title)
       const choices=seasons(s)
-      const selector=choices.length===1?'<small>Temporada 1</small>':'<div class="tv-seasons">'+choices.map(n=>'<a href="'+details(s,n)+'" '+(season===n?'aria-current="page"':'')+'>Temporada '+n+'</a>').join('')+'</div>'
+      const selector=choices.length===1?'<small>Temporada '+season+'</small>':'<div class="tv-seasons">'+choices.map(n=>'<a href="'+details(s,n)+'" '+(season===n?'aria-current="page"':'')+'>Temporada '+n+'</a>').join('')+'</div>'
       const list=s.episodes.filter(e=>e.season===season)
+      const related=isKiri(s)?shows.filter(other=>other!==s&&isKiri(other)).sort((a,b)=>a.episodes[0].season-b.episodes[0].season):[]
+      const credits=s.independent?' · <a class="tv-channel" href="series/'+s.slug+'/creditos.html">Créditos de imágenes</a>':''
       main.innerHTML=banner(s,false)+heading('Episodios',selector)+row(list.map(e=>episode(s,e)).join(''),'tv-episodes')+
-        '<div class="tv-end">'+added(s)+' · '+updated(s)+' · '+(s.channel?escape(credit(s)):'Audio y subtítulos en español')+'</div>'
+        '<div class="tv-end">'+added(s)+' · '+updated(s)+' · '+(s.channel?escape(credit(s)):'Audio y subtítulos en español')+credits+'</div>'+
+        (related.length?heading('Más de Kiri y Nieve')+row(related.map(showCard).join(''),'tv-related'):'')
     }
     // Keep real episode images on failed remote requests when another size is available.
     main.querySelectorAll('img[src^="https://i.ytimg.com"]').forEach(img=>{
@@ -241,6 +249,10 @@ export function renderSeries({hash,main,modal,openModal,search,title,read,save,e
     }
   }
   main.addEventListener('click',e=>{
+    // Opening a search result for the current story won't fire hashchange.
+    if(search.value&&e.target.closest('a.tv-card')?.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+      search.value='';draw();scrollTo(0,0);return
+    }
     const btn=e.target.closest('button')
     if(!btn)return
     if(btn.hasAttribute('data-clear')){search.value='';draw();search.focus();return}

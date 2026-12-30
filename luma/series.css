@@ -49,6 +49,8 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
 .tv-costa{--base-art:#302039;--accent:#ffda80}
 .tv-magia{--base-art:#171a46;--accent:#9deaff}
 .tv-kiri{--base-art:#092932;--accent:#82f8dc}
+.tv-kiri-rambla{--base-art:#062a36;--accent:#82f8dc}
+.tv-kiri-sayago{--base-art:#27183c;--accent:#ffda80}
 .tv-art{position:absolute;inset:0 0 0 auto;width:74%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}
 .tv-hero:before,.tv-hero:after,.tv-thumb:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
 .tv-hero:before{background:linear-gradient(90deg,var(--base-art) 0 26%,transparent 73%),linear-gradient(0deg,#04081b73,transparent 52%);z-index:-1}
@@ -57,6 +59,9 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
 .tv-copy .eyebrow{font-size:13px;letter-spacing:1.8px;color:var(--accent)}
 .tv-copy h1{font-size:clamp(44px,4.9vw,79px);line-height:1;letter-spacing:-.05em;margin:14px 0}
 .tv-copy em{color:var(--accent);font-style:normal}
+.tv-independent h1{text-wrap:balance}
+.tv-independent h1 em{display:block;margin-bottom:.22em;font-size:.54em;letter-spacing:-.02em}
+.tv-independent .eyebrow{color:#f3f8ff}
 .tv-facts,.tv-actions,.tv-heading,.tv-seasons,.tv-arrow,.tv-play,.tv-controls,.tv-controls button,.tv-youtube{display:flex;align-items:center}
 .tv-facts{font-size:14px;gap:10px;color:#f7faff;font-weight:600}
 .tv-facts i{width:4px;height:4px;border-radius:50%;background:var(--accent)}
@@ -81,6 +86,7 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
 .tv-card time{font-size:13px;color:#aab6ce}
 .tv-label,.tv-length{position:absolute;background:#070d20dc;color:white;font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;line-height:1.3;backdrop-filter:blur(10px)}
 .tv-label{top:13px;left:13px}.tv-length{bottom:10px;right:10px;font-variant-numeric:tabular-nums}
+.tv-label.tv-tag{background:#061a27ed;color:#93ffe6;font-size:clamp(10px,1vw,12px);letter-spacing:.035em;max-width:calc(100% - 20px);width:fit-content}
 .tv-play,.tv-arrow{position:absolute;bottom:12px;left:12px;background:#090e20ac;border:1px solid #ffffff59;width:37px;height:37px;justify-content:center;border-radius:100%;backdrop-filter:blur(9px)}
 .tv-arrow{left:auto;right:12px}.tv-play svg{width:15px;height:15px}
 .tv-progress{position:absolute;left:0;bottom:0;height:4px;background:var(--cyan);z-index:2}
@@ -234,4 +240,22 @@ dialog.tv-player{width:min(96%,1024px,calc((100dvh - 172px)*1.778));min-width:mi
 @media(max-width:680px){
  .tv-costa .tv-copy,.tv-magia .tv-copy{padding-top:49%}
  .tv-magia h1{text-wrap:balance}
+}
+@media(min-width:681px){
+ .tv-independent h1{font-size:clamp(35px,4.2vw,66px);max-width:9em}
+ .tv-independent .tv-art{width:67%;object-position:60% center}
+ .tv-independent:before{background:linear-gradient(90deg,var(--base-art) 0 34%,transparent 74%),linear-gradient(0deg,#04081b55,transparent 46%)}
+ .tv-related{grid-template-columns:repeat(2,minmax(0,1fr));max-width:970px}
+}
+@media(min-width:681px) and (max-width:1080px){
+ .tv-independent:before{background:linear-gradient(90deg,var(--base-art) 0 36%,transparent 94%),linear-gradient(0deg,#04081b73,transparent 60%)}
+ .tv-independent .tv-copy{width:55%}
+}
+@media(max-width:680px){
+ .tv-independent:before{border-radius:0}
+ .tv-independent .tv-copy{padding-top:48%}
+ .tv-independent .tv-actions{flex-wrap:wrap}
+}
+@media(max-width:415px){
+ .tv-label.tv-tag{max-width:103px;left:6px;top:6px;line-height:1.13}
 }
