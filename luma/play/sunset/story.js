@@ -150,7 +150,6 @@ function reset(g){
  $('sdFault').hidden=true;if(w.race)ayudas.reset();$('sdEthics').hidden=true
  if(w.race){for(let o of art)o.obj.visible=false;arch.visible=false;return}
  arch.visible=true;shore.reset(g)
- if(G.audio())for(let key of ['protesta','celular','arresto','patrulla','mijito','ladron','hola','moneda','jugar'])cacheLine(key)
  let old={};try{old=JSON.parse(localStorage.getItem(SAVE))||{}}catch{}
  d={cash:0,bags:0,active:'kiss',done:{},taken:{},party:0,yacht:0,guests:[],paint:null,...old}
  barrioInit();ayudas.reset();plazas8.reset();applyLook()
@@ -164,7 +163,7 @@ function reset(g){
 function open(title,cap='SUNSET DRIVE'){
  if(G.menuState()!=='drive'&&!menuOpen)return false
  portalHide()
- if(!menuOpen){silence();G.setPause(true)}
+ if(!menuOpen)G.setPause(true)
  $('sdEthics').hidden=true
  menuOpen=true;$('sdTitle').textContent=title;$('sdCap').textContent=cap;$('sdSheet').hidden=false
  $('sdTabs').replaceChildren();$('sdList').replaceChildren();$('sdCredits').textContent='';$('sdScroll').scrollTop=0
@@ -417,7 +416,7 @@ function customize(){
    }
  })))
 }
-let speechEnd=0,announce=0,line='',phone=null,trip=null,arrestLine=false
+let speechEnd=0,announce=0,phone=null,trip=null,arrestLine=false
 const cell=new T.Group()
 block(cell,0,0,0,.119,.225,.025,0x25232a)
 block(cell,0,0,.015,.108,.206,.006,0x6fffe3,true)
@@ -427,62 +426,15 @@ const juan=createActor('ped',16,true,{glasses:true,bald:true})
 juan.scale.setScalar(.96)
 const hello=new T.Group()
 sign(hello,'JUAN   /   E',0,0,0,1.53,.38,'#12483e','#ffedb9')
-const sounds=new Map()
-let speaking=null,voiceToken=0
-const liveClips=new Set()
-function cacheLine(key){
- const ac=G.audioContext()
- if(!ac||typeof fetch!=='function')return null
- if(!sounds.has(key))sounds.set(key,fetch(key+'.mp3?v=6').then(r=>{if(!r.ok)throw Error('audio');return r.arrayBuffer()}).then(buffer=>ac.decodeAudioData(buffer)).catch(()=>null))
- return sounds.get(key)
-}
-function silence(){
- voiceToken++
- for(let node of liveClips){try{node.stop()}catch{}}
- liveClips.clear();speaking=null
- try{if(line)window.speechSynthesis?.cancel()}catch{}
- line=''
-}
+function silence(){G.mezcla.silence()}
 function say(who,words,radio=false,bonus=''){
- const repeated=words===line&&speechEnd>w.t+.7
- speechEnd=w.t+(radio?3.6:words.startsWith('¡Qué divertido')?3.5:2.65)
- const box=$('sdTalk')
- box.hidden=false;box.dataset.radio=radio?'yes':'no'
- $('sdWho').textContent=who;$('sdWords').textContent=words
- $('sdLoot').textContent=bonus;$('sdLoot').hidden=!bonus
- if(repeated||!G.audio())return
- const preceding=bonus&&speaking&&line.includes('Qué te pasa')?speaking:null
- if(!preceding)silence()
- line=words
- if(radio)G.radio()
- const lineClip={'¡Ey, ladrón! ¡Me robó!':'ladron','¡Hola!':'hola','¿Una moneda?':'moneda','¿Me ayudás, mijito?':'mijito','¡Qué divertido! Jugaría todo el día.':'jugar'}
- const key=lineClip[words]||(radio?(w.arrest?'arresto':'patrulla'):bonus?'celular':words==='¡Ey! ¿Qué te pasa?'?'protesta':null)
- const token=voiceToken
- function spoken(){
- if(token!==voiceToken||!G.audio())return
- try{
-  const s=window.speechSynthesis
-  if(!s||!window.SpeechSynthesisUtterance)return
-  const msg=new SpeechSynthesisUtterance(words),voices=s.getVoices()
-  const voice=['es-UY','es-AR','es-419','es-CL','es-MX','es'].map(l=>voices.find(v=>v.lang.replace('_','-').startsWith(l))).find(Boolean)
-  if(voice)msg.voice=voice
-  msg.lang=voice?.lang||'es-UY';msg.rate=radio?1.04:1.1;msg.pitch=radio?.78:who==='Juan'?.83:1.12
-  if(radio)msg.onend=()=>{if(line===words&&G.audio())G.radio()}
-  s.speak(msg)
- }catch{}
- }
- const clip=key&&cacheLine(key)
- if(!clip){spoken();return}
- clip.then(buffer=>{
-   if(token!==voiceToken||!G.audio()||(G.menuState()!=='drive'&&!(key==='jugar'&&G.menuState()==='journal')))return
-   if(!buffer){spoken();return}
-   const ac=G.audioContext(),node=ac.createBufferSource(),volume=ac.createGain()
-   node.buffer=buffer;volume.gain.value=radio?.92:.88;node.connect(volume);volume.connect(ac.destination)
-   node.onended=()=>{liveClips.delete(node);node.disconnect();volume.disconnect();if(speaking===node){speaking=null;if(radio&&G.audio())G.radio()}}
-   let start=preceding?max(ac.currentTime,preceding.endsAt+.035):ac.currentTime
-   if(preceding)speechEnd=max(speechEnd,w.t+buffer.duration+start-ac.currentTime)
-   node.endsAt=start+buffer.duration;liveClips.add(node);speaking=node;node.start(start)
- }).catch(spoken)
+ speechEnd=w.t+(radio?3.6:2.65)
+ G.mezcla.say(who,words,radio,bonus,G.radio)
+}
+function proximaMision(){
+ if(!d||!w||w.race||w.ended)return null
+ const id=Q[d.active]&&!done(d.active)?d.active:quests.find(q=>!done(q[0]))?.[0]
+ return id?{id,title:labelFor(id),busy:!!(w.arrest||w.wanted||w.fight||w.boarding||w.airMove||w.helping||menuOpen)}:null
 }
 function denuncia(who='Peatón'){
  say(who,'¡Ey, ladrón! ¡Me robó!')
@@ -496,10 +448,9 @@ function report(){
  }
  if((w.lastBags??w.bags)<w.bags)denuncia('Vendedor')
  w.lastBags=w.bags
- if(w.t>speechEnd)$('sdTalk').hidden=true
  if(w.arrest&&!arrestLine){arrestLine=true;say('Policía de Montevideo','Usted está arrestado.',true);return}
  if(!w.wanted)announce=0
- else if(!w.arrest&&w.t>=announce&&w.t>speechEnd+.25&&!room&&zone!=='D'&&!flight){
+ else if(!w.arrest&&w.t>=announce&&w.t>speechEnd+.25&&!G.mezcla.voiceBusy()&&!room&&zone!=='D'&&!flight){
    say('Policía de Montevideo','¡Policía de Montevideo! ¡Manos en alto!',true);announce=w.t+11
  }
 }
@@ -565,7 +516,7 @@ function service(){
  return area.transit??=buildTransit({T,city:island()?null:city,scene:area.scene,noiseMap,createCar,place,nearS,streetH})
 }
 const busRide=makeBusRide({state:()=>({w,area,way,mission:alt?.id||d.active}),point,service,nearS,island,moveTo,stop,award,effect,toast,impact})
-const movilidad=crearMovilidad({T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast,effect,service,state:()=>({w,zone,area,autoOn,room,trip,flight,blocked:riders.busy()||sitios8.active()})})
+const movilidad=crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast,effect,service,state:()=>({w,zone,area,autoOn,room,trip,flight,blocked:riders.busy()||sitios8.active()})})
 const murales=crearMurales({T,point,open,close,crime,stop,toast,effect,state:()=>({w,zone,city,menuOpen,autoOn,room,trip,flight,blocked:riders.busy()||sitios8.active()})})
 const partner=actor('player'),friendTag=new T.Group()
 let friendCar,friendStyle=-1,friendPos=null
@@ -1190,7 +1141,7 @@ function impact(v,guided){
  }
 }
 
-const feria=buildFeria({T,block,sign,say,effect,award,open,close,refresh,offer,toast,audioContext:G.audioContext,audio:G.audio})
+const feria=buildFeria({T,block,sign,say,effect,award,open,close,refresh,offer,toast,audioContext:G.audioContext,audio:G.audio,output:G.output})
 const ayudas=crearAyudas({T,G,scene,local,block,sphere,sign,offer,award,done,effect,say,toast,point,dist,stop,save,moveTo,island,outside,service,avatar,estado:()=>({w,d,trip,flight,driveBoat,autoOn,area})})
 // El saldo de cada categoría es acumulativo. Las misiones se cobran una sola vez.
 // Espacios públicos, juegos y mirador. El mismo modelo acompaña la plaza cercana.
@@ -4527,6 +4478,7 @@ const mar9=(()=>{
  return {ready,clear,dive,step,board,draw,stroke,camera:view}
 })()
 function launch(kind){
+ if(kind==='heli'&&heli&&!heli.stolen)denuncia('Tripulación')
  if(w.car)park()
  let p=kind==='jet'?hangar:heli
  if(island()){sceneTo('C',getCity().spawn);p={...hangar,z:3590};transition('Montevideo','Helicóptero   /   Vuelo libre')}
@@ -5747,5 +5699,5 @@ function draw(){
  sceneDetails(s);sitios8.draw();renderer.render(s,camera)
  if(flight||driveBoat)$('condition').textContent=flight?round(flight.h)+' m de altura':'Navegación'
 }
-return {show9,toggleWings,reset,step,draw,islandView,hit,use,panel,auto,close,silence,matrixLaunch}
+return {proximaMision,show9,toggleWings,reset,step,draw,islandView,hit,use,panel,auto,close,silence,matrixLaunch}
 }

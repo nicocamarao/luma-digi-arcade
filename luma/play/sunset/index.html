@@ -485,7 +485,8 @@ body:not(.play) #sdPaint,body:is(.dialog,.shot) #sdPaint,#sdPaint[hidden]{displa
 #sdList #sdGraffiti .sdConfirm button{background:#ffca78;color:#182338;min-height:46px;font-size:15px}
 #sdGraffiti button:disabled{opacity:.5}
 @media(max-height:520px){#sdPaint:not([hidden]){bottom:25%;padding:6px 12px}#sdGraffiti{max-width:312px}}
-</style></head>
+</style><link rel="stylesheet" href="radio/estilo.css?v=12">
+</head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="go" viewBox="0 0 24 22"><path d="M3 3l8 8-8 8M13 3l8 8-8 8"/></symbol>
@@ -598,7 +599,23 @@ body:not(.play) #sdPaint,body:is(.dialog,.shot) #sdPaint,#sdPaint[hidden]{displa
 <div id="sdFiesta" hidden></div>
 
 <div id="sdDuo" hidden><span id="sdTurn"></span><button id="sdCoFly" type="button" hidden></button><button id="sdShare" type="button"></button><i id="sdTime"></i></div>
+<aside id="fmPanel" hidden aria-labelledby="fmBrand">
+ <header><b id="fmBrand"><i></i> RADIO SUNSET</b><button id="fmClose" aria-label="Cerrar radio">×</button></header>
+ <div class="fmTrack">
+  <button id="fmPrev" aria-label="Tema anterior"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button>
+  <div aria-live="polite"><strong id="fmName"></strong><small id="fmType"></small></div>
+  <button id="fmNext" aria-label="Tema siguiente" title="Tema siguiente · N"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z"/></svg></button>
+ </div>
+ <label>Música <input id="fmmusic" type="range" min="0" max="100"><output id="fmmusicVal"></output></label>
+ <label>Voces <input id="fmvoice" type="range" min="0" max="100"><output id="fmvoiceVal"></output></label>
+ <label>Efectos <input id="fmfx" type="range" min="0" max="100"><output id="fmfxVal"></output></label>
+ <label class="fmCheck"><input type="checkbox" id="fmNews"> Boletines de misión</label>
+ <div class="fmActions"><button id="fmPower">Apagar música</button><button id="fmNow" title="Boletín de misión · B">Boletín ahora</button></div>
+ <small class="fmKeys">N · Siguiente tema &nbsp; &nbsp; B · Escuchar boletín</small>
+</aside>
+<div hidden id="fmFlash" role="status"><small><i></i> RADIO SUNSET &nbsp; / &nbsp; PRÓXIMA MISIÓN</small><strong id="fmTitle"></strong><span id="fmText"></span></div>
 <nav id="tools">
+<button id="fmOpen" class="round playOnly" aria-label="Radio Sunset" aria-controls="fmPanel" aria-expanded="false" title="Radio Sunset · N para cambiar de tema"><svg viewBox="0 0 24 24"><path d="M4 8 20 3M3 8h18v12H3Z"/><circle cx="9" cy="14" r="3.2"/><path d="M15 12h3m-3 4h3"/></svg></button>
 <button id="sound" class="round" aria-label="Silenciar" title="Sonido"><svg><use href="#volume"/></svg></button>
 <button id="cam" class="round playOnly" aria-label="Cambiar cámara" title="Cámara"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button id="expand" class="round" aria-label="Pantalla completa" title="Pantalla completa"><svg><use href="#wide"/></svg></button>
@@ -765,16 +782,19 @@ void hit(double otherSpeed) {
 <script src="shore.js?v=10"></script>
 <script src="atlas.js?v=10"></script>
 <script src="ayudas.js?v=10"></script>
-<script src="feria.js?v=10"></script>
+<script src="feria.js?v=12"></script>
 <script src="buses.js?v=10"></script>
 <script src="danza.js?v=10"></script>
 <script src="amigos.js?v=10"></script>
-<script src="movilidad.js?v=10"></script>
+<script src="movilidad.js?v=12"></script>
 <script src="viviendas.js?v=10"></script>
 <script src="super.js?v=10"></script>
 <script src="murales.js?v=10"></script>
-<script src="story.js?v=10"></script>
-<script src="rambla.js?v=10-ads1"></script>
+<script src="boletines.js?v=12"></script>
+<script src="radio/cortes.js?v=12"></script>
+<script src="radio.js?v=12"></script>
+<script src="story.js?v=12"></script>
+<script src="rambla.js?v=12"></script>
 <script type="text/plain" id="licenses">Three.js | Copyright 2010-2023 Three.js Authors. MIT License.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

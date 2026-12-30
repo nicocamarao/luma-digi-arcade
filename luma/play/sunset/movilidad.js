@@ -73,7 +73,7 @@ function agregarMillan(network){
 
 // Adaptación del cycle(kind) de Montevideo con Kiri. La marcha de Sunset
 // es hacia -Z. Se comparten las mallas, pero cada ejemplar gira por separado.
-function crearMovilidad({T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast,effect,service,state}){
+function crearMovilidad({denuncia,T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast,effect,service,state}){
  const {PI,sin,cos,atan2,acos,hypot,abs,min,max,ceil,floor,round}=Math
  const clamp=(n,a,b)=>min(b,max(a,n)),wrap=n=>atan2(sin(n),cos(n))
  const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z)
@@ -320,6 +320,7 @@ function crearMovilidad({T,actor,avatar,pose,point,moveTo,offer,crime,stop,toast
      const q=area.resolve(c.x+cos(c.yaw)*.89,c.z+sin(c.yaw)*.89,.38)
      c.x=q.x;c.z=q.z;c.yaw-=PI*.068
      crime(24)
+     denuncia(c.kind===1?'Ciclista':'En monopatín')
    }else{
      const i=parked.indexOf(c)
      if(i<0)return

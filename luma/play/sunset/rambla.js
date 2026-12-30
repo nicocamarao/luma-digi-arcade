@@ -3665,7 +3665,7 @@ function draw3(st){
  reflect();renderer.render(scene,camera)
 }
 
-const story=makeStory({audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandUnderside:underside,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush()}else resume()}})
+const story=makeStory({mezcla,output:()=>fxOut,audioContext:()=>ac,audio:()=>audioOn,radio:()=>{noiseFx(2150,.18,.25);note(946,846,.092,.11)},islandHero:hero,islandUnderside:underside,islandWalker:actorSets.player[0],T,scene,indoor,skyMap,noiseMap,renderer,camera,createCar,createActor,road,streetH,nearS,place,angle,atmo,hemi,sun,lightDir,shadowPad,shadowPerson,contact,draw3,m,keys,held,clearKeys,effect,canvas,body,radar,mapCtx,updateHUD,swipe:()=>swiping,menuState:()=>state,setPause:(p)=>{if(p){cancelAnimationFrame(animFrame);clearKeys();state='journal';hush(true)}else resume()}})
 return {draw:st=>st.race?draw3(st):story.draw(st),resize:size3,story}
 }
 const ccanvas=$('coverArt'), g=ccanvas.getContext('2d'), image=src=>new Promise((ok,no)=>{let img=new Image();img.onload=()=>ok(img);img.onerror=no;img.src=src})
@@ -3702,12 +3702,16 @@ record()
 document.querySelectorAll('.paint').forEach((b,i)=>b.onclick=()=>{
  selected=i;document.querySelectorAll('.paint').forEach((p,j)=>p.setAttribute('aria-pressed',i===j?'true':'false'));drawCover()
 })
+let fxOut
+const mezcla=crearRadioSunset({$,enabled:()=>audioOn,state:()=>state,mission:()=>renderer3D?.story.proximaMision(),notify:announce,wake:wakeAudio,toggleMaster:()=>$('sound').click()})
 function wakeAudio(){
  if(!audioOn||!(window.AudioContext||window.webkitAudioContext))return
- if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}
+ if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return}
  try{
    ac=new (window.AudioContext||window.webkitAudioContext)()
-   const compressor=ac.createDynamicsCompressor();compressor.connect(ac.destination)
+   if(ac.state!=='running')ac.resume().catch(()=>{})
+   const buses=mezcla.attach(ac);fxOut=buses.fx
+   const compressor=ac.createDynamicsCompressor();compressor.connect(buses.ambiente)
    out=ac.createGain();out.gain.value=0;out.connect(compressor)
    const wave=ac.createPeriodicWave(new Float32Array(16),new Float32Array([0,.64,.3,.19,.31,.14,.08,.05,.14,.08,.04,.03,.02,.04,.03,.01]))
    engine=[1,1.011,.5].map((ratio,i)=>{
@@ -3726,9 +3730,11 @@ function wakeAudio(){
    air=band(550,.78);skid=band(1720,5);whine=band(112,1)
  }catch{ac=null}
 }
-function hush(){renderer3D?.story?.silence?.();if(out)out.gain.setTargetAtTime(0,ac.currentTime,.06)}
+function ensureAudio(){if(audioOn&&['loading','journal','drive'].includes(state)&&ac?.state!=='running')wakeAudio()}
+for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,ensureAudio,{capture:true,passive:true})
+function hush(journal=false){mezcla.hold(journal);if(out)out.gain.setTargetAtTime(0,ac.currentTime,.06)}
 function engineSound(speed,rpm,throttle,slide){
- if(!out||!audioOn||state!=='drive'){hush();return}
+ if(!out||!audioOn||state!=='drive')return
  const now=ac.currentTime
  out.gain.setTargetAtTime(.65,now,.05)
  engine.forEach(({sound,filter,node,ratio},i)=>{
@@ -3746,7 +3752,9 @@ function impact(){
 $('sound').onclick=()=>{
  audioOn=!audioOn;$('sound').querySelector('use').setAttribute('href',audioOn?'#volume':'#mute')
  $('sound').setAttribute('aria-label',audioOn?'Silenciar':'Activar sonido')
- if(!audioOn){hush();renderer3D?.story?.silence?.()}else wakeAudio()
+ if(!audioOn)hush()
+ else{wakeAudio();if(state==='drive')mezcla.begin()}
+ mezcla.render()
 }
 $('expand').onclick=async()=>{
  try{
@@ -3788,7 +3796,7 @@ function note(f,to,d,volume=.17,type='sine',delay=0){
  const a=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay
  a.type=type;a.frequency.setValueAtTime(f,t);a.frequency.exponentialRampToValueAtTime(to,t+d)
  v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(volume,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d)
- a.connect(v);v.connect(out);a.start(t);a.stop(t+d+.01)
+ a.connect(v);v.connect(fxOut);a.start(t);a.stop(t+d+.01)
 }
 function noiseFx(f,d,v,rate=.7){
  if(!ac||!out||!audioOn||state!=='drive')return
@@ -3796,14 +3804,17 @@ function noiseFx(f,d,v,rate=.7){
  const a=ac.createBuffer(1,Math.ceil(ac.sampleRate*d),ac.sampleRate),buf=a.getChannelData(0)
  for(let i=0;i<buf.length;i++)buf[i]=Math.random()*2-1
  n.buffer=a;band.type='bandpass';band.frequency.value=f;band.Q.value=rate;volume.gain.setValueAtTime(v,t);volume.gain.exponentialRampToValueAtTime(.0001,t+d)
- n.connect(band);band.connect(volume);volume.connect(out);n.start(t)
+ n.connect(band);band.connect(volume);volume.connect(fxOut);n.start(t)
 }
 function effect(type,severity){
  switch(type){
   case 'step':noiseFx(434,.2,.19);note(121,38,.115,.101);break
-  case 'swish':noiseFx(1133,.28,.33);break
+  case 'swish':noiseFx(1040,.32,.57,.82);noiseFx(315,.24,.38);break
   case 'splash9':noiseFx(228,.54,.85);noiseFx(903,.68,.32);noiseFx(2165,.48,.18);break
-  case 'hit':noiseFx(775,.23,.77);note(205,39,.18,.5);break
+  case 'hit':
+    if(mezcla.golpe())note(162,56,.20,.25,'sine',.083)
+    else{noiseFx(690,.28,1.02);noiseFx(1750,.14,.59);note(205,47,.26,.78,'triangle')}
+    break
   case 'crash':
     impact();noiseFx(560,.6,.92);note(147,22,.57,.88,'triangle')
     for(let i=0;i<15;i++)note(490+Math.random()*2860,1390+Math.random()*2500,.33,.065,'sine',i*.033)
@@ -3819,7 +3830,7 @@ function effect(type,severity){
  }
 }
 function ambience(w,u,rpm){
- if(!out||!ac||!audioOn){hush();return}
+ if(!out||!ac||!audioOn||state!=='drive')return
  const t=ac.currentTime
  if(!siren){
   const osc=ac.createOscillator(),gain=ac.createGain()
@@ -3874,7 +3885,7 @@ function cycleCam(){
 }
 addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return
- if(!$('sdLink').hidden)return; if(state==='journal'){if(['KeyM','Escape','KeyP'].includes(e.code)&&!e.repeat)renderer3D.story.close();return}
+ if(!$('sdLink').hidden)return; if(state==='drive'&&mezcla.keypress(e))return; if(state==='journal'){if(['KeyM','Escape','KeyP'].includes(e.code)&&!e.repeat)renderer3D.story.close();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyQ','KeyF','KeyE'].includes(e.code)){
    if(e.code==='Space'&&state!=='drive'&&e.target.tagName==='BUTTON')return
    if(e.code==='Space'&&state==='drive'&&!game.w.race&&(game.w.airMove||game.w.airGrace)){
@@ -3944,7 +3955,7 @@ $('retry').onclick=()=>reset()
 $('about').onclick=()=>{
  state='help'
  const phone=touch||innerWidth<=850
- const tips=racing?'Completá 3,2 km sin destruir el auto. El tiempo empieza al acelerar.':phone?'Mové la palanca para caminar. Arrastrá a los lados para mirar y deslizá hacia arriba para golpear. Acercate a un auto o a la tienda para interactuar. Adentro, pisá los círculos para llevarte los objetos.':'WASD o flechas para moverte, Shift para correr y F para golpear. Arrastrá para mirar y usá E junto a autos y tiendas. Pisá los círculos para recoger objetos.'
+ const tips=racing?'Completá 3,2 km sin destruir el auto. El tiempo empieza al acelerar.':phone?'Mové la palanca para caminar. Arrastrá a los lados para mirar y deslizá hacia arriba para golpear. Acercate a un auto o a la tienda para interactuar. En el súper pagá en caja. Tocá la radio para cambiar la música.':'WASD o flechas para moverte, Shift para correr y F para golpear. Arrastrá para mirar y usá E junto a autos y tiendas. N cambia el tema y B pide el boletín de la próxima misión.'
  const carTip=phone?'Usá la palanca y los pedales. Si salís volando, girá y tocá Trampolín para saltar.':'Espacio frena. Si salís volando, girá con A o D y saltá con Espacio. P pausa.'
  modal('Controles',(racing?'':'M abre las misiones, el mapa y Amigos. Tocá una misión o usá Q para llegar. Con E interactuás. Parate delante del ómnibus, subí con E y cambiá de cámara con C. El portal de arriba te da 5 viajes por día.\n\n')+tips+'\n\n'+carTip,'Volver',menu)
 }
@@ -3955,8 +3966,8 @@ function pause(){
  modal('Pausa',info,'Continuar',resume,true)
  window.lumaAdBreak?.(()=>state==='pause')
 }
-function resume(){
- hideModal();wakeAudio();state='drive';lastTime=performance.now();animFrame=requestAnimationFrame(tick)
+function resume(fresh=false){
+ hideModal();wakeAudio();state='drive';mezcla.begin(fresh===true);lastTime=performance.now();animFrame=requestAnimationFrame(tick)
 }
 function finish(w){
  clearKeys();hush();state='finish'
@@ -3975,9 +3986,9 @@ function finish(w){
 }
 function reset(keep=false){
  cancelAnimationFrame(animFrame);hideModal();if(!keep)clearKeys()
- lastPose='';game=createWorld(shades[selected],racing,effect);renderer3D.story.reset(game)
+ mezcla.hold();lastPose='';game=createWorld(shades[selected],racing,effect);renderer3D.story.reset(game)
  renderer3D.draw(game.w);body.classList.add('play');$('load').hidden=true
- $('flash').style.opacity=0;updateHUD(game.w);resume()
+ $('flash').style.opacity=0;updateHUD(game.w);resume(true)
 }
 function error3D(e){
  console.warn(e);clearKeys();hush();state='error';cancelAnimationFrame(animFrame)
@@ -4106,7 +4117,7 @@ function tick(now){
  if(w.car&&!swiping){w.view=shortest(w.view)*exp(-dt*5.6);w.tilt*=exp(-dt*5.6)}
  try{
   w=w.race?game.advance(dt,u):renderer3D.story.step(dt,u);let rpm=updateHUD(w)
-  ambience(w,u,rpm);renderer3D.draw(w)
+  ambience(w,u,rpm);mezcla.tick();renderer3D.draw(w)
  }catch(e){error3D(e);return}
  if(w.ended){finish(w);return}
  if(state!=='drive')return
