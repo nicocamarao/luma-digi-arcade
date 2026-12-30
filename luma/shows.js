@@ -1,5 +1,77 @@
 export const shows = [
   {
+    "slug": "kiri-navidad",
+    "title": "Kiri y Nieve · La bombilla perdida",
+    "label": "Policial navideño en Montevideo",
+    "independent": true,
+    "summary": "En una ronda de mate, alguien cambia la bombilla de Alba por otra sin su estrella de oro. Kiri, Nieve, Mora y Pipo siguen dos golpes de metal por las ferias navideñas del Parque Rodó y el Buceo.",
+    "added": "2026-12-30",
+    "updated": "2026-12-30",
+    "cover": 1,
+    "episodes": [
+      {
+        "season": 4,
+        "episode": 1,
+        "title": "¿Quién cebó el último?",
+        "seconds": 77
+      },
+      {
+        "season": 4,
+        "episode": 2,
+        "title": "La punta torcida",
+        "seconds": 71
+      },
+      {
+        "season": 4,
+        "episode": 3,
+        "title": "El testigo de acero",
+        "seconds": 71
+      },
+      {
+        "season": 4,
+        "episode": 4,
+        "title": "El reno bajo sospecha",
+        "seconds": 72
+      },
+      {
+        "season": 4,
+        "episode": 5,
+        "title": "Cartas al Buceo",
+        "seconds": 66
+      },
+      {
+        "season": 4,
+        "episode": 6,
+        "title": "El agujero que faltaba",
+        "seconds": 74
+      },
+      {
+        "season": 4,
+        "episode": 7,
+        "title": "Diez segundos",
+        "seconds": 69
+      },
+      {
+        "season": 4,
+        "episode": 8,
+        "title": "Una pista en venta",
+        "seconds": 68
+      },
+      {
+        "season": 4,
+        "episode": 9,
+        "title": "Dos golpes secos",
+        "seconds": 71
+      },
+      {
+        "season": 4,
+        "episode": 10,
+        "title": "La primera cebada",
+        "seconds": 74
+      }
+    ]
+  },
+  {
     "slug": "kiri-rambla",
     "title": "Kiri y Nieve · El silbato de la Rambla",
     "label": "Policial en Montevideo",

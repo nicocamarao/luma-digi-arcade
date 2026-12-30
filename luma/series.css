@@ -50,6 +50,7 @@ nav,.more-nav{gap:clamp(12px,1.5vw,27px)}
 .tv-magia{--base-art:#171a46;--accent:#9deaff}
 .tv-kiri{--base-art:#092932;--accent:#82f8dc}
 .tv-kiri-rambla{--base-art:#062a36;--accent:#82f8dc}
+.tv-kiri-navidad{--base-art:#07352c;--accent:#ffda83}
 .tv-kiri-sayago{--base-art:#27183c;--accent:#ffda80}
 .tv-art{position:absolute;inset:0 0 0 auto;width:74%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}
 .tv-hero:before,.tv-hero:after,.tv-thumb:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
@@ -245,7 +246,7 @@ dialog.tv-player{width:min(96%,1024px,calc((100dvh - 172px)*1.778));min-width:mi
  .tv-independent h1{font-size:clamp(35px,4.2vw,66px);max-width:9em}
  .tv-independent .tv-art{width:67%;object-position:60% center}
  .tv-independent:before{background:linear-gradient(90deg,var(--base-art) 0 34%,transparent 74%),linear-gradient(0deg,#04081b55,transparent 46%)}
- .tv-related{grid-template-columns:repeat(2,minmax(0,1fr));max-width:970px}
+ .tv-related{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:681px) and (max-width:1080px){
  .tv-independent:before{background:linear-gradient(90deg,var(--base-art) 0 36%,transparent 94%),linear-gradient(0deg,#04081b73,transparent 60%)}
