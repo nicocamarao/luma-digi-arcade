@@ -1,5 +1,21 @@
 export const games=[
  {
+  "n": 134,
+  "id": "orilla",
+  "mode": "online",
+  "added": "2027-01-01",
+  "updated": "2027-01-01",
+  "title": "Orilla • Los Titanes",
+  "url": "../orilla/",
+  "media": "orilla",
+  "category": "Explore",
+  "tag": "3D",
+  "desc": "Abrí la sombrilla, nadá hasta la boya y armá un castillo de arena. Jugá al fútbol tenis, subí a la casilla de guardavidas y cruzá la pasarela para recorrer Los Titanes con Kiri. Podés jugar solo o sumarte a la sala en línea desde el mapa.",
+  "sub": "",
+  "original": true,
+  "aliases": "playa Los Titanes verano Costa de Oro Canelones Uruguay sombrilla olas gaviotas natación voley pelota Plaza Delfos rambla Artigas club La Tuna Kiri 3D primera persona"
+},
+ {
   "n": 133,
   "id": "goku-escaleras",
   "mode": "solo",
@@ -1760,6 +1776,12 @@ export const games=[
  }
 ];
 export const clips=[
+ {
+  "start": 0,
+  "media": "orilla",
+  "title": "Orilla • Los Titanes",
+  "game": "orilla"
+},
  {
   "start": 0,
   "media": "goku-escaleras",

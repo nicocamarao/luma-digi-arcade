@@ -2,17 +2,17 @@ import {share,shareButton,showAddress} from './sharing.js?v=pt1230a'
 import {introURL} from './branding.js?v=pt1230a'
 import {catalogAds,placementFor,h5Document} from './ads.js?v=ads1230'
 import {arcadeDocument,focusMode} from './embed.js?v=pt1230a'
-import {games,clips} from './catalog.js?v=tv21'
+import {games,clips} from './catalog.js?v=orilla-0101'
 import {renderSeries,searchSeries} from './series.js?v=pt1230a'
 import {icon} from './icons.js'
-import {social} from './social.js?v=stairs1'
-import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=stairs1'
-import {track,objective} from './achievements.js?v=stairs1'
+import {social} from './social.js?v=orilla-0101'
+import {hasSave,resetGame,resetNote,isIsolated,isolateHTML} from './saves.js?v=orilla-0101'
+import {track,objective} from './achievements.js?v=orilla-0101'
 // Share pages live in a subdirectory. Keep all assets and game links rooted in Luma.
 const appBase=document.createElement('base')
 appBase.href=new URL('./',import.meta.url).href
 document.head.prepend(appBase)
-const clipURL=m=>'https://nicocamarao.github.io/luma-series/media/'+m+'.mp4'
+const clipURL=m=>m==='orilla'?new URL('./media/orilla.mp4',import.meta.url).href:'https://nicocamarao.github.io/luma-series/media/'+m+'.mp4'
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)]
 const main=$('main'),modal=$('dialog'),search=$('.search input'),state=social.state
 const byID=new Map(games.map(g=>[g.id,g])),byClip=new Map(clips.map(v=>[v.media,v]))
@@ -31,7 +31,7 @@ const gameBadge=g=>'<span class="mode '+g.mode+'" title="'+modeText[g.mode]+'">'
 const gameDates=g=>'<time datetime="'+g.added+'">En Luma desde el '+g.added.split('-').reverse().join('/')+'</time>'+(g.updated?'<time datetime="'+g.updated+'">Actualizado '+g.updated.split('-').reverse().join('/')+'</time>':'')
 const genreName=['Todos','Aventura','Acción','Arcade','Carreras','Puzles','Multijugador','Explorar','Estrategia','Ritmo','Creatividad','Aprender','RA y apps','En línea','En el mismo dispositivo','Un jugador']
 
-const featured=['kiri-friends','canta','mago-del-valle','goku-sellos','montevideo-kiri'].map(i=>byID.get(i))
+const featured=['kiri-friends','orilla','canta','mago-del-valle','goku-sellos','montevideo-kiri'].map(i=>byID.get(i))
 const quick=['canta','mago-del-valle','goku-sellos','infinity']
 const quickLinks=()=>'<div class="shortcuts">'+quick.map((id,i)=>'<a href="'+link(byID.get(id))+'"><img src="media/'+byID.get(id).media+'.webp" alt=""><span>'+['Canta','Goku • Mage of the Valley','Goku • Eleven Seals','Goku • Infinity Seals'][i]+'</span>'+icon('right')+'</a>').join('')+'</div>'
 const gameNames=g=>[g.title,g.aliases||'',g.id,g.media,g.category,g.tag,genreName[genres.indexOf(g.category)],modes[g.mode],modeText[g.mode],g.mode==='online'?'realtime online real time':'',g.desc,g.sub,(g.id?.startsWith('digi-')||g.id?.startsWith('gh-'))?'Digimon':'',g.n===4?'Montevideo con Kiri':''].join(' ')
@@ -304,7 +304,7 @@ function play(g){
    try{if(!localStorage.getItem('goku-names-v2'))localStorage.setItem('goku-names-v2','1')}catch{}
  }
  title(g.title);const from=g.original?'Original URL':'Open in tab'
- const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97,102].includes(g.n)?'; camera; microphone':g.id==='amor'?'; camera':'')+(g.id==='canta'?'; clipboard-write':'')
+ const allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; xr-spatial-tracking"+([0,4,5,7,74,75,76,77,97,102,134].includes(g.n)?'; camera; microphone':g.id==='amor'?'; camera':'')+(g.id==='canta'?'; clipboard-write':'')
  main.innerHTML='<div class="gamehead"><a href="#discover" class="goBack" aria-label="Back to games">'+icon('back')+'</a><div><h1>'+escape(g.title)+'</h1><small class="game-byline">'+gameBadge(g)+gameDates(g)+'</small></div>'+heart(g.id)+shareButton('juego-'+g.id)+'<a class="soft direct" href="'+g.url+'" target="_blank" rel="noopener">'+icon('open')+'<span>'+from+'</span></a></div><div class="playlayout"><div class="gamearea"><div id="stage"><div id="framing"><div class="loading">Loading game…</div></div><div class="playerbar"><button data-action="reload" title="Reload game">'+icon('refresh')+'<span>Reload</span></button><button data-action="reset-game" data-id="'+g.id+'" title="Reset game" aria-label="Reset game">'+icon('time')+'<span>Reset</span></button><button data-video="'+g.media+'">'+icon('video')+'<span>Trailer</span></button><button data-action="fullscreen">'+icon('full')+'<span>Full screen</span></button></div></div><div class="description"><p>'+g.desc+'</p><a class="quietlink" href="#community/tips">Tips & secrets '+icon('right')+'</a></div></div><aside class="room"><div class="roomhead"><h2>Live chat</h2><button data-action="people" class="people" aria-label="Room members"></button></div><div class="presence"></div><div class="messages" role="log" aria-live="polite"></div><form id="send"><input name="body" autocomplete="off" aria-label="Chat message" maxlength="300" required placeholder="Say something…"><button aria-label="Send message">'+icon('send')+'</button></form></aside></div><h2 class="challengeTitle">'+icon('cup')+'Achievements</h2><div class="goals">'+challenges(g)+'</div><div class="heading"><h2>More to play</h2></div><div class="tiles">'+visible.filter(h=>h.id!==g.id&&!h.brandDemo&&h.id!==g.legacyOf).sort((a,b)=>(b.category===g.category)-(a.category===g.category)).slice(0,5).map((g,i)=>card(g,i)).join('')+'</div>'
  if(g.id==='canta')$('#framing').classList.add('sing')
  if(g.legacyOf)$('.description').insertAdjacentHTML('beforebegin','<a class="edition" href="'+link(byID.get(g.legacyOf))+'">Open the complete edition '+icon('right')+'</a>')

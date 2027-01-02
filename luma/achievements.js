@@ -15,6 +15,7 @@ const matchPair=threshold('Find your first pair.','#pairs-pill');
 const classicPair=threshold('Find your first pair.','#live');
 const jump=threshold('Score a point on the track.','#jump-score');
 const rules={
+  'orilla':['Abrí la sombrilla azul de la playa.',s=>s.exists('#mission[data-sombrilla="abierta"]')],
   'goku-escaleras':threshold('Reach the first summit and recruit Krillin.','#teamCount'),
   'goku-sellos':['Run 100 meters in a trial or collect a race gem.',s=>(s.text('#distance span')==='m' && s.number('#distance')>=100)||s.number('#gemCount b')>0],
   canta:['Send a reaction in a room.',s=>s.exists('#session[data-reacted="true"]:not([hidden])')],

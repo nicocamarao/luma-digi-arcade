@@ -1,0 +1,57 @@
+<!doctype html><html lang="es-UY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#628cb6"><title>Orilla · Los Titanes | Luma Playtime</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}html,body{padding:0;margin:0;width:100%;height:100%;overflow:hidden;background:linear-gradient(#5089c7,#a2c1db 41%,#475f74 41%,#8395a1 51%,#cdb99d 51%);color:#fff;font:500 16px Arial,sans-serif}canvas,#film,#loading{position:fixed;inset:0;width:100%;height:100%}canvas{cursor:grab}canvas:active{cursor:grabbing}#film{pointer-events:none;background:linear-gradient(#0a263c51,transparent 23%,transparent 79%,#241e1d35),radial-gradient(ellipse at center,transparent 55%,#161c271e);text-shadow:0 1px 6px #14263a90}
+#mission{position:absolute;left:max(5vw,env(safe-area-inset-left));top:max(5vh,env(safe-area-inset-top));transition:opacity .7s;display:flex;gap:14px;align-items:center}#mission svg{width:41px;height:41px;filter:drop-shadow(0 1px 5px #13447550)}#chapter{font-weight:700;font-size:10px;letter-spacing:2.7px;margin-bottom:5px;color:#fff4d8}#goal{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.6px}button{color:white;cursor:pointer;border:1px solid #fffc;border-radius:50%;background:#17344d39;position:absolute;right:5vw;top:max(5vh,env(safe-area-inset-top));width:40px;height:40px;display:grid;place-items:center;pointer-events:auto}button svg{width:20px}#help{position:absolute;left:0;bottom:max(4.7vh,env(safe-area-inset-bottom));width:100%;display:flex;justify-content:space-around;font-size:14px;transition:opacity .6s;letter-spacing:.15px}#help span{display:flex;gap:10px;align-items:center;text-shadow:0 1px 5px #1b1c24,0 1px 15px #1b1c24}#help svg{width:26px;filter:drop-shadow(0 1px 4px #161923)}
+#mark{position:absolute;left:50%;top:64%;transform:translate(-50%,-100%);text-align:center;transition:opacity .28s;white-space:nowrap;font-size:14px;text-shadow:0 2px 4px #172941;display:flex;align-items:center;flex-direction:column}
+#act{background:#132d43b5;border:1px solid #ffffff85;border-radius:25px;padding:9px 16px;backdrop-filter:blur(9px);font-weight:600;letter-spacing:.2px}
+#mark i{width:1px;height:27px;background:#fffe;box-shadow:0 2px 3px #161c22}#mark b{width:10px;height:10px;border:2px solid white;transform:rotate(45deg);background:#fff0b8;box-shadow:0 0 0 5px #fffdc745,1px 1px 6px #142941}
+#loading{z-index:4;background:#284661;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;letter-spacing:3px;transition:opacity .45s;text-align:center;line-height:2;pointer-events:none}#loading strong{font-size:28px;letter-spacing:8px}
+@media(max-height:480px){#mission{transform-origin:top left;transform:scale(.83)}#help{font-size:12px}#mark i{height:13px}#act{padding:6px 12px}}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="film"><div id="mission"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 31Q10 28 15 31T25 31T35 31T45 31 M5 37Q10 34 15 37T25 37T35 37T45 37 M13 25a11 11 0 0122 0 M24 4v5M9 10l4 4M39 10l-4 4M3 23h5m32 0h5"/></svg><div><div id="chapter">MISIÓN 01</div><div id="goal">Abrí la sombrilla</div></div></div>
+<button id="sound" aria-label="Activar sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="speaker" d="M16 9l6 6m0-6-6 6"/></svg></button>
+<div id="mark"><div id="act">Abrir sombrilla</div><i></i><b></b></div>
+<div id="help"><span><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M16 7v18m-5-13 5-5 5 5m0 8-5 5-5-5"/></svg><em style="font-style:normal" id="move">Caminar</em></span><span><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="1.5"><path d="M2 16Q16-3 30 16Q16 35 2 16Z"/><circle cx="16" cy="16" r="5"/></svg><em style="font-style:normal" id="look">Mirar</em></span></div></div>
+<style>
+#travel{right:calc(5vw + 48px)}#travel,#sound{backdrop-filter:blur(9px);border-color:#fffa}#travel svg{width:21px}
+#track,#peers,#reminder{pointer-events:none;position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:1px solid #fff6;background:#09273bbb;padding:8px 14px;border-radius:32px;font-size:13px;color:#fff;display:flex;align-items:center;gap:10px;white-space:nowrap;backdrop-filter:blur(7px)}
+#peers{left:auto;right:5vw;top:calc(max(5vh,env(safe-area-inset-top)) + 50px);bottom:auto;transform:none;font-size:12px;padding:6px 12px}
+#reminder{bottom:max(98px,26vh);background:#102b3be6;z-index:4;white-space:normal;text-align:center;width:max-content;max-width:90vw;line-height:1.4}
+#needle{width:16px;display:inline-block;transform-origin:50% 50%}
+#pause{background:linear-gradient(35deg,#102739aa,#13445277);position:fixed;inset:0;display:grid;place-items:center;z-index:6;backdrop-filter:blur(10px);padding:15px 12px}
+[hidden]{display:none!important}
+#pause,#pause *{touch-action:pan-y}#mapPanel{width:min(510px,100%);border-radius:26px;padding:20px 22px 17px;background:#f7f5ef;color:#142f41;box-shadow:0 15px 44px #132c483d;max-height:93dvh;overflow:auto;overscroll-behavior:contain}
+#mapPanel h1{margin:4px 0 14px;letter-spacing:-.8px;font-size:27px}#mapPanel h2{margin:15px 0 8px;font-size:15px}
+#mapPanel p{margin:8px 0 0;line-height:1.45;color:#456074;font-size:13px}
+#mapPanel button{position:static;inset:auto;display:flex;align-items:center;text-align:left;background:#e1ecea;color:#133b48;border:0;height:auto;width:auto;padding:11px;border-radius:13px;gap:10px;font-weight:600;font-size:14px}
+#mapPanel button:hover{background:#c3e1de}#mapPanel #resume{border-radius:100%;width:36px;height:36px;float:right;justify-content:center;font-size:20px}
+#mapPanel #mapCaption{color:#377375;font-weight:700;font-size:10px;letter-spacing:2px}
+#mapPanel #titanes,#mapPanel #join{background:#17495b;color:white;flex-grow:1;justify-content:center}#mapPanel #join{background:#206f6f}
+#coastGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#coastGrid button:before{content:attr(data-num);color:#498082;font-size:11px;min-width:14px}
+#coastGrid button.done:before{content:'✓'}#coastGrid button.done{background:#d4e7d8}
+#day{height:104px;position:relative;border-radius:17px;overflow:hidden;background:#d8bb86}
+#day canvas{position:static;width:100%;height:100%;cursor:default}
+.pair{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#mapPanel #again,#mapPanel #returnLuma{color:#255b66;background:none;padding:8px 0 0;font-size:12px;text-decoration:underline}
+#mapPanel #returnLuma{margin-left:auto}
+#town{position:fixed;inset:0;z-index:9;display:block;width:100%;height:100%;background:#0f3547;border:0}
+#dockOut{position:fixed;top:auto;bottom:max(12px,env(safe-area-inset-bottom));right:12px;border-radius:34px;padding:0 17px;width:auto;font-size:14px;background:#143c50e8;z-index:10}
+@media(max-width:560px),(max-height:450px){#mapPanel{padding:16px}#day{height:85px}#mission{gap:8px;max-width:calc(90vw - 98px)}#mission svg{width:30px;flex:none}#goal{font-size:18px}#mapPanel button{font-size:13px;padding:10px}#chapter{font-size:9px}#peers{top:auto;bottom:max(60px,env(safe-area-inset-bottom))}#mark #act{font-size:13px}}
+@media(max-height:530px){#day{display:none}#help{bottom:8px}#goal{font-size:20px}}
+</style>
+<button id="travel" title="Los Titanes · Mapa (M)" aria-label="Mapa y destinos"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke="currentColor" stroke-linejoin="round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></svg></button>
+<div id="track" hidden><svg id="needle" viewBox="0 0 24 24"><path fill="#ffdf83" d="M12 1 22 22 12 17 2 22Z"/></svg><span id="direction"></span></div>
+<div id="peers" hidden></div><div id="reminder" hidden></div>
+<section id="pause" hidden><div id="mapPanel" role="dialog" aria-modal="true" aria-label="Mapa de Los Titanes">
+<button id="resume" aria-label="Cerrar mapa">×</button><div id="mapCaption">COSTA DE ORO · URUGUAY</div><h1>Los Titanes</h1>
+<div id="day"><canvas id="chart" width="860" height="210"></canvas></div>
+<h2>Ir a un lugar de la playa</h2><div id="coastGrid"></div>
+<p>Deslizá a la izquierda para caminar y a la derecha para mirar. Un doble toque a la derecha cambia la altura. En PC usá WASD, el mouse, C para la altura y E para actuar.</p>
+<div class="pair"><button id="titanes">Pasear con Kiri ↗</button><button id="join">Jugar en línea</button></div>
+<p id="explain">Con Kiri podés visitar la plaza, el club y la rambla. En línea compartís tu posición en el juego y tu zorrito con otros jugadores de la sala pública.</p>
+<div class="pair"><button id="again">Reiniciar paseo</button><button id="returnLuma">Volver a Luma</button></div>
+</div></section>
+<div id="loading"><strong>ORILLA</strong><span id="loadText">Los Titanes · Uruguay</span></div>
+<script>window.onerror=function(msg){document.getElementById('loadText').textContent='Abrí el archivo en Chrome o Safari con WebGL activado.'}</script>
+<script src="motor.js"></script><script src="costa.js"></script><script src="texturas.js"></script><script src="balneario.js"></script><script src="paseo.js"></script></body></html>

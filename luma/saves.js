@@ -1,6 +1,7 @@
 // The arcade and all its games share a browser origin. Only touch declared
 // records. In particular, never clear an origin, a Supabase session or a profile.
 const keys = new Map(Object.entries({
+  'orilla':['luma.orilla.v2','kiriLTLook'],
   'amor-rpg':['amor-rpg-alpha-1'],
   'amor-fantasia':['amor-garden-v1'],
   'goku-escaleras':['luma.goku.escaleras.v1'],
